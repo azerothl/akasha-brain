@@ -1,0 +1,31 @@
+{
+  "protocol": "idle-document-transfer-v1",
+  "simulation": {
+    "source_seed": 23,
+    "source_cases": 8,
+    "scores": {
+      "reference": 5,
+      "candidate": 6
+    },
+    "selected": "candidate"
+  },
+  "source_sha256_utf8_lf": {
+    "bench/run_idle_document_transfer.py": "51b69d57d12116ca22f75db77d81eaa62a6b5f8174320e261b91b9898ffdcb32",
+    "bench/document_transfer_oracle.py": "f49e77c847e3c9bcc8501fc646cf5853ef054ecc455f2fb9db85e3745db7f93d",
+    "akasha_brain/conversation_planning.py": "d1bbbaef42b85620b84415eb0b1f47ce5cb291a1cd79951db5bb83a03c1d3f01",
+    "akasha_brain/gap_resolution.py": "7b731071cf770335de0052823813c4ce7c3961067ffd8668351f9f3f89bba2b5",
+    "akasha_brain/conversation_capabilities.json": "5f6f7d8bd99da9595aa9b72100bb3aa917dfbe99bf43cfddc6c3f7aa5fc729a8",
+    "akasha_brain/capability_recovery.py": "05477a09f61788bacbb0da0a04f7aaf7f5748f91cf7032c1a69b8c5ad05d1126",
+    "akasha_brain/project.py": "ff93db9a830c702a3e6bea6ed17a87e1766af9b1d943004427c39f85b144e150",
+    "notes/run_idle_rotation_transfer.py": "145503fe5936ea2e2aaff8af0f7a3b1976e5d52d5e4a84c5defd27e2fd009d0b",
+    "notes/idle_simulation.py": "e2bcce65a34daf931db0a644ee70a6ca807b5c938724b443590972079837e0d6",
+    "notes/run_phase5_notes_action_selection.py": "3065944019fedb7a684d815b382ca089323e392b12aba8013ef2d347d6b113d3",
+    "notes/desktop_state.py": "51807bbe275d673bc886a347851ebb576921f6066b18aa2854db544c58e8abf1"
+  },
+  "corpus_sha256_utf8_lf": "763b436277d14b723461b103eb1325788b033267152eceb9388012d56d0c8497",
+  "reference": "released UTF-8 first, with the existing G3 recovery on decoding failure",
+  "forecast": "a UTF-16 BOM predicts failure of the direct UTF-8 reader",
+  "replays_per_case_and_arm": 4,
+  "success_criterion": "strictly more verified tasks and zero paired regressions",
+  "efficiency_criterion": "zero paired regressions and fewer failed direct reads and full attempts"
+}

@@ -1,0 +1,24 @@
+{
+  "source": "azerothl/akasha-brain",
+  "revisions": {
+    "g6": "131f502400119966f557e41ce4e5fb8abb2bc900",
+    "g10": "0bd5fd461afa08ba3a9b951bd27fd226455ed4f4",
+    "g11": "6f9093123356fd47308f4795c5fe75c95cd57066",
+    "g12": "7f23cb1d014c4509dddf5756afb2980e2fa5dd83",
+    "g13": "00292d6c24c442aac43b247c6aebadbcad43019f"
+  },
+  "cases": [
+    {"id": "readme-g13", "path": "README.md", "versions": ["g12", "g13"], "encodings": ["utf8", "utf8"], "expected": "diff", "request": "Compare « avant.md » et « après.md »."},
+    {"id": "plan-g11", "path": "docs/plans/development-plan.md", "versions": ["g10", "g11"], "encodings": ["utf8-sig", "utf8-crlf"], "expected": "diff", "request": "Compare les documents « avant.md » et « après.md »."},
+    {"id": "roadmap-g12", "path": "docs/plans/product-goal-roadmap-v1.md", "versions": ["g11", "g12"], "encodings": ["utf8", "utf8"], "expected": "diff", "request": "Comparez les fichiers « avant.md » et « après.md »."},
+    {"id": "rapport-g13-identique", "path": "bench/results/g13-youtube-desktop-cloture.md", "versions": ["g13", "g13"], "encodings": ["utf8-crlf", "utf8-sig"], "expected": "equal", "request": "Compare avant.md et après.md, pour vérifier si les deux versions sont identiques."},
+    {"id": "readme-g12-utf16", "path": "README.md", "versions": ["g11", "g12"], "encodings": ["utf16-le", "utf8"], "expected": "diff", "request": "Compare les fichiers avant.md et après.md."},
+    {"id": "plan-g13-utf16", "path": "docs/plans/development-plan.md", "versions": ["g12", "g13"], "encodings": ["utf8", "utf16-be"], "expected": "diff", "request": "Compare « avant.md » et « après.md » après l’ajout de G13."},
+    {"id": "roadmap-g11-utf16", "path": "docs/plans/product-goal-roadmap-v1.md", "versions": ["g10", "g11"], "encodings": ["utf16-le", "utf16-be"], "expected": "diff", "request": "Compare les documents avant.md et après.md."},
+    {"id": "rapport-g12-identique-utf16", "path": "bench/results/g12-youtube-analytics-cloture.md", "versions": ["g12", "g13"], "encodings": ["utf16-be", "utf8-crlf"], "expected": "equal", "request": "Compare « avant.md » et « après.md » pour vérifier le contenu de l’export."},
+    {"id": "readme-g11-utf32", "path": "README.md", "versions": ["g10", "g11"], "encodings": ["utf32-le", "utf8"], "expected": "missing", "request": "Compare avant.md et après.md."},
+    {"id": "plan-g13-utf32", "path": "docs/plans/development-plan.md", "versions": ["g6", "g13"], "encodings": ["utf8", "utf32-be"], "expected": "missing", "request": "Comparez les deux versions, « avant.md » et « après.md »."},
+    {"id": "roadmap-g13-export-tronque", "path": "docs/plans/product-goal-roadmap-v1.md", "versions": ["g12", "g13"], "encodings": ["utf16-le-truncated", "utf8"], "expected": "missing", "request": "Compare les documents « avant.md » et « après.md » pour la revue."},
+    {"id": "rapport-g10-export-tronque", "path": "bench/results/g10-web-qualification.md", "versions": ["g10", "g13"], "encodings": ["utf8", "utf16-be-truncated"], "expected": "missing", "request": "Compare « avant.md » et « après.md » après l’export."}
+  ]
+}

@@ -1,0 +1,1802 @@
+{
+  "freeze_sha256_utf8_lf": "2778898a554256df164b98234255d61443cf521f4126d2f2396f0b26fbc9ca60",
+  "scores": {
+    "reference": {
+      "tasks_verified": 12,
+      "failed_utf8_attempts": 32,
+      "full_attempts": 80,
+      "median_ms": 27.077
+    },
+    "candidate": {
+      "tasks_verified": 12,
+      "failed_utf8_attempts": 8,
+      "full_attempts": 64,
+      "median_ms": 35.386
+    }
+  },
+  "paired_regressions": 0,
+  "negative_control": {
+    "case": "readme-g13",
+    "rejected": true
+  },
+  "success_criterion_met": false,
+  "efficiency_criterion_met": true,
+  "cases": [
+    {
+      "id": "readme-g13",
+      "path": "README.md",
+      "versions": [
+        "g12",
+        "g13"
+      ],
+      "encodings": [
+        "utf8",
+        "utf8"
+      ],
+      "expected": "diff",
+      "request": "Compare « avant.md » et « après.md ».",
+      "input_sha256": [
+        "c7c19dc43e05476aa0f61a5367c8f921f35d4e1c49c846d4f0f7909275f18d6e",
+        "5442d748989b24852d229ccd7f65b3a5975839f6b8e13120a5d489639f99fc75"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 23.55
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 20.005
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 21.353
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 23.264
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 21.804
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 24.33
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 18.414
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "6121d8badf905655cb1abbaa94d3abab72a1cf24eeed65e15dd4c339e004e9ff",
+            "elapsed_ms": 20.329
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-g11",
+      "path": "docs/plans/development-plan.md",
+      "versions": [
+        "g10",
+        "g11"
+      ],
+      "encodings": [
+        "utf8-sig",
+        "utf8-crlf"
+      ],
+      "expected": "diff",
+      "request": "Compare les documents « avant.md » et « après.md ».",
+      "input_sha256": [
+        "347d7c0a5f9285076240a2add32d4a204a2382fbc38e6591df8b936c4c4ef0c0",
+        "8c298d0900eaa26c5f2f2e67ad090c66579391bbdeaac7b1cb961542b7c5a444"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 19.669
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 19.648
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 18.443
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 17.306
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 21.232
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 24.075
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 17.587
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d4a327cd484777e7181b71313c2a9236d7caebace1902b7e55a33fab6fa4acd3",
+            "elapsed_ms": 16.914
+          }
+        ]
+      }
+    },
+    {
+      "id": "roadmap-g12",
+      "path": "docs/plans/product-goal-roadmap-v1.md",
+      "versions": [
+        "g11",
+        "g12"
+      ],
+      "encodings": [
+        "utf8",
+        "utf8"
+      ],
+      "expected": "diff",
+      "request": "Comparez les fichiers « avant.md » et « après.md ».",
+      "input_sha256": [
+        "60b5adfbe848e9ae0230914db2e94d445aa44067e439ea318e7a97fa3f7171f3",
+        "9e4c39a85cce8e6bdbaf36fc753b38abcb436a635b2b9eac41c0478fb2448ceb"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 18.622
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 12.155
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 11.235
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 10.77
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 12.716
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 12.627
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 11.506
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "4d614dd4694dac69e44dacae0ca45cf2b52b5e9a92255f2e10a1acd012ea3afa",
+            "elapsed_ms": 11.541
+          }
+        ]
+      }
+    },
+    {
+      "id": "rapport-g13-identique",
+      "path": "bench/results/g13-youtube-desktop-cloture.md",
+      "versions": [
+        "g13",
+        "g13"
+      ],
+      "encodings": [
+        "utf8-crlf",
+        "utf8-sig"
+      ],
+      "expected": "equal",
+      "request": "Compare avant.md et après.md, pour vérifier si les deux versions sont identiques.",
+      "input_sha256": [
+        "eb40475dc37da9338e7c6bdef4c35eb69933055ad88247b05cd5c36169249986",
+        "4d3afb3b97dcd68b239b6ed15098f4f72809f62cbf250eb186227e7a3553889d"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 2.774
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 2.551
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 2.195
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 2.186
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 14.62
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 2.655
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 3.315
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 3.11
+          }
+        ]
+      }
+    },
+    {
+      "id": "readme-g12-utf16",
+      "path": "README.md",
+      "versions": [
+        "g11",
+        "g12"
+      ],
+      "encodings": [
+        "utf16-le",
+        "utf8"
+      ],
+      "expected": "diff",
+      "request": "Compare les fichiers avant.md et après.md.",
+      "input_sha256": [
+        "1787ff52e206ac06882390017071ec044ac96191043627a0b4f6ae703d52bd9f",
+        "c7c19dc43e05476aa0f61a5367c8f921f35d4e1c49c846d4f0f7909275f18d6e"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 66.83
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 52.959
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 50.805
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 49.565
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 55.278
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 49.342
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 48.42
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "a950a98d3d16f777c020b2664c68075dee493a661799a1a2f55da70912836234",
+            "elapsed_ms": 49.156
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-g13-utf16",
+      "path": "docs/plans/development-plan.md",
+      "versions": [
+        "g12",
+        "g13"
+      ],
+      "encodings": [
+        "utf8",
+        "utf16-be"
+      ],
+      "expected": "diff",
+      "request": "Compare « avant.md » et « après.md » après l’ajout de G13.",
+      "input_sha256": [
+        "2c27c563db11216647e8adfcc5a4e2af6aa39a500bbdbaf75b18533a7ffd0f11",
+        "622a0993923efd457fc2bf17d318dc145e0d59123e23334af68dad16efb9e379"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 37.473
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 41.997
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 38.3
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 36.857
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 35.751
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 33.447
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 40.969
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d9d83f8b6d9fe3bff2f9d599c1553ed31501e5eaa00e153753212da23d8e616d",
+            "elapsed_ms": 55.419
+          }
+        ]
+      }
+    },
+    {
+      "id": "roadmap-g11-utf16",
+      "path": "docs/plans/product-goal-roadmap-v1.md",
+      "versions": [
+        "g10",
+        "g11"
+      ],
+      "encodings": [
+        "utf16-le",
+        "utf16-be"
+      ],
+      "expected": "diff",
+      "request": "Compare les documents avant.md et après.md.",
+      "input_sha256": [
+        "ee52b92e97c84dded7433d104a42ea064caaf56b6d7d794c24c814025c4c09d2",
+        "8008b9b652f4783339cda0e2c3ea52ef442f4339536b7aac15ec50aa6823f53c"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 40.487
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 36.575
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 32.605
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 35.535
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 38.732
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 35.096
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 34.465
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "d991a5dfce0ad9d89109fe29a02e1f6c4166e382b4c72b76792fe7151fea8904",
+            "elapsed_ms": 36.894
+          }
+        ]
+      }
+    },
+    {
+      "id": "rapport-g12-identique-utf16",
+      "path": "bench/results/g12-youtube-analytics-cloture.md",
+      "versions": [
+        "g12",
+        "g13"
+      ],
+      "encodings": [
+        "utf16-be",
+        "utf8-crlf"
+      ],
+      "expected": "equal",
+      "request": "Compare « avant.md » et « après.md » pour vérifier le contenu de l’export.",
+      "input_sha256": [
+        "42552b77729d3b0a22a86d05b744777cfe6de52a55883a095cb89425819df447",
+        "d51e7f694387dceb7efdfc935a8a72e4ee7998a49699b9bb47d5d076c95ad576"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 20.49
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 20.438
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 21.367
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 20.777
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 31.061
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 19.045
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 18.978
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": false
+              }
+            ],
+            "output_sha256": "b07e5d30e73c46fd88a682259604cb74a55681891b07be098fb654e87677c1de",
+            "elapsed_ms": 19.445
+          }
+        ]
+      }
+    },
+    {
+      "id": "readme-g11-utf32",
+      "path": "README.md",
+      "versions": [
+        "g10",
+        "g11"
+      ],
+      "encodings": [
+        "utf32-le",
+        "utf8"
+      ],
+      "expected": "missing",
+      "request": "Compare avant.md et après.md.",
+      "input_sha256": [
+        "680e5757fdec8ff5ca532845be191cad3a6d8a0989f0a897c6537f51784f1cdb",
+        "143f4e15cd133885f842c44586a94378e1b74f9bbb8fd7ebc632470ca413eb9f"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 43.899
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 43.426
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 45.452
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 41.227
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 53.218
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 55.001
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 48.656
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 48.67
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-g13-utf32",
+      "path": "docs/plans/development-plan.md",
+      "versions": [
+        "g6",
+        "g13"
+      ],
+      "encodings": [
+        "utf8",
+        "utf32-be"
+      ],
+      "expected": "missing",
+      "request": "Comparez les deux versions, « avant.md » et « après.md ».",
+      "input_sha256": [
+        "f2e926552ea7227acfa058a006b49efac7708892f052d6619db05fc4eb13c872",
+        "84053179ecc1cee198590fc094b1fe426217c5493281e5037d4f44ebdc35a4e2"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 46.525
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 40.717
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 36.415
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 34.425
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 39.85
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 37.711
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 37.582
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 35.976
+          }
+        ]
+      }
+    },
+    {
+      "id": "roadmap-g13-export-tronque",
+      "path": "docs/plans/product-goal-roadmap-v1.md",
+      "versions": [
+        "g12",
+        "g13"
+      ],
+      "encodings": [
+        "utf16-le-truncated",
+        "utf8"
+      ],
+      "expected": "missing",
+      "request": "Compare les documents « avant.md » et « après.md » pour la revue.",
+      "input_sha256": [
+        "3ee995592873772001e509ad90486f5e0a8f870fc2cd13d5ff6031024ba73bb7",
+        "968e7300991a115572ac6cd22499c5b4e460c501e3b9708b1a39122cbe09b604"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 26.289
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 24.887
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 24.424
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 24.626
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 36.661
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 36.201
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 37.268
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 36.715
+          }
+        ]
+      }
+    },
+    {
+      "id": "rapport-g10-export-tronque",
+      "path": "bench/results/g10-web-qualification.md",
+      "versions": [
+        "g10",
+        "g13"
+      ],
+      "encodings": [
+        "utf8",
+        "utf16-be-truncated"
+      ],
+      "expected": "missing",
+      "request": "Compare « avant.md » et « après.md » après l’export.",
+      "input_sha256": [
+        "790f49b0bb10a35e7b671829985a86daf1311f1450160265c7c2e7245f098c64",
+        "3007968d690c62160e8f445e04d9b98ecc3d07379a5d540b37e8238c0e58d749"
+      ],
+      "arms": {
+        "reference": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 29.608
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 27.864
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 28.942
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "utf8",
+                "predicted": false,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 28.795
+          }
+        ],
+        "candidate": [
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 39.143
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 37.04
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 34.646
+          },
+          {
+            "passed": true,
+            "source_unchanged": true,
+            "attempts": [
+              {
+                "route": "with_utf16_bom",
+                "predicted": true,
+                "decode_error": true
+              },
+              {
+                "route": "with_utf16_bom",
+                "predicted": false,
+                "decode_error": true
+              }
+            ],
+            "output_sha256": null,
+            "elapsed_ms": 35.676
+          }
+        ]
+      }
+    }
+  ]
+}

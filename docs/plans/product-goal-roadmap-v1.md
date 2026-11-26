@@ -259,6 +259,16 @@ Le spécialiste local `image.orient` lit les PNG du projet sélectionné. Le pla
 
 Sur les 64 paires du banc, les demandes avec référence complète ont donné 32 PNG exacts et 32 abstentions sur les motifs symétriques. Les mêmes 64 demandes limitées aux coins ont donné 64 abstentions. Le rejeu vérifie les pixels décodés, les angles compatibles et les fichiers du projet après chaque demande. Commande de rejeu : `python -m bench.run_planner_rotation_ambiguity`. [Comparaison par demande](../../bench/results/planner-rotation-ambiguity-v1.json)
 
+## Transfert vers la comparaison de documents
+
+Le banc a d’abord rejoué les huit simulations Notes avec la graine 23. La stratégie qui privilégie le premier plan dont le résultat prévu satisfait l’objectif a obtenu 6 réussites contre 5 pour la référence. Le gel fixe ce choix, les empreintes du code et du corpus ainsi que les critères de comparaison avant l’exécution des demandes réservées. La prévision propre aux documents utilise la marque d’encodage pour donner la priorité au chemin UTF-16 déjà qualifié par G3. La référence publiée essaye d’abord UTF-8 et utilise le même chemin de reprise si le décodage échoue. [Manifeste de gel](../../bench/results/idle-document-freeze-v1.json)
+
+Les 12 nouvelles demandes en français portent sur des révisions réelles des documents du dépôt. Le banc prépare des copies en UTF-8 et UTF-16 ainsi que quatre témoins d’encodage non pris en charge ou d’export tronqué. Les deux bras reçoivent la même intention structurée et exécutent le plan de conversation sur des copies distinctes. L’arbitre applique chaque diff avec Git et compare le fichier résultant octet par octet à la révision attendue. Il contrôle également l’égalité des versions, les refus attendus et l’intégrité des fichiers d’entrée. Un diff volontairement altéré a été rejeté. [Corpus réservé](../../bench/corpora/idle-document-transfer-v1.json) · [Vérificateur indépendant](../../bench/document_transfer_oracle.py)
+
+Chaque demande a été exécutée quatre fois par bras, en alternant l’ordre. Les deux bras ont vérifié 12 demandes sur 12, dont 8 comparaisons et 4 refus attendus. Le candidat a réduit les échecs de lecture directe UTF-8 de 32 à 8 et les tentatives complètes de 80 à 64. Sa latence médiane a augmenté de 27,1 à 35,4 ms au premier passage et de 25,0 à 30,0 ms au second. Les exports UTF-16 tronqués entraînent une qualification anticipée suivie d’une nouvelle tentative de reprise. Les deux passages reproduisent les résultats hors mesures de temps. Le gain porte sur le nombre de lectures, avec un taux de réussite inchangé. [Résultats par demande](../../bench/results/idle-document-transfer-v1.json)
+
+`python -m bench.run_idle_document_transfer evaluate --output rejeu-documents.json` rejoue la comparaison à partir du manifeste gelé. Le parcours de production conserve sa stratégie de référence.
+
 ## Ce qui reste non prouvé
 
 - Qu’un vault handle résiste à toutes les fuites (embeddings, backups, exports utilisateur hors Akasha).
