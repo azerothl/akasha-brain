@@ -1,0 +1,40 @@
+{
+  "protocol": "idle-document-transfer-v2",
+  "parent_revision": "b3b6fdf0c353ab3890494449a6332efa5ad8a193",
+  "parent_freeze_sha256_utf8_lf": "2778898a554256df164b98234255d61443cf521f4126d2f2396f0b26fbc9ca60",
+  "corpus_sha256_utf8_lf": "763b436277d14b723461b103eb1325788b033267152eceb9388012d56d0c8497",
+  "runner_sha256_utf8_lf": "104c8f825b4b462811f7d018cf2bc585019065a79c93f928c4be7956077f1c0a",
+  "intervention": "reuse one successful UTF-16 qualification within the same request",
+  "orders": [
+    [
+      "reference",
+      "candidate_v1",
+      "candidate_v2"
+    ],
+    [
+      "reference",
+      "candidate_v2",
+      "candidate_v1"
+    ],
+    [
+      "candidate_v1",
+      "reference",
+      "candidate_v2"
+    ],
+    [
+      "candidate_v1",
+      "candidate_v2",
+      "reference"
+    ],
+    [
+      "candidate_v2",
+      "reference",
+      "candidate_v1"
+    ],
+    [
+      "candidate_v2",
+      "candidate_v1",
+      "reference"
+    ]
+  ]
+}

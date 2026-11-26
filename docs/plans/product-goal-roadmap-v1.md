@@ -269,6 +269,21 @@ Chaque demande a été exécutée quatre fois par bras, en alternant l’ordre. 
 
 `python -m bench.run_idle_document_transfer evaluate --output rejeu-documents.json` rejoue la comparaison à partir du manifeste gelé. Le parcours de production conserve sa stratégie de référence.
 
+### Réutilisation de la qualification UTF-16 dans le banc
+
+Le candidat corrigé réutilise, pendant une seule demande, la preuve du rejeu du décodeur UTF-16. Sur les deux exports tronqués, chaque reprise a effectué une qualification au lieu de deux. La seconde lecture et le refus attendu ont été conservés. [Gel du banc corrigé](../../bench/results/idle-document-freeze-v2.json)
+
+La référence et les deux candidats ont effectué deux rejeux des mêmes 12 demandes. À chaque rejeu, chaque demande a été exécutée six fois par bras, dans les six ordres possibles. Le vérificateur Git a confirmé les mêmes sorties que lors du banc initial et a rejeté le diff altéré. Les fichiers sources sont restés intacts, et chaque bras a obtenu 12 verdicts corrects sur 12. [Premier rejeu par demande](../../bench/results/idle-document-transfer-v2.json) · [Second rejeu par demande](../../bench/results/idle-document-transfer-v2-replay.json)
+
+| Périmètre | Référence | Candidat initial | Candidat corrigé |
+| --- | ---: | ---: | ---: |
+| Ensemble, médiane du premier rejeu | 22,4 ms | 27,8 ms | 24,7 ms |
+| Ensemble, médiane du second rejeu | 23,1 ms | 27,3 ms | 23,3 ms |
+| Exports UTF-16 tronqués, médiane du premier rejeu | 22,0 ms | 28,8 ms | 24,7 ms |
+| Exports UTF-16 tronqués, médiane du second rejeu | 21,6 ms | 28,3 ms | 23,3 ms |
+
+`python -m bench.run_idle_document_transfer_v2 evaluate --output rejeu-documents-v2.json` reproduit ce contrôle sur le corpus déjà évalué.
+
 ## Ce qui reste non prouvé
 
 - Qu’un vault handle résiste à toutes les fuites (embeddings, backups, exports utilisateur hors Akasha).
