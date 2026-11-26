@@ -143,12 +143,26 @@ class YouTubeAnalytics:
     def status(self, session, grant):
         with connect(self.path) as db:
             row = self.row(db, session, grant)
+        handles = () if row["revoked"] else self.vault.handles(session)
+        return self.connection_info(row, handles)
+
+    def connections(self, session):
+        """Liste les connexions de la session sans résoudre les jetons."""
+        self.vault.require_session(session)
+        with connect(self.path) as db:
+            rows = db.execute("SELECT * FROM youtube_connections WHERE session = ? ORDER BY rowid DESC",
+                              (str(session),)).fetchall()
+        handles = self.vault.handles(session) if any(not row["revoked"] for row in rows) else ()
+        return tuple(self.connection_info(row, handles) for row in rows)
+
+    @staticmethod
+    def connection_info(row, handles):
         state = "connected"
         if row["revoked"]:
             state = "revoked" if row["google_revoked"] and not row["handle"] else "revocation_pending"
-        elif UUID(row["handle"]) not in self.vault.handles(session):
+        elif UUID(row["handle"]) not in handles:
             state = "credential_unavailable"
-        return {"connection": str(grant), "service": SERVICE, "channel": row["channel"],
+        return {"connection": row["id"], "service": SERVICE, "channel": row["channel"],
                 "state": state, "google_revoked": bool(row["google_revoked"])}
 
     def last_completed_day(self):

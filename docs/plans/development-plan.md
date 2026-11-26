@@ -1,14 +1,14 @@
 # Akasha Brain — Plan de développement
 
 **Statut :** plan v0.21, issu de la spécification v0.21\
-**Date :** 2026-11-18\
+**Date :** 2026-11-26\
 **Banc d'essai initial :** bureau & code local (poste Windows d'abord, environnement isolé). La cible produit est l’agent universel local à domaines croissants. La piste spatiale est séparée.
 
 ## Objectif
 
 Construire progressivement le système décrit par la [spécification d'architecture](../architecture/brain-system-spec.md), en prouvant à chaque phase une capacité mesurable contre une baseline fixe, avant d'ajouter la suivante. Fondements et limites : [notes de recherche](../research/research-notes.md).
 
-## État livré au 18 novembre 2026
+## État livré au 26 novembre 2026
 
 Les phases 0 à 6 ont leurs preuves de qualification sur le banc bureau et code Windows. L’application desktop expose la conversation, les tâches et l’évolution intégrée. Les extensions livrées depuis cette qualification comprennent la planification des demandes libres, le résumé détaillé du code, l’accès agent via MCP et la récupération de capacités déclarées. [Audit et extensions livrées](phase6_status.md)
 
@@ -17,6 +17,8 @@ Le parcours image dispose d’une exécution commune sur CPU avec deux backends 
 La qualification Linux publiée couvre les images en CLI et MCP sous Ubuntu WSL2 avec un compte non privilégié. Les parcours Notes, projet et interface desktop ont été qualifiés sur Windows.
 
 Les jalons post-MVP **G1 à G6 sont clôturés sur `main`**. La révision finale `02b0447` a passé **297 tests en 2 min 17 s** sur les suites `tests` et `contracts`. [Clôture et résultats](product-goal-roadmap-v1.md#clôture-sur-main)
+
+Les jalons G7 à G13 ont ajouté la voix locale, la lecture HTTPS publique et les connexions à des services tiers sur Windows. G13 rend les statistiques YouTube accessibles dans la conversation. [Clôture de G13](product-goal-roadmap-v1.md#clôture-g13--youtube-analytics-dans-la-conversation-windows)
 
 ## Périmètre et critères du MVP
 
@@ -211,7 +213,11 @@ G10 est clôturé sur Windows. Depuis une session sans projet, le bureau lit une
 
 ### Connexions aux services tiers (G11)
 
-G11 est clôturé sur Windows. Le scénario en ligne de commande a qualifié le registre d’adaptateurs, la lecture publique et la connexion par clé API pour des opérations à portée définie. Il a exercé la déconnexion, la révocation et l’accord supplémentaire requis avant une écriture. OAuth et le choix d’un connecteur de production restent à planifier. [Critères de sortie et résultats](product-goal-roadmap-v1.md#clôture-g11-sur-windows)
+G11 est clôturé sur Windows. Le scénario en ligne de commande a qualifié le registre d’adaptateurs, la lecture publique et la connexion par clé API pour des opérations à portée définie. Il a exercé la déconnexion, la révocation et l’accord supplémentaire requis avant une écriture. [Critères de sortie et résultats](product-goal-roadmap-v1.md#clôture-g11-sur-windows)
+
+### YouTube Analytics en lecture seule (G12 et G13)
+
+G12 a qualifié la connexion OAuth Google et le rapport en ligne de commande. G13 a exercé le même service depuis la conversation Windows, avec accord avant chaque lecture, affichage de la couverture, cloisonnement des sessions et révocation depuis le bureau. La suite `tests` et `contracts` a passé **440 tests**. [Comparaison G12 avec YouTube Studio](../../bench/results/g12-youtube-analytics-cloture.md) · [Relevé anonymisé de G13](../../bench/results/g13-youtube-desktop-cloture.md)
 
 ## Piste séparée — Modèle du monde spatial et agent incarné
 

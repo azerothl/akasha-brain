@@ -310,6 +310,12 @@ Confirmez la lecture avec `ENVOYER`. Le JSON indique les vues, les minutes de vi
 
 Confirmez la révocation avec `ENVOYER`. Google retire les autorisations précédemment accordées à ce projet OAuth. Après confirmation de Google et effacement du jeton du coffre, l’état est `revoked` et le dernier appel échoue avec `connection_revoked`. En cas d’échec chez Google, l’état `revocation_pending` bloque déjà les lectures et permet de réessayer `revoke`. Si le jeton a expiré dans le coffre, retirez l’autorisation depuis le compte Google. [Révocation Google](https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke)
 
+Dans la conversation Windows, choisissez **Connecter YouTube…** dans la session voulue. Indiquez l’identifiant UC de la chaîne et choisissez le JSON OAuth. Cliquez sur **Ouvrir Google**, puis autorisez la chaîne dans le navigateur. De retour dans Akasha, écrivez « Donne-moi les vues et le temps de visionnage de ma chaîne sur 28 jours ». L’accord de lecture affiche la chaîne et les dates demandées. Ajoutez « jusqu’au AAAA-MM-JJ » pour choisir la date de fin. Le rapport signale les périodes partielles et indique les jours reçus et la source.
+
+Pour retirer l’accès, écrivez « Révoque l’accès à ma chaîne YouTube », puis confirmez. Si plusieurs chaînes sont autorisées dans la session, incluez l’identifiant UC dans la demande de lecture ou de révocation.
+
+[Rejeu Windows et résultats anonymisés](bench/results/g13-youtube-desktop-cloture.md)
+
 ### Validation de la conversation et du serveur MCP
 
 Le 17 novembre 2026, le parcours lancé depuis la conversation a renvoyé quatre tests réussis et un verdict SQLite positif en **46,916 s**. Un client MCP local a lancé le parcours Rbitnet CPU et RapidOCR et a reçu le verdict `passed` en **138,147 s**, avec quatre tests réussis et la persistance confirmée après relance. Les 797 octets du diff renvoyé correspondent au premier diff appliqué et vérifié dans le bac. Les deux Windows Sandbox ont été arrêtés. [Relevé des deux essais](bench/results/windows-interface-mcp-notes-v1.json)

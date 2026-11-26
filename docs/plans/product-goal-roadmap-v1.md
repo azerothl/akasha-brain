@@ -1,7 +1,7 @@
 # But produit et feuille de route post-MVP
 
-- **Statut au 19 novembre 2026** — G0 à G11 sont sur `main`. G12 est clôturé sur Windows après qualification de YouTube Analytics en lecture seule sur une chaîne autorisée.
-- **Dernière mise à jour** — 2026-11-19.
+- **Statut au 26 novembre 2026** — G0 à G13 sont sur `main`. G13 clôture l’intégration de YouTube Analytics dans la conversation Windows avec un rejeu sur une chaîne autorisée.
+- **Dernière mise à jour** — 2026-11-26.
 - **Prérequis** — Phases 0 à 6 qualifiées sur le banc bureau et code.
 - **Spec liée** — v0.21, §2, §5.3, §7.3.1, §8 à §11, §13, §14, §17 et §19. [Spécification](../architecture/brain-system-spec.md)
 
@@ -152,6 +152,12 @@ Le scénario de clôture a exercé deux services HTTPS locaux, dont un authentif
 La CLI lie une connexion OAuth Google à une session et à une chaîne déclarée. Elle rapporte les vues et les minutes de visionnage estimées sur 28 jours, avec la couverture des dates et la provenance. Le coffre Windows conserve le jeton de renouvellement. Les tests locaux couvrent le retour OAuth dans le navigateur, la rotation du jeton, le cloisonnement, le refus après révocation et l’effacement du coffre avec un fournisseur simulé. [Configuration et rejeu](../../README.md#consulter-les-statistiques-dune-chaîne-youtube) · [Tests G12](../../tests/test_youtube_analytics.py)
 
 L’essai sur une chaîne autorisée a comparé 28 jours de données de la CLI à un export YouTube Studio. Les vues concordent pour chaque jour et l’écart de durée ne dépasse pas une minute par jour. Google a confirmé la révocation. Le jeton a disparu du coffre Windows et une nouvelle lecture a été refusée. [Relevé anonymisé](../../bench/results/g12-youtube-analytics-cloture.md)
+
+## Clôture G13 — YouTube Analytics dans la conversation Windows
+
+Le bureau ouvre l’autorisation Google depuis la session choisie. Chaque demande de statistiques présente la chaîne et les dates avant l’accord de lecture. Le rapport affiche les vues, le temps de visionnage, la provenance et la couverture de la période. L’utilisateur peut révoquer l’accès depuis sa conversation. [Mode d’emploi](../../README.md#consulter-les-statistiques-dune-chaîne-youtube)
+
+Le rejeu sur une chaîne autorisée a obtenu un rapport complet (28 jours sur 28) et un rapport signalé comme partiel (26 jours sur 28). Il a vérifié l’absence de requête après un refus, le cloisonnement entre sessions, la confirmation de la révocation par Google et l’effacement du jeton du coffre Windows. La lecture après révocation a été bloquée avant tout appel réseau. La suite `tests` et `contracts` a réussi **440 tests**. [Relevé anonymisé de G13](../../bench/results/g13-youtube-desktop-cloture.md)
 
 ## PR-G0 — But produit dans la spec et le plan
 

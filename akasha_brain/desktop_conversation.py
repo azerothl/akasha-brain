@@ -31,6 +31,7 @@ from .desktop_settings import app_directory
 from .desktop_tasks import latest_steps, test_counts
 from .desktop_vault import VaultWindow
 from .desktop_voice import VoiceComposer
+from .desktop_youtube import YouTubeConversation
 from .gap_resolution import GapReview, LABELS as GAP_LABELS
 from .image_recovery import CAPABILITY as GENERATE_IMAGE, ImageResult
 from .memory_store import MemoryRefusal
@@ -219,6 +220,7 @@ def compose_image_prompt(paths, subject: str) -> str:
 
 class ConversationPane:
     voice: VoiceComposer | None = None
+    youtube: YouTubeConversation | None = None
 
     def __init__(self, parent, launch_notes, prepare_project, review_project, latest_report, tasks, *,
                  project, review_prepared, communication=None, session=None):
@@ -308,6 +310,8 @@ class ConversationPane:
         self.entry.pack(side="left", fill="x", expand=True, padx=8)
         self.entry.bind("<Return>", self.send)
         self.voice = VoiceComposer(page, self)
+        if self.session_store is not None:
+            self.youtube = YouTubeConversation(self, project_bar, page)
 
     def add(self, speaker, text, *, tag=None, narration_only=False):
         if speaker != "Vous":
@@ -345,10 +349,16 @@ class ConversationPane:
         replacement = parse_replacement(request)
         if cancelled:
             self.pending_intent = None
+            if self.youtube is not None:
+                self.youtube.cancel()
             self.intent_cancel.set()
             if self.intent_job is not None:
                 self.intent_job[3].cancel()
             self.intent_job = None
+        elif replacement is None and self.youtube is not None and self.youtube.route(request):
+            self.pending_intent = None
+            self.change = self.test_file = None
+            return
         elif replacement is None and (urls := web_targets(request, self.web_urls)):
             self.pending_intent = None
             self.change = self.test_file = None
@@ -993,6 +1003,8 @@ class ConversationPane:
         self.tasks.scheduler.submit(generate)
 
     def poll(self):
+        if self.youtube is not None:
+            self.youtube.poll()
         self.poll_intent()
         self.poll_check()
         self.poll_project()
