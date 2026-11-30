@@ -72,7 +72,7 @@ def ordinary_directory(path: Path) -> bool:
     return stat.S_ISDIR(info.st_mode) and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
 
 
-def project_sources(project: Path, extensions: set[str]):
+def project_sources(project: Path, extensions: set[str] | None):
     pending = [project]
     seen = 0
     while pending:
@@ -89,7 +89,7 @@ def project_sources(project: Path, extensions: set[str]):
                     continue
                 if stat.S_ISDIR(info.st_mode):
                     pending.append(Path(entry.path))
-                elif (stat.S_ISREG(info.st_mode) and Path(name).suffix in extensions
+                elif (stat.S_ISREG(info.st_mode) and (extensions is None or Path(name).suffix in extensions)
                       and name != "package-lock.json"):
                     yield Path(entry.path).relative_to(project).as_posix()
 

@@ -1,0 +1,162 @@
+{
+  "protocol": "offload-text-candidates.v1",
+  "corpus_sha256": "00f279a6f667874020f6f1f1f3834e5955de388e2c5fb925f2f5454dc2802c73",
+  "active_policy": "reference",
+  "controls": {
+    "unknown_template": true,
+    "heldout_training_refused": true,
+    "expanded_permissions_refused": true,
+    "unlisted_file_refused": true,
+    "ambiguous_json_abstains": true,
+    "escape_refused": true,
+    "rollback": true
+  },
+  "summary": {
+    "count-lines": {
+      "reference": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.5005000000000001,
+        "input_bytes": 9413
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.46599999999999997,
+        "input_bytes": 9413
+      }
+    },
+    "find-lines": {
+      "reference": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.8695,
+        "input_bytes": 45460
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.592,
+        "input_bytes": 45460
+      }
+    },
+    "json-value": {
+      "reference": {
+        "verified": 0,
+        "abstentions": 2,
+        "median_ms": 0.001,
+        "input_bytes": 0
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.654,
+        "input_bytes": 2520
+      }
+    }
+  },
+  "cases": [
+    {
+      "family": "count-lines",
+      "file": "akasha_brain/notes_sandbox.py",
+      "sha256": "9ccf3112cadbedadc1dc3aecae949359f57e819f3088adad6c6c997a81401c53",
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.544,
+        "input_bytes": 2487
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.444,
+        "input_bytes": 2487
+      }
+    },
+    {
+      "family": "count-lines",
+      "file": "docs/plans/spatial-world-model-plan-v0.md",
+      "sha256": "7a7b16b9e3422a985ab4001d200d77378856d9bd5e112a221f50977a13cb387c",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.488,
+        "input_bytes": 6926
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.457,
+        "input_bytes": 6926
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "README.md",
+      "sha256": "5442d748989b24852d229ccd7f65b3a5975839f6b8e13120a5d489639f99fc75",
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 1.106,
+        "input_bytes": 40811
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.724,
+        "input_bytes": 40811
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "akasha_brain/model_resources.py",
+      "sha256": "2c9758f7ed5311eb1eee2bde347e77bd96e2901f1e3bc2816d47d23c0aae9695",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.46,
+        "input_bytes": 4649
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.633,
+        "input_bytes": 4649
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "contracts/schemas/GoalSpec/v1.0.0.json",
+      "sha256": "e97dfeddb38fe5ca227909f6e8522ec77b8fa661931cde2527bf8b8cbae83dd3",
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.001,
+        "input_bytes": 0
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.76,
+        "input_bytes": 1234
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "contracts/schemas/ArtifactEnvelope/v1.0.0.json",
+      "sha256": "553c1d6d94dfcd2ea94f6a1d2f17c3e9cd6f892ae5895be5750c62a3df227a1e",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.548,
+        "input_bytes": 1286
+      },
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.001,
+        "input_bytes": 0
+      }
+    }
+  ]
+}

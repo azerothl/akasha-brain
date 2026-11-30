@@ -24,7 +24,7 @@ def test_mcp_exposes_structured_notes_tools_and_refuses_unconfigured_runs(tmp_pa
 
     async def check():
         tools = {tool.name: tool for tool in await server.list_tools()}
-        assert set(tools) == {"notes_plan", "notes_start", "notes_status",
+        assert set(tools) == {"notes_plan", "notes_start", "notes_status", "hardware_inventory",
                               "image_start", "image_resume", "image_status", "image_result"}
         assert all(tool.output_schema for tool in tools.values())
         assert tools["notes_start"].input_schema["properties"] == {}

@@ -1,0 +1,406 @@
+{
+  "version": "spatial-grid.v1",
+  "corpus_sha256": "82c696d9aecc4c3901345a54325b923117d1a0165def13742dbc5dcc68fd87df",
+  "splits": {
+    "development": {
+      "reference": {
+        "verified": 3,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 0.421,
+        "p95_ms": 1.858,
+        "peak_python_kib": 35.2,
+        "cases": [
+          {
+            "case": "short-detour",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 1.858,
+            "peak_python_kib": 35.2
+          },
+          {
+            "case": "short-delivery",
+            "family": "transport",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 6,
+            "wall_ms": 0.352,
+            "peak_python_kib": 12.9
+          },
+          {
+            "case": "temporary-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 9,
+            "wall_ms": 0.421,
+            "peak_python_kib": 14.9
+          },
+          {
+            "case": "side-door",
+            "family": "replanning",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 1.472,
+            "peak_python_kib": 28.7
+          },
+          {
+            "case": "twin-crates",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.085,
+            "peak_python_kib": 8.2
+          }
+        ]
+      },
+      "predictor": {
+        "verified": 5,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 0.637,
+        "p95_ms": 1.046,
+        "peak_python_kib": 16.1,
+        "cases": [
+          {
+            "case": "short-detour",
+            "family": "navigation",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 7,
+            "wall_ms": 1.013,
+            "peak_python_kib": 15.2
+          },
+          {
+            "case": "short-delivery",
+            "family": "transport",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 6,
+            "wall_ms": 0.586,
+            "peak_python_kib": 14.2
+          },
+          {
+            "case": "temporary-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 9,
+            "wall_ms": 0.637,
+            "peak_python_kib": 16.1
+          },
+          {
+            "case": "side-door",
+            "family": "replanning",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 7,
+            "wall_ms": 1.046,
+            "peak_python_kib": 15.0
+          },
+          {
+            "case": "twin-crates",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.103,
+            "peak_python_kib": 8.2
+          }
+        ]
+      },
+      "permuted": {
+        "verified": 4,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 2.108,
+        "p95_ms": 5.19,
+        "peak_python_kib": 32.4,
+        "cases": [
+          {
+            "case": "short-detour",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 5.19,
+            "peak_python_kib": 32.4
+          },
+          {
+            "case": "short-delivery",
+            "family": "transport",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 14,
+            "wall_ms": 2.108,
+            "peak_python_kib": 22.7
+          },
+          {
+            "case": "temporary-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 17,
+            "wall_ms": 1.796,
+            "peak_python_kib": 25.0
+          },
+          {
+            "case": "side-door",
+            "family": "replanning",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 26,
+            "wall_ms": 4.627,
+            "peak_python_kib": 28.1
+          },
+          {
+            "case": "twin-crates",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.088,
+            "peak_python_kib": 8.2
+          }
+        ]
+      }
+    },
+    "reserved": {
+      "reference": {
+        "verified": 2,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 1.395,
+        "p95_ms": 1.468,
+        "peak_python_kib": 34.2,
+        "cases": [
+          {
+            "case": "wall-bend",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 1.452,
+            "peak_python_kib": 34.2
+          },
+          {
+            "case": "long-delivery",
+            "family": "transport",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 1.468,
+            "peak_python_kib": 32.3
+          },
+          {
+            "case": "dust-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 14,
+            "wall_ms": 0.69,
+            "peak_python_kib": 18.0
+          },
+          {
+            "case": "gate-shut",
+            "family": "replanning",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 1.395,
+            "peak_python_kib": 28.3
+          },
+          {
+            "case": "twin-jars",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.082,
+            "peak_python_kib": 8.2
+          }
+        ]
+      },
+      "predictor": {
+        "verified": 4,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 1.47,
+        "p95_ms": 4.361,
+        "peak_python_kib": 27.2,
+        "cases": [
+          {
+            "case": "wall-bend",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 4.361,
+            "peak_python_kib": 27.2
+          },
+          {
+            "case": "long-delivery",
+            "family": "transport",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 12,
+            "wall_ms": 1.713,
+            "peak_python_kib": 20.6
+          },
+          {
+            "case": "dust-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 14,
+            "wall_ms": 1.207,
+            "peak_python_kib": 20.4
+          },
+          {
+            "case": "gate-shut",
+            "family": "replanning",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 10,
+            "wall_ms": 1.47,
+            "peak_python_kib": 15.9
+          },
+          {
+            "case": "twin-jars",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.109,
+            "peak_python_kib": 8.2
+          }
+        ]
+      },
+      "permuted": {
+        "verified": 2,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "median_ms": 4.413,
+        "p95_ms": 6.256,
+        "peak_python_kib": 40.3,
+        "cases": [
+          {
+            "case": "wall-bend",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 4.413,
+            "peak_python_kib": 28.0
+          },
+          {
+            "case": "long-delivery",
+            "family": "transport",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 6.202,
+            "peak_python_kib": 40.3
+          },
+          {
+            "case": "dust-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 20,
+            "wall_ms": 3.247,
+            "peak_python_kib": 27.3
+          },
+          {
+            "case": "gate-shut",
+            "family": "replanning",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "wall_ms": 6.256,
+            "peak_python_kib": 31.0
+          },
+          {
+            "case": "twin-jars",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "wall_ms": 0.086,
+            "peak_python_kib": 8.2
+          }
+        ]
+      }
+    }
+  }
+}

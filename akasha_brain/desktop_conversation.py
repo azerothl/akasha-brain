@@ -21,6 +21,7 @@ from bench.run_guided_repair import CHECKPOINTS, file_hash
 from contracts.akasha_contracts.errors import AkashaError, ErrorCode
 
 from .capability_recovery import Recovery
+from .conversation_memory import COMMAND as MEMORY_COMMAND, ConversationMemory, dispatch as dispatch_memory
 from .desktop_read_aloud import ReplyReader
 from .conversation_planning import (
     DRIVE_PATH, PROJECT_TOOLS, PendingImage, compile_local_plan, execute_intents, explicit_media_step, infer_intent, intent_parts,
@@ -32,12 +33,15 @@ from .desktop_tasks import latest_steps, test_counts
 from .desktop_vault import VaultWindow
 from .desktop_voice import VoiceComposer
 from .desktop_youtube import YouTubeConversation
+from .file_tools import FILE_TOOLS, PROJECT_GIT, PROJECT_SEARCH, parse_file_command, unquote
 from .gap_resolution import GapReview, LABELS as GAP_LABELS
+from .hardware_inventory import inventory
 from .image_recovery import CAPABILITY as GENERATE_IMAGE, ImageResult
 from .memory_store import MemoryRefusal
 from .planning import PlanningError
-from .project import CODE_FILE_LIMIT, inspect_code, prepare, preview_replacement, project_file
+from .project import CODE_FILE_LIMIT, inspect_code, prepare, prepare_text, preview_proposal, preview_replacement, project_file
 from .project_check import ProjectCheck, inspect_project, installed_node, run_project_check
+from .project_cli import inspect_git, search_project, status as cli_status
 from .project_common import ProjectError
 from .project_approval import require_fresh
 from .rbitnet_session import server
@@ -75,13 +79,6 @@ class TextChange:
     target: str
     before: str
     after: str
-
-
-def unquote(text: str) -> str:
-    text = text.strip()
-    if len(text) >= 2 and (text[0], text[-1]) in (("«", "»"), ('"', '"'), ("`", "`")):
-        return text[1:-1]
-    return text
 
 
 def parse_replacement(request: str) -> TextChange | None:
@@ -247,6 +244,7 @@ class ConversationPane:
         self.intent_error = None
         self.conversation_steps = ()
         self.last_summary_project = None
+        self.inventory_job = None
         self.catalog = load_conversation_catalog()
         self.communication = communication
         self.watched = set()
@@ -334,6 +332,9 @@ class ConversationPane:
         self.entry.delete(0, "end")
         if self.voice is not None:
             self.voice.sent()
+        if command := MEMORY_COMMAND.fullmatch(request):
+            self.run_memory_command(command)
+            return
         if self.seal_request(request):
             return
         self.add("Vous", request)
@@ -347,6 +348,9 @@ class ConversationPane:
         cancelled = request.casefold() in ("annule", "annuler")
         cancelling_job = cancelled and self.intent_job is not None
         replacement = parse_replacement(request)
+        file_command = parse_file_command(request) if not PROJECT_SEARCH.fullmatch(request) else None
+        if replacement is not None and file_command is not None and not file_command.all_occurrences:
+            file_command = None
         if cancelled:
             self.pending_intent = None
             if self.youtube is not None:
@@ -355,6 +359,13 @@ class ConversationPane:
             if self.intent_job is not None:
                 self.intent_job[3].cancel()
             self.intent_job = None
+        elif file_command is not None:
+            self.pending_intent = self.change = self.test_file = None
+            self.run_file_command(file_command)
+            return
+        elif replacement is None and self.route_local_diagnostics(request):
+            self.pending_intent = self.change = self.test_file = None
+            return
         elif replacement is None and self.youtube is not None and self.youtube.route(request):
             self.pending_intent = None
             self.change = self.test_file = None
@@ -576,6 +587,14 @@ class ConversationPane:
                    f"(« {REPLACEMENT_EXAMPLE} »). Le diff reste soumis à votre accord.")
         if self.communication is not None:
             message += "\nJe peux aussi résumer le projet à partir de sa documentation et comparer deux documents texte."
+        availability = "Projet sélectionné" if self.project is not None else "Sélection d’un projet requise"
+        message += f"\n\nOutils de fichiers · {availability}\n" + "\n".join(
+            example for _, example in FILE_TOOLS.values())
+        message += ('\nCherche "texte" dans le projet\nÉtat des CLI · Git status · Git diff config.txt'
+                    '\nInventaire matériel')
+        if self.session_store is not None:
+            message += ('\n\nMémoire locale\nRetiens perso éditeur = VS Code\nRappelle perso éditeur'
+                        '\nCorrige projet branche = main\nOublie perso éditeur')
         if include_notes:
             message += "\nLe banc de démonstration est aussi disponible avec « Lance le banc Notes »."
         self.add("Akasha", message)
@@ -844,25 +863,110 @@ class ConversationPane:
                 self.offer("Lancer les tests dans le bac", "run_project_check")
         self.add("Akasha", message)
 
-    def read_file(self, name):
+    def run_file_command(self, command):
+        if command.operation in {"read", "find"}:
+            self.read_file(command.file, first_line=command.first_line, limit=command.limit, query=command.search)
+            return
+        if self.project_job is not None:
+            self.add("Akasha", "Une préparation de projet est déjà en cours.")
+            return
+        if self.project is None and not self.choose_project():
+            return
+        project = self.project
+        output = self.tasks.directory / "proposals" / str(uuid4()) / "proposal"
+
+        def run():
+            prepare_text(project, output, command.file, command.text, search=command.search,
+                         all_occurrences=command.all_occurrences)
+            return preview_proposal(project, output)
+
+        self.proposal = self.project_error = None
+        self.project_job = self.tasks.submit_project(run)
+
+    def run_memory_command(self, command):
+        if self.session_store is None:
+            self.add("Akasha", "La mémoire demande une session locale.")
+            return
+        self.action = self.pending_intent = self.change = self.test_file = None
+        self.confirm.pack_forget()
+        if self.inventory_job is not None:
+            self.add("Akasha", "Une opération locale est déjà en cours.")
+            return
+        sessions, session, project = self.session_store, self.session_record.id, self.project
+        memory = ConversationMemory.from_sessions(sessions)
+        job = self.tasks.scheduler.submit(lambda: dispatch_memory(memory, sessions, session, command, project))
+        self.inventory_job = ("Mémoire locale", project if command["scope"].casefold() == "projet" else None, job)
+
+    def route_local_diagnostics(self, request):
+        name = request.casefold().rstrip("? ").strip()
+        search = PROJECT_SEARCH.fullmatch(request)
+        git = PROJECT_GIT.fullmatch(request)
+        hardware = name in {"inventaire matériel", "diagnostic matériel", "inventaire materiel"}
+        cli = name in {"état des cli", "etat des cli", "outils cli"}
+        if not (search or git or hardware or cli):
+            return False
+        if self.inventory_job is not None:
+            self.add("Akasha", "Une inspection locale est déjà en cours.")
+            return True
+        if not hardware and self.project is None and not self.choose_project():
+            return True
+        project = self.project
+        if search:
+            work = lambda: search_project(project, unquote(search[1]))
+            label = "Recherche dans le projet"
+        elif git:
+            work = lambda: inspect_git(project, git[1].casefold(), unquote(git[2]) if git[2] else None)
+            label = f"Git {git[1].casefold()}"
+        elif cli:
+            work = lambda: cli_status(project, self.tasks.runtime)
+            label = "Disponibilité des CLI"
+        else:
+            work, label = inventory, "Inventaire matériel"
+        self.inventory_job = (label, None if hardware else project, self.tasks.scheduler.submit(work))
+        return True
+
+    def poll_inventory(self):
+        if self.inventory_job is None or not self.inventory_job[2].done():
+            return
+        label, project, job = self.inventory_job
+        self.inventory_job = None
+        if project is not None and project != self.project:
+            return
+        try:
+            result = job.result()
+        except (OSError, RuntimeError, ValueError) as error:
+            self.add("Akasha", str(error))
+            return
+        if isinstance(result, dict) and "lines" in result:
+            lines = [f"{row['file']}:{row['line']}  {row['text']}" for row in result["lines"]]
+            if result["more"]:
+                lines.append("Résultats tronqués.")
+            result = "\n".join(lines) or "Aucune correspondance."
+        elif not isinstance(result, str):
+            result = json.dumps(result, ensure_ascii=False, indent=2)
+        self.add(label, result[:12000] or "Aucun changement.", tag="code")
+        if len(result) > 12000:
+            self.add("Akasha", "L’affichage de l’inspection a été tronqué.")
+
+    def read_file(self, name, *, first_line=1, limit=80, query=None):
         if self.project is None and not self.choose_project():
             self.add("Akasha", "Choisissez d’abord le dossier du projet à lire.")
             return
         try:
-            result = inspect_code(self.project, [name])
+            result = inspect_code(self.project, [name], first_line=first_line, limit=limit, contains=query)
         except FileNotFoundError:
             self.add("Akasha", f"Le fichier {name} est introuvable dans le projet choisi.")
         except (OSError, RuntimeError, ValueError) as error:
             self.add("Akasha", str(error))
         else:
-            self.show_file(name, result)
+            self.show_file(name, result, empty="Aucune correspondance." if query is not None else "Aucune ligne dans cette plage.")
 
-    def show_file(self, name, result):
+    def show_file(self, name, result, *, empty="Le fichier est vide."):
         lines = "\n".join(f"{row['line']:>3}  {row['text']}{'…' if row['excerpt'] else ''}" for row in result["lines"])
-        self.add(name, lines or "Le fichier est vide.", tag="code",
+        self.add(name, lines or empty, tag="code",
                  narration_only=Path(name).suffix.casefold() in {".txt", ".md", ".rst"})
         if result["more"]:
-            self.add("Akasha", "L’aperçu est limité aux 80 premières lignes.")
+            self.add("Akasha", "L’aperçu est tronqué. Demandez une autre plage pour continuer.")
 
     def set_test_file(self, name):
         self.test_file = None
@@ -1007,6 +1111,7 @@ class ConversationPane:
             self.youtube.poll()
         self.poll_intent()
         self.poll_check()
+        self.poll_inventory()
         self.poll_project()
         try:
             answer, generated = self.replies.get_nowait()
@@ -1028,8 +1133,11 @@ class ConversationPane:
             self.add("Akasha", self.project_error)
             return
         review = self.proposal
-        self.add("Akasha", f"{review.test} a réussi dans Windows Sandbox pour {review.project.name}. "
-                           "Le diff est prêt à examiner. Votre accord est requis pour l’appliquer.")
+        if (count := review.occurrences) is not None:
+            verification = f"{count} occurrence(s) à remplacer." if count else "Nouveau fichier à créer."
+        else:
+            verification = f"{review.test} a réussi dans Windows Sandbox pour {review.project.name}."
+        self.add("Akasha", f"{verification} Le diff est prêt à examiner. Votre accord est requis pour l’appliquer.")
         self.add(review.target, review.diff[:4000], tag="code")
         if len(review.diff) > 4000:
             self.add("Akasha", "Le diff complet est disponible dans la fenêtre de proposition.")

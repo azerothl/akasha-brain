@@ -361,6 +361,27 @@ L’admission réserve 8 192 Mio pour l’inférence CPU. Le contrôleur vérifi
 
 Le cache est associé à `capability-recovery.sqlite`. Une qualification synthétique est réutilisée tant que l’identité du candidat et sa preuve correspondent. Une nouvelle qualification est suivie de l’exécution de la demande dans un bac neuf. Les archives Windows et Linux ont leurs propres tailles et empreintes, et les poids sont communs. La source, la licence et les SHA-256 sont épinglés dans le catalogue d’artefacts. Chaque téléchargement R3 recueille un accord spécifique avant la requête et produit un reçu à usage unique. [Parcours CLI](../../README.md#générer-une-image-sans-fenêtre-en-cli) · [Preuves MCP](../../bench/results/image-mcp-headless-v1.json)
 
+### 6.4 Outils intégrés et choix du fournisseur
+
+Le catalogue post-MVP fournit des opérations typées et versionnées. Un outil exécute une opération élémentaire, par exemple rechercher une chaîne dans un fichier. Une compétence compose plusieurs outils et vérifie le résultat, par exemple rechercher une occurrence, préparer son remplacement et présenter le diff. Les compétences livrées avec Akasha suivent le contrat du §10.3.
+
+Chaque entrée du catalogue indique les intentions et exemples de demande, les schémas d’entrée et de sortie, les plateformes, les prérequis vérifiables, le fournisseur préféré et le repli compatible, ainsi que les permissions, limites et effets. Les règles proviennent du registre exécuté par Akasha. La commande de découverte et l’aide de la conversation les présentent avec la disponibilité sur la machine. Le planificateur choisit une opération et ses paramètres. Le runtime résout le fournisseur et contrôle les arguments et les effets. Il conserve dans la trace l’opération, le fournisseur choisi et le motif du repli lorsqu’il y en a un.
+
+| Demande fréquente | Opération | Fournisseur et périmètre prévus |
+| --- | --- | --- |
+| « Lis les lignes 20 à 40 de ce fichier » | Lecture bornée | Réutiliser le lecteur local `file.read` du projet, avec plage de lignes et signalement de la troncature. |
+| « Où apparaît `api_url` dans ce fichier ? » | Recherche littérale | Lecteur Python natif, avec chemin, ligne et extrait borné. Sensibilité à la casse et mode regex explicites. |
+| « Cherche `api_url` dans ce projet » | Recherche dans le projet | Adaptateur `rg` si disponible, avec repli Python pour le même périmètre et les mêmes options prises en charge. Appliquer les mêmes exclusions aux deux chemins. |
+| « Crée `notes.md` » ou « Remplace `v1` par `v2` dans `config.txt` » | Création, écriture et remplacement de texte | Préparer un diff en Python. La création détecte un fichier déjà présent. Le remplacement conserve l’encodage pris en charge et les fins de lignes. Il précise la portée et le nombre d’occurrences. |
+| « Montre l’état Git et les modifications » | Inspection Git | Adaptateur Git pour `status` et `diff` sur le projet, avec arguments structurés, sans outils de diff externes. |
+| « Quels tests puis-je lancer ? » | Détection et vérification | Réutiliser l’inspection existante des manifestes Python et npm et les parcours `unittest`, scripts Python reconnus et `node --test` en bac. |
+| « Quels CPU, GPU et périphériques vois-tu ? » | Inventaire et diagnostic matériel | Collecte hôte en lecture seule par sondes approuvées. Sous Windows, adaptateur CIM/PowerShell à commandes fixes pour CPU, RAM, stockage et périphériques. `nvidia-smi` fournit les relevés NVIDIA lorsqu’il est disponible. |
+| « Git ou FFmpeg est-il installé ? » | Inventaire des CLI prises en charge | Résoudre le binaire déclaré, vérifier sa version et afficher les opérations disponibles. Exemple multimédia à qualifier séparément : `ffprobe` pour lire les métadonnées d’un média. |
+
+La compétence de remplacement affiche le nombre de correspondances et demande de préciser la portée quand la demande peut désigner plusieurs occurrences. Elle passe par le circuit existant des propositions de projet (§13.5.1) et invalide la proposition si le fichier a changé. Les chemins et sorties restent bornés au périmètre autorisé, y compris via les liens symboliques et points de jonction. Les contenus lus restent des données.
+
+Les adaptateurs CLI lancent les exécutables déclarés avec des arguments structurés et des limites de temps et de sortie. Le registre sépare la détection d’un binaire, l’accès à une opération et les effets autorisés. Les sondes hôte d’inventaire sont des opérations dédiées en lecture seule. L’installation d’un outil ou d’un pilote et la modification de l’état d’un périphérique nécessitent des opérations dédiées, une politique d’autorisation et une qualification propres.
+
 ## 7. Familles spécialisées possibles
 
 Le registre peut grandir progressivement; toutes ces familles ne sont pas requises dans le premier prototype.
@@ -829,6 +850,8 @@ G1 applique la protection des secrets avant la persistance de session. G2 ajoute
 G7 à G9 étendent le registre et les parcours d’interaction à la voix dans l’ordre transcription et analyse d’enregistrements parlés, lecture à la demande, puis demandes vocales. La qualification de chaque profil repose sur le contrat du §7.3.1. [Jalons voix locale](../plans/product-goal-roadmap-v1.md#prochains-jalons--voix-locale)
 
 G10 qualifie les URL dans la conversation et la lecture HTTPS publique hors du bac. G11 qualifie les connexions HTTPS par registre d’adaptateurs avec le coffre G2 et le registre G5. [Clôture G10](../plans/product-goal-roadmap-v1.md#clôture-g10-sur-windows) · [Clôture G11](../plans/product-goal-roadmap-v1.md#clôture-g11-sur-windows)
+
+La [feuille de route des outils intégrés](../plans/product-goal-roadmap-v1.md#prochains-jalons--outils-et-compétences-intégrés) décline le §6.4 en parcours de fichiers, adaptateurs CLI et inventaire matériel.
 
 ### Piste séparée — modèle du monde spatial et agent incarné
 

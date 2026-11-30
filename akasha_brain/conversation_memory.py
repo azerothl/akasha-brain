@@ -1,0 +1,160 @@
+"""Faits explicites, personnels ou associés à un projet de conversation."""
+
+from datetime import datetime
+import json
+from pathlib import Path
+import re
+from uuid import UUID
+
+from .conversation_sessions import GlobalMemoryRef, SessionId, SessionStore
+from .conversation_vault import admit_secret, clear
+from .file_tools import QUOTED, unquote
+from .memory_store import MemoryRefusal, MemoryStore, stamp
+from .project_common import project_scope
+from .retention import load_policy
+
+PERSONAL = "conversation-personal"
+KIND = "conversation_fact"
+LIMIT = 12
+SECRET_FIELDS = re.compile(
+    r"\b(?:password|mot de passe|client[_ -]?secret|refresh[_ -]?token|bearer|"
+    r"authorization|private[_ -]?key|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{30,})\b", re.I)
+COMMAND = re.compile(
+    rf"^(?P<verb>retiens|rappelle|corrige|oublie)\s+(?P<scope>perso(?:nnel)?|projet)"
+    rf"(?:\s+(?P<name>{QUOTED}|[^=]+?))?(?:\s*=\s*(?P<value>{QUOTED}|.+))?$", re.I)
+
+
+def admitted(text: str, limit: int) -> str:
+    if not text.strip() or len(text) > limit or any(not char.isprintable() for char in text):
+        raise ValueError("Le fait doit tenir sur une ligne et respecter la limite de longueur.")
+    rejected = SECRET_FIELDS.search(text)
+    try:
+        secret = admit_secret(text)
+    except ValueError:
+        rejected = True
+    else:
+        if secret is not None:
+            clear(secret)
+            rejected = True
+    if rejected:
+        raise MemoryRefusal("secret_input", "Les secrets doivent être enregistrés dans le coffre.")
+    return text.strip()
+
+
+class ConversationMemory(MemoryStore):
+    @staticmethod
+    def archive_includes(kind: str, scope: str) -> bool:
+        return kind == KIND and (scope == PERSONAL or re.fullmatch(r"local-project:[0-9a-f]{64}", scope) is not None)
+
+    @classmethod
+    def from_sessions(cls, sessions: SessionStore):
+        return cls(sessions.path.with_name("conversation-memory.sqlite"), clock=sessions.clock)
+
+    def scope(self, sessions: SessionStore, session: SessionId, project: Path | None) -> str:
+        current = sessions.open(session)
+        scope = PERSONAL
+        if project is not None:
+            scope = project_scope(project)
+            if scope != current.active_project_scope:
+                raise MemoryRefusal("out_of_scope", "Sélectionnez ce projet dans la session.")
+        self.initialize()
+        with self.access() as (control, _):
+            reference = GlobalMemoryRef(UUID(control.execute("SELECT id FROM memory_identity").fetchone()[0]))
+        if current.global_memory is None:
+            sessions.link_global(session, reference)
+        elif current.global_memory != reference:
+            raise MemoryRefusal("out_of_scope", "La session est liée à un autre espace de mémoire.")
+        return scope
+
+    def records(self, control, db, scope: str, now: datetime, policy: dict, *, as_of: datetime):
+        for row in db.execute("""SELECT id FROM memory_items WHERE scope = ? AND kind = ? AND created_at <= ?
+                                 ORDER BY created_at DESC, rowid DESC""", (scope, KIND, stamp(as_of))):
+            try:
+                current = self.require(control, db, row["id"], scope=scope, now=now, policy=policy)
+            except MemoryRefusal as error:
+                if error.code not in {"erasure_requested", "retention_expired"}:
+                    raise
+                continue
+            yield {"id": current["id"], "recorded_at": current["created_at"], **json.loads(current["payload"])}
+
+    def record(self, sessions: SessionStore, session: SessionId, name: str, value: str, *,
+               project: Path | None = None, correction: bool = False) -> str:
+        name, value = admitted(name, 120), admitted(value, 1200)
+        scope = self.scope(sessions, session, project)
+        policy = load_policy()
+        with self.access() as (control, db):
+            now = self.clock()
+            key = name.casefold()
+            previous = next((item for item in self.records(control, db, scope, now, policy, as_of=now)
+                             if item["key"] == key), None)
+            if previous and previous["value"] == value:
+                return previous["id"]
+            if previous and not correction:
+                raise MemoryRefusal("contradiction", "Un fait différent existe déjà pour ce nom. Utilisez « Corrige ».")
+            if not previous and correction:
+                raise MemoryRefusal("missing_object", "Aucun fait à corriger pour ce nom.")
+            payload = {"key": key, "name": name, "value": value, "source": str(session),
+                       "origin": "user_declaration", "valid_from": stamp(now)}
+            return self.save(control, db, kind=KIND, scope=scope, payload=payload, now=now, policy=policy,
+                             parents=(previous["id"],) if previous else (), retention="real_contents")
+
+    def recall(self, sessions: SessionStore, session: SessionId, query: str = "", *,
+               project: Path | None = None, valid_at: datetime | None = None,
+               recorded_as_of: datetime | None = None) -> list[dict]:
+        query = admitted(query, 120).casefold() if query else ""
+        scope = self.scope(sessions, session, project)
+        policy = load_policy()
+        with self.access() as (control, db):
+            now = self.clock()
+            valid = stamp(valid_at or now)
+            next_revision = {}
+            result = []
+            for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now):
+                key = fact["key"]
+                valid_to = next_revision.get(key)
+                next_revision[key] = fact["valid_from"]
+                if fact["valid_from"] <= valid and (valid_to is None or valid < valid_to) and (
+                    query in key or query in fact["value"].casefold()
+                ):
+                    result.append({**fact, "valid_to": valid_to, "scope": scope})
+                    if len(result) == LIMIT:
+                        break
+            return result
+
+    def forget(self, sessions: SessionStore, session: SessionId, name: str, *, project: Path | None = None) -> dict:
+        key = admitted(name, 120).casefold()
+        scope = self.scope(sessions, session, project)
+        policy = load_policy()
+        with self.access() as (control, db):
+            now = self.clock()
+            ids = [fact["id"] for fact in self.records(control, db, scope, now, policy, as_of=now)
+                   if fact["key"] == key]
+            for item in ids:
+                self.mark(control, db, item, "user_request", now)
+        if not ids:
+            return {"status": "missing", "removed": 0}
+        self.audit_erasure("requested")
+        return self.finish_erasures()
+
+
+def dispatch(memory: ConversationMemory, sessions: SessionStore, session: SessionId,
+             command: re.Match, project: Path | None) -> str:
+    verb = command["verb"].casefold()
+    name = unquote(command["name"] or "")
+    value = unquote(command["value"] or "")
+    if command["scope"].casefold() != "projet":
+        project = None
+    elif project is None:
+        raise ValueError("Choisissez d’abord un projet.")
+    if verb in {"retiens", "corrige"}:
+        memory.record(sessions, session, name, value, project=project, correction=verb == "corrige")
+        return "Fait corrigé." if verb == "corrige" else "Fait mémorisé."
+    if command["value"] is not None:
+        raise ValueError("Indiquez uniquement le nom du fait.")
+    if verb == "oublie":
+        erased = memory.forget(sessions, session, name, project=project)
+        return "Effacement vérifié." if erased["status"] == "verified" else "Aucun fait à effacer pour ce nom."
+    found = memory.recall(sessions, session, name, project=project)
+    return "\n".join(f"{entry['name']} · {entry['value']}\n"
+                     f"Déclaration utilisateur · session {entry['source']} · {entry['recorded_at']}"
+                     for entry in found) or "Aucun fait admissible trouvé."

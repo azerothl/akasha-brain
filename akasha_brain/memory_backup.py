@@ -9,7 +9,7 @@ import sqlite3
 from time import sleep
 from uuid import uuid4
 
-from .memory import NOTES_SCOPE, canonical_id
+from .memory import canonical_id
 from .memory_budget import configured_limit, enforce, used_bytes
 from .memory_store import MemoryRefusal, MemoryStore, connect, expiration, related, row_for, stamp
 from .project_audit import record
@@ -213,10 +213,12 @@ def backup(memory: MemoryStore, *, daily: bool = False) -> dict:
             if found := todays_archive(memory, vault, now):
                 return {"status": "already_backed_up", "id": found}
         values = []
-        for row in db.execute("SELECT * FROM memory_items WHERE scope = ? ORDER BY rowid", (NOTES_SCOPE,)):
+        for row in db.execute("SELECT * FROM memory_items ORDER BY rowid"):
+            if not memory.archive_includes(row["kind"], row["scope"]):
+                continue
             item_id = row["id"]
             try:
-                memory.require(control, db, item_id, scope=NOTES_SCOPE, now=now, policy=policy)
+                memory.require(control, db, item_id, scope=row["scope"], now=now, policy=policy)
             except MemoryRefusal as error:
                 if error.code not in {"erasure_requested", "retention_expired", "redacted_by_deletion"}:
                     raise
@@ -233,10 +235,12 @@ def backup(memory: MemoryStore, *, daily: bool = False) -> dict:
     path = archive_path(memory, backup_id)
     package = {"format": FORMAT, "vault": identity, "id": backup_id, "items": {}}
     keys = []
+    scopes = {}
     links = []
     for value in values:
         row = value["row"]
         item_id = row["id"]
+        scopes[item_id] = row["scope"]
         encrypted = crypto("encrypt", data=encode(pack(value)), aad=aad(identity, backup_id, item_id))
         keys.append((backup_id, item_id, encrypted.pop("key"), row["kind"] == "trace",
                      row["created_at"], row["expires_at"], row["retention"]))
@@ -254,7 +258,7 @@ def backup(memory: MemoryStore, *, daily: bool = False) -> dict:
         if daily and (found := todays_archive(memory, vault, now)):
             return {"status": "already_backed_up", "id": found}
         for item_id in package["items"]:
-            memory.require(control, db, item_id, scope=NOTES_SCOPE, now=now, policy=policy)
+            memory.require(control, db, item_id, scope=scopes[item_id], now=now, policy=policy)
         if limit is not None and used_bytes(memory) + len(pack(package)) > limit:
             raise MemoryRefusal("storage_budget_exceeded", "Le coffre ne dispose pas d'assez d'espace autorisé.")
         vault.execute("INSERT INTO archives VALUES (?, ?, ?, ?)", (backup_id, stamp(issued),
@@ -297,7 +301,7 @@ def restore(memory: MemoryStore, backup_id: str) -> dict:
     for item_id, wrapped in keys.items():
         encrypted = package["items"][item_id]
         value = json.loads(decode(crypto("decrypt", **encrypted, key=wrapped, aad=aad(identity, backup_id, item_id))["data"]))
-        if value["row"]["id"] != item_id or value["row"]["scope"] != NOTES_SCOPE:
+        if value["row"]["id"] != item_id or not memory.archive_includes(value["row"]["kind"], value["row"]["scope"]):
             raise MemoryRefusal("archive_unverified", "Objet restauré hors périmètre.")
         if expiration(value["row"], policy) > now and not erased.intersection(value["parents"]):
             staged[item_id] = value
@@ -325,7 +329,7 @@ def restore(memory: MemoryStore, backup_id: str) -> dict:
                     continue
                 for parent in value["parents"]:
                     try:
-                        memory.require(control, db, parent, scope=NOTES_SCOPE, now=now, policy=policy)
+                        memory.require(control, db, parent, scope=value["row"]["scope"], now=now, policy=policy)
                     except MemoryRefusal as error:
                         if error.code not in {"missing_object", "erasure_requested", "retention_expired",
                                               "redacted_by_deletion"}:
@@ -344,6 +348,7 @@ def restore(memory: MemoryStore, backup_id: str) -> dict:
 def main() -> int:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--conversation", action="store_true", help="Utiliser la mémoire de la conversation")
     commands = parser.add_subparsers(dest="action", required=True)
     make = commands.add_parser("backup")
     make.add_argument("--daily", action="store_true")
@@ -351,7 +356,12 @@ def main() -> int:
     load = commands.add_parser("restore")
     load.add_argument("id")
     args = parser.parse_args()
-    memory = MemoryStore(args.db)
+    if args.conversation:
+        from .conversation_memory import ConversationMemory
+
+        memory = ConversationMemory(args.db)
+    else:
+        memory = MemoryStore(args.db)
     if args.action == "watch":
         previous = None
         try:

@@ -15,6 +15,7 @@ from mcp_types import ToolAnnotations
 
 from .desktop_settings import app_directory, configured_runtime
 from .desktop_tasks import NotesTasks, checked_task_diff, latest_steps, saved_task, test_counts
+from .hardware_inventory import inventory
 from .mcp_image import register_image_tools
 from .mcp_project import register_project_tools
 from .notes_repair import RbitnetPaths
@@ -44,6 +45,11 @@ def create_server(tasks: NotesTasks, *, project: Path | None = None, image_runs:
         """Retourne le graphe Notes installé et indique si Python portable est disponible."""
         return {"graph": tasks.plan,
                 "runtime_ready": tasks.runtime is not None and (tasks.runtime / "python.exe").is_file()}
+
+    @server.tool(annotations=read_only, structured_output=True)
+    def hardware_inventory() -> dict[str, Any]:
+        """Inventorie les composants Windows et compare les budgets des spécialistes."""
+        return inventory()
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False,
                                              idempotentHint=False, openWorldHint=False), structured_output=True)

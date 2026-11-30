@@ -19,8 +19,9 @@ from bench.run_guided_repair import write_report
 from contracts.akasha_contracts.errors import ErrorCode
 
 from .desktop_tasks import NotesTasks
-from .project import CODE_FILE_LIMIT, inspect_code, prepare, preview_replacement, project_file
+from .project import CODE_FILE_LIMIT, inspect_code, prepare, prepare_text, preview_proposal, project_file
 from .project_common import ProjectError, digest, project_scope
+from .project_cli import inspect_git, search_project, status as cli_status
 from . import meeting_minutes, whisper_pilot, whisper_recovery
 from .planning import PlanningError
 
@@ -127,6 +128,37 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path) 
         """Lit une fenêtre de code UTF-8 dans un fichier relatif du projet autorisé."""
         return read_project(lambda: inspect_code(project, [file], first_line=first_line, limit=limit))
 
+    @server.tool(annotations=read_only, structured_output=True)
+    def project_find_text(file: str, query: str, first_line: int = 1, limit: int = 80) -> dict[str, Any]:
+        """Cherche du texte littéral avec numéros de ligne dans un fichier autorisé."""
+        return read_project(lambda: inspect_code(project, [file], contains=query, first_line=first_line, limit=limit))
+
+    @server.tool(annotations=read_only, structured_output=True)
+    def project_search(query: str, limit: int = 80) -> dict[str, Any]:
+        """Recherche un texte littéral dans les fichiers admissibles du projet."""
+        return read_project(lambda: search_project(project, query, limit=limit))
+
+    @server.tool(annotations=read_only, structured_output=True)
+    def project_git(operation: str, file: str | None = None) -> dict[str, str]:
+        """Examine git status, le résumé du diff ou le diff d'un fichier autorisé."""
+        return read_project(lambda: {"output": inspect_git(project, operation, file)})
+
+    @server.tool(annotations=read_only, structured_output=True)
+    def project_cli_status() -> dict[str, Any]:
+        """Indique la disponibilité et les versions des CLI déclarées."""
+        return read_project(lambda: {"tools": cli_status(project, tasks.runtime)})
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False,
+                                             idempotentHint=False, openWorldHint=False), structured_output=True)
+    def project_prepare_text(file: str, text: str, search: str | None = None,
+                             all_occurrences: bool = False) -> dict[str, Any]:
+        """Prépare un diff texte à approuver dans le bureau. Sans recherche, propose la création d'un fichier."""
+        folder = directory / str(uuid4())
+        result = read_project(lambda: prepare_text(project, folder / "proposal", file, text,
+                                                   search=search, all_occurrences=all_occurrences))
+        write_report(folder, {"scope": scope, **result})
+        return result
+
     @server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False,
                                              idempotentHint=False, openWorldHint=False), structured_output=True)
     def project_prepare(target: str, replacement: str, test: str, inputs: list[str] | None = None) -> dict[str, str]:
@@ -176,7 +208,7 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path) 
             if record.pop("scope", None) != scope:
                 raise ToolError("Identifiant de proposition inconnu.")
             if record["status"] == "awaiting_approval":
-                review = preview_replacement(project, proposal)
+                review = preview_proposal(project, proposal)
                 record.update(proposal_path=str(review.proposal), file=review.target, test=review.test,
                               verified_diff=review.diff, diff_sha256=digest(review.diff.encode("utf-8")),
                               approval_expires_at=review.approval_expires_at.isoformat())

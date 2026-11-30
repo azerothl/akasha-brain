@@ -12,7 +12,8 @@ from .project_approval import expired
 from .project_common import ProjectError
 
 REVIEW_ERRORS = (OSError, ValueError, KeyError, TypeError, sqlite3.Error)
-OPERATION_TITLES = {"replace": "Aperçu du diff", "delete": "Suppression d’un fichier", "move": "Déplacement d’un fichier"}
+OPERATION_TITLES = {"replace": "Aperçu du diff", "create": "Création d’un fichier",
+                    "delete": "Suppression d’un fichier", "move": "Déplacement d’un fichier"}
 
 
 class ReviewWindow:
@@ -144,8 +145,9 @@ class ReviewWindow:
     def show_review(self, review: ProposalReview):
         self.set_title(OPERATION_TITLES[review.operation])
         expires = review.approval_expires_at.astimezone()
-        self.validation.configure(text=f"Test {review.test} réussi dans Windows Sandbox · Accord avant {expires:%d/%m %H:%M}")
-        if review.operation == "replace":
+        validation = f"Test {review.test} réussi dans Windows Sandbox" if review.test else "Diff texte vérifié"
+        self.validation.configure(text=f"{validation} · Accord avant {expires:%d/%m %H:%M}")
+        if review.diff is not None:
             self.set_diff(review.diff)
             self.approval_box.configure(text="J’approuve ce diff pour ce projet")
             self.apply_button.configure(text="Appliquer le diff")

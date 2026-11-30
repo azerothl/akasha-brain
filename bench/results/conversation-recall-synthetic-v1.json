@@ -1,0 +1,113 @@
+{
+  "protocol": "conversation-recall-synthetic.v1",
+  "data": "synthetic",
+  "embedding_model_available": false,
+  "context_limit_bytes": 2048,
+  "results": {
+    "akasha": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 10.186,
+          "context_bytes": 430
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 7.687,
+          "context_bytes": 448
+        },
+        {
+          "family": "correction",
+          "correct": false,
+          "abstained": true,
+          "latency_ms": 7.724,
+          "context_bytes": 2
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 7.149,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 3,
+      "latency_p95_ms": 10.186,
+      "peak_python_kib": 15.0
+    },
+    "sqlite": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 8.166,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 7.926,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 8.054,
+          "context_bytes": 197
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 7.708,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 4,
+      "latency_p95_ms": 8.166,
+      "peak_python_kib": 21.2
+    },
+    "sqlite_graph": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 8.235,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 7.778,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 8.502,
+          "context_bytes": 394
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 7.685,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 4,
+      "latency_p95_ms": 8.502,
+      "peak_python_kib": 21.3
+    }
+  }
+}

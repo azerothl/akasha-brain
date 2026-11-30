@@ -115,9 +115,12 @@ def inspect_code(project: Path, files: list[str], *, contains: str | None = None
     query = re.compile(re.escape(contains), re.IGNORECASE) if contains is not None else None
     for name, path in paths.items():
         try:
-            lines = project_input(path, byte_limit=CODE_FILE_LIMIT).decode("utf-8-sig").splitlines()
+            content = project_input(path, byte_limit=CODE_FILE_LIMIT).decode("utf-8-sig")
         except UnicodeDecodeError:
             reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La vue du code exige un fichier texte UTF-8.")
+        if "\0" in content:
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La vue du code exige un fichier texte UTF-8.")
+        lines = content.splitlines()
         for number, line in enumerate(lines[first_line - 1:], start=first_line):
             position = 0
             if query is not None:
@@ -171,13 +174,74 @@ def expected_files(manifest: dict) -> tuple[dict, list]:
     if operation == "check":
         return files, []
     source = manifest["target"]
-    if operation == "replace":
+    if operation in {"replace", "create"}:
         files[source] = manifest["replacement_sha256"]
         return files, []
     old_digest = files.pop(source)
     if operation == "move":
         files[manifest["destination"]] = old_digest
     return files, [source]
+
+
+def prepare_text(project: Path, output: Path, target: str, text: str, *,
+                 search: str | None = None, all_occurrences: bool = False) -> dict:
+    """Prepare a UTF-8 text proposal without executing any project code."""
+    project = project.resolve(strict=True)
+    project_id = identity(project)
+    output = output.resolve()
+    if output.is_relative_to(project):
+        reject(ErrorCode.PERMISSION_DENIED, "La proposition doit être stockée hors du projet.")
+    creating = search is None
+    path = project_file(project, target, absent=creating)
+    original = b"" if creating else project_input(path, byte_limit=CODE_FILE_LIMIT)
+    candidate = checked_input(text.encode("utf-8"), CODE_FILE_LIMIT)
+    if b"\0" in original or b"\0" in candidate:
+        reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La proposition exige un fichier texte UTF-8.")
+    count = 0
+    if not creating:
+        try:
+            original.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La proposition exige un fichier UTF-8.")
+        bom = b"\xef\xbb\xbf" if original.startswith(b"\xef\xbb\xbf") else b""
+        body = original[len(bom):]
+        needle = search.encode("utf-8")
+        if not needle:
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Indiquez le texte exact à remplacer.")
+        count = body.count(needle)
+        if count == 0:
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Le texte à remplacer est introuvable.")
+        if not all_occurrences and body.find(needle, body.find(needle) + 1) >= 0:
+            reject(ErrorCode.NEEDS_CLARIFICATION, "Le texte apparaît plusieurs fois. Précisez toutes les occurrences ou un extrait unique.",
+                   occurrences=count)
+        if b"\r\n" in body and b"\n" not in body.replace(b"\r\n", b""):
+            candidate = candidate.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        candidate = checked_input(bom + body.replace(needle, candidate), CODE_FILE_LIMIT)
+    patch = text_proposal_diff(target, original, candidate, creating=creating)
+    if not patch:
+        reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La proposition ne contient aucune modification.")
+    manifest = {
+        "version": 3, "project": project_id, "operation": "create" if creating else "replace",
+        "target": target, "files": {} if creating else {target: digest(original)}, "test": None,
+        "validation": {"status": "passed", "mode": "text"}, "approval": new_request(),
+        "diff_sha256": digest(patch), "replacement_sha256": digest(candidate), "occurrences": count,
+    }
+    encoded = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    output.mkdir(parents=True)
+    (output / "proposal.diff").write_bytes(patch)
+    (output / "replacement.txt").write_bytes(candidate)
+    (output / "proposal.json").write_bytes(encoded)
+    return {"status": "awaiting_approval", "proposal_id": output.parent.name,
+            "operation": manifest["operation"], "file": target, "occurrences": count}
+
+
+def text_proposal_diff(name: str, before: bytes, after: bytes, *, creating: bool) -> bytes:
+    patch = make_diff(name, before, after)
+    if creating:
+        if patch:
+            return b"--- /dev/null\n" + patch.split(b"\n", 1)[1]
+        return f"Création du fichier vide {name}\n".encode("utf-8")
+    return patch
 
 
 def validate_in_sandbox(stage: Path, runtime: Path, *, checkpoint=None, node: bool = False,
@@ -396,12 +460,17 @@ def project_lease(project_id: dict):
 
 def check_current(project: Path, manifest: dict) -> dict:
     try:
-        current = snapshot(project, manifest["files"]) if identity(project) == manifest["project"] else {}
+        if identity(project) != manifest["project"]:
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Cette proposition appartient à un autre projet.")
+        current = snapshot(project, manifest["files"],
+                           byte_limit=CODE_FILE_LIMIT if manifest.get("version") == 3 else None)
         if manifest.get("operation") == "move":
             project_file(project, manifest["destination"], absent=True)
     except (OSError, ProjectError):
-        current = {}
-    if fingerprints(current) != manifest["files"]:
+        current = None
+    if current is not None and manifest.get("operation") == "create":
+        project_file(project, manifest["target"], absent=True)
+    if current is None or fingerprints(current) != manifest["files"]:
         reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Le projet a changé. Préparer et approuver une nouvelle proposition.",
                reason="project_changed")
     return current
@@ -411,7 +480,7 @@ def require_operation_approval(manifest: dict, approved_delete: str | None,
                                approved_move: tuple[str, str] | None) -> None:
     operation = manifest.get("operation", "replace")
     target = manifest["target"]
-    if operation == "replace":
+    if operation in {"replace", "create"}:
         if approved_delete is not None or approved_move is not None:
             reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "L'accord spécifique ne correspond pas à la proposition.")
         return
@@ -431,9 +500,12 @@ def apply_replacement(project: Path, proposal: Path, manifest: dict, original: b
     if digest(patch) != manifest["diff_sha256"] or digest(candidate) != manifest["replacement_sha256"]:
         reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Les artefacts diffèrent de la proposition approuvée.",
                reason="proposal_changed")
-    if make_diff(target, original, candidate) != patch:
+    creating = manifest.get("operation") == "create"
+    regenerated = (text_proposal_diff(target, original, candidate, creating=creating)
+                   if manifest["version"] == 3 else make_diff(target, original, candidate))
+    if regenerated != patch:
         reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Le contenu à appliquer diffère du diff approuvé.")
-    destination = project_file(project, target)
+    destination = project_file(project, target, absent=creating)
     temporary = None
     try:
         with NamedTemporaryFile(dir=destination.parent, prefix=".akasha-", delete=False) as stream:
@@ -441,10 +513,20 @@ def apply_replacement(project: Path, proposal: Path, manifest: dict, original: b
             stream.write(candidate)
             stream.flush()
             os.fsync(stream.fileno())
-        shutil.copymode(destination, temporary)
+        if not creating:
+            shutil.copymode(destination, temporary)
         before_effect()
-        os.replace(temporary, destination)
-        temporary = None
+        if creating:
+            try:
+                # On Windows rename publishes atomically and fails if the destination exists.
+                temporary.rename(destination)
+                temporary = None
+            except FileExistsError:
+                discard_unstarted_application(proposal, action_key(manifest))
+                reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "La destination existe déjà.", reason="destination_exists")
+        else:
+            os.replace(temporary, destination)
+            temporary = None
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
@@ -457,6 +539,12 @@ def validated_manifest(encoded: bytes) -> dict:
     version = manifest["version"]
     operation = manifest.get("operation", "replace")
     destination = manifest.get("destination")
+    if version == 3:
+        allowed_files = set() if operation == "create" else {target}
+        if (operation not in {"create", "replace"} or set(files) != allowed_files or destination is not None
+                or manifest["test"] is not None or manifest["validation"] != {"status": "passed", "mode": "text"}):
+            reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Proposition texte non validée.")
+        return manifest
     if (version not in (1, 2) or (version == 1 and operation != "replace")
             or operation not in ("replace", "delete", "move")
             or (operation == "move" and (not isinstance(destination, str)
@@ -537,7 +625,7 @@ def apply_approved(project: Path, proposal: Path, approved_digest: str | None,
     require_operation_approval(manifest, approved_delete, approved_move)
     expected, absent = expected_files(manifest)
     key = action_key(manifest)
-    risk = "R2" if operation == "replace" else "R3"
+    risk = "R2" if operation in {"replace", "create"} else "R3"
     result = {"status": "applied", "operation": operation, "file": target, "destination": destination,
               "proposal_sha256": proposal_digest}
 
@@ -570,8 +658,8 @@ def apply_approved(project: Path, proposal: Path, approved_digest: str | None,
                 discard_unstarted_application(proposal, key)
                 raise
 
-        if operation == "replace":
-            apply_replacement(project, proposal, manifest, current[target], begin_effect)
+        if operation in {"replace", "create"}:
+            apply_replacement(project, proposal, manifest, current.get(target, b""), begin_effect)
         elif operation == "delete":
             source = project_file(project, target)
             revision = manifest.get("delete_revision")
@@ -615,12 +703,13 @@ class ProposalReview:
     project: Path
     proposal: Path
     target: str
-    test: str
+    test: str | None
     operation: str
     destination: str | None
     diff: str | None
     approval_sha256: str
     approval_expires_at: datetime
+    occurrences: int | None = None
 
     def apply(self, approved: bool, *, approved_operation: bool = False) -> dict:
         delete = self.target if approved_operation and self.operation == "delete" else None
@@ -643,14 +732,15 @@ def preview_proposal(project: Path, proposal: Path) -> ProposalReview:
                reason="consent_scope_mismatch")
     operation = manifest.get("operation", "replace")
     diff = None
-    if operation == "replace":
+    if operation in {"replace", "create"}:
         patch = (proposal / "proposal.diff").read_bytes()
         if digest(patch) != manifest["diff_sha256"]:
             reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Le diff ne correspond pas à la proposition validée.",
                    reason="proposal_changed")
         diff = patch.decode("utf-8")
     return ProposalReview(project, proposal, manifest["target"], manifest["test"], operation,
-                          manifest.get("destination"), diff, digest(encoded), approval_deadline(manifest, path))
+                          manifest.get("destination"), diff, digest(encoded), approval_deadline(manifest, path),
+                          manifest.get("occurrences"))
 
 
 def preview_replacement(project: Path, proposal: Path) -> ProposalReview:

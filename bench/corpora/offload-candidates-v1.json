@@ -1,0 +1,11 @@
+{
+  "development": ["count-lines", "find-lines", "json-value"],
+  "reserved": [
+    {"operation":"count-lines","file":"akasha_brain/notes_sandbox.py","parameters":{}},
+    {"operation":"count-lines","file":"docs/plans/spatial-world-model-plan-v0.md","parameters":{}},
+    {"operation":"find-lines","file":"README.md","parameters":{"term":"Windows Sandbox"}},
+    {"operation":"find-lines","file":"akasha_brain/model_resources.py","parameters":{"term":"vram_mib"}},
+    {"operation":"json-value","file":"contracts/schemas/GoalSpec/v1.0.0.json","parameters":{"key":"title"}},
+    {"operation":"json-value","file":"contracts/schemas/ArtifactEnvelope/v1.0.0.json","parameters":{"key":"required"}}
+  ]
+}

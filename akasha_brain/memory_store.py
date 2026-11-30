@@ -67,6 +67,12 @@ class MemoryStore:
         self.control = self.path.with_name(f"{self.path.name}.memory-control.sqlite")
         self.clock = clock
 
+    @staticmethod
+    def archive_includes(kind: str, scope: str) -> bool:
+        from .memory import NOTES_SCOPE
+
+        return scope == NOTES_SCOPE
+
     def configured(self) -> bool:
         if not self.path.is_file():
             return False
