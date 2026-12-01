@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 from time import sleep
 
+from . import ddc_monitor
 from .project_cli import run
 from .project_common import ProjectError
 
@@ -101,18 +102,35 @@ def apply(target: int, approval: str, *, read=read_monitor, change=set_monitor, 
     return {"status": "unverified", "reason": "rollback_unverified", **review}
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
+    commands.add_parser("list", help="Liste les écrans DDC/CI compatibles en lecture seule")
     preview = commands.add_parser("plan")
     preview.add_argument("percentage", type=int)
+    preview.add_argument("--display", help="Écran DDC/CI indiqué par list, par exemple DISPLAY1")
     execute = commands.add_parser("apply")
     execute.add_argument("percentage", type=int)
     execute.add_argument("--approve", required=True)
-    args = parser.parse_args()
+    execute.add_argument("--display", help="Écran DDC/CI indiqué par list, par exemple DISPLAY1")
+    args = parser.parse_args(argv)
     try:
-        result = (plan(read_monitor(), args.percentage) if args.operation == "plan"
-                  else apply(args.percentage, args.approve))
+        if args.operation == "list":
+            result = {"displays": [{"display": row.display, "description": row.description,
+                                    "current": row.current, "minimum": row.lowest, "maximum": row.highest}
+                                   for row in ddc_monitor.list_monitors()]}
+        else:
+            read, change = read_monitor, set_monitor
+            if args.display:
+                def read():
+                    state = ddc_monitor.read(args.display)
+                    return Monitor(state.identity, state.current, tuple(range(state.lowest, state.highest + 1)))
+
+                def change(identity, level):
+                    ddc_monitor.change(args.display, identity, level)
+
+            result = (plan(read(), args.percentage) if args.operation == "plan"
+                      else apply(args.percentage, args.approve, read=read, change=change))
     except (OSError, ValueError, ProjectError) as error:
         result = {"status": "unavailable", "message": str(error)}
     print(json.dumps(result, ensure_ascii=False))

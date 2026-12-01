@@ -22,7 +22,8 @@ from .notes_repair import RbitnetPaths
 from .planning import PlanningError
 
 
-def create_server(tasks: NotesTasks, *, project: Path | None = None, image_runs: Path | None = None) -> MCPServer:
+def create_server(tasks: NotesTasks, *, project: Path | None = None, image_runs: Path | None = None,
+                  qualification_file: str | None = None) -> MCPServer:
     server = MCPServer(
         "Akasha Brain",
         instructions=("Inspectez le plan Notes et suivez le verdict par identifiant. "
@@ -99,7 +100,9 @@ def create_server(tasks: NotesTasks, *, project: Path | None = None, image_runs:
         return result
 
     if project is not None:
-        register_project_tools(server, tasks, project)
+        register_project_tools(server, tasks, project, qualification_file=qualification_file)
+    elif qualification_file is not None:
+        raise ValueError("La qualification documentaire exige un projet autorisé.")
     register_image_tools(server, tasks.scheduler, image_runs or app_directory() / "runs",
                          tasks.runtime, project.resolve() if project is not None else None)
     return server
@@ -116,6 +119,7 @@ def main() -> None:
     parser.add_argument("--runs", type=Path, default=app_directory() / "agent-runs", help="Historique des essais MCP")
     parser.add_argument("--image-runs", type=Path, help="Registre et cache des moteurs d’images")
     parser.add_argument("--project", type=Path, help="Projet unique autorisé pour la préparation MCP")
+    parser.add_argument("--qualify-document-file", help="Fichier relatif unique autorisé pour le rejeu documentaire MCP")
     parser.add_argument("--rbitnet", type=Path, nargs=3, metavar=("BINAIRE", "GGUF", "TOKENIZER"),
                         help="Artefacts qualifiés de la réparation CPU")
     parser.add_argument("--rapidocr", action="store_true", help="Vérifier Notes après relance")
@@ -126,7 +130,8 @@ def main() -> None:
     repair = RbitnetPaths(*(path.resolve() for path in args.rbitnet)) if args.rbitnet else None
     tasks = NotesTasks(args.runs.resolve(), runtime, repair, args.rapidocr)
     try:
-        server = create_server(tasks, project=args.project, image_runs=args.image_runs)
+        server = create_server(tasks, project=args.project, image_runs=args.image_runs,
+                               qualification_file=args.qualify_document_file)
     except (OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))
     server.run(transport="stdio")
