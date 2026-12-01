@@ -65,19 +65,14 @@ class WindowsMemory(ctypes.Structure):
     ]
 
 
-def windows_memory() -> WindowsMemory:
-    status = WindowsMemory(length=ctypes.sizeof(WindowsMemory))
-    api = ctypes.WinDLL("kernel32", use_last_error=True)
-    api.GlobalMemoryStatusEx.argtypes = (ctypes.POINTER(WindowsMemory),)
-    api.GlobalMemoryStatusEx.restype = wintypes.BOOL
-    if not api.GlobalMemoryStatusEx(ctypes.byref(status)):
-        unavailable("ram_measurement_unavailable")
-    return status
-
-
 def available_ram() -> int:
     if os.name == "nt":
-        return windows_memory().available_physical // MIB
+        status = WindowsMemory(length=ctypes.sizeof(WindowsMemory))
+        api = ctypes.WinDLL("kernel32", use_last_error=True)
+        api.GlobalMemoryStatusEx.argtypes = (ctypes.POINTER(WindowsMemory),)
+        if not api.GlobalMemoryStatusEx(ctypes.byref(status)):
+            unavailable("ram_measurement_unavailable")
+        return status.available_physical // MIB
     return os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // MIB
 
 
