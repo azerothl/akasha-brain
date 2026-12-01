@@ -25,6 +25,15 @@ def build(template: str, *, source: str) -> Candidate | None:
     return Candidate(template, VERSION, source)
 
 
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Clé JSON dupliquée.")
+        result[key] = value
+    return result
+
+
 def execute(candidate: Candidate, project: Path, file: str, parameters: dict, *, allowed: set[str]) -> dict:
     if candidate != build(candidate.template, source=candidate.source):
         return {"status": "denied", "reason": "candidate_unverified"}
@@ -49,7 +58,7 @@ def execute(candidate: Candidate, project: Path, file: str, parameters: dict, *,
         if PurePosixPath(file).suffix.lower() != ".json":
             return {"status": "abstained", "reason": "not_json"}
         try:
-            tree = json.loads(text)
+            tree = json.loads(text, object_pairs_hook=unique_json_object)
         except (ValueError, RecursionError):
             return {"status": "abstained", "reason": "invalid_json"}
         if not isinstance(tree, dict) or parameters["key"] not in tree:

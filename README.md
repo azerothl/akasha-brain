@@ -275,6 +275,27 @@ Pour utiliser une installation locale de Vivian, indiquer le chemin absolu de so
 
 Collez une URL HTTPS dans la conversation. Après accord, le bureau affiche un extrait daté du texte public. Dans la même session, « Que dit cette page ? » reprend la dernière URL avec un nouvel accord. Le premier lecteur accepte une seule destination par demande et des réponses statiques de taille bornée. [Qualification Windows de G10](bench/results/g10-web-qualification.md)
 
+### Compétences généralistes dans la conversation Windows
+
+Sélectionnez un dossier dans la conversation. Pour essayer la lecture sourcée avec des documents fictifs, saisissez `Lance la démo du dossier local`.
+
+| Besoin | Exemple à saisir |
+| --- | --- |
+| Rechercher un passage | `Question sur ce dossier : quand se renouvelle l’abonnement ?` |
+| Ouvrir la source dans la conversation | `Ouvre source "abonnement.md" ligne 3` ou `Ouvre source "abonnement.pdf" page 1` |
+| Résumer ou comparer des versions | `Résume "avant.md"` ou `Compare les documents "avant.md" et "après.md"` |
+| Repérer les doublons et préparer un classement | `Organise ce dossier` puis, par exemple, `Propose le déplacement de "note.txt" vers "documents/note.txt"` |
+| Comparer des exports | `Compare les CSV "janvier.csv" et "février.csv" par clé id total montant par catégorie` |
+| Vérifier une information publique | `Compare ces pages sur le tarif : https://exemple.fr/a et https://exemple.fr/b` |
+| Créer un plan d’action modifiable | `Coller des notes` ou `Plan d’action depuis "réunion.md"` ou `Plan d’action depuis "réunion.wav"` |
+| Retenir une préférence de rendu | `Retiens perso format de compte rendu = tableau` ou `Retiens projet décision de suivi = Revue le lundi` |
+
+La lecture locale cite les passages extraits. Pour lire les PDF avec une couche texte, installez `pypdf` dans la venv avec `.\.venv\Scripts\python.exe -m pip install pypdf`. Les pages sans texte extractible sont signalées. L’audio réutilise la transcription locale WAV ou FLAC et ses conditions d’installation.
+
+Le classement propose des destinations dans des sous-dossiers existants. Confirmez chaque déplacement dans la conversation. `Annule le dernier classement` présente le trajet inverse pour confirmation. L’historique d’annulation couvre la conversation ouverte.
+
+Pour rejouer les vérifications d’un projet, utilisez `Retiens projet vérifications habituelles = tests en bac`, puis `Relance les vérifications habituelles de ce projet`. La vérification statique précède la proposition de lancement des tests.
+
 ### Connecter un service
 
 Pour les services HTTPS déclarés, lancez `python -m akasha_brain.service_cli list` dans l’environnement du projet. La commande décrit les opérations et leurs schémas. Utilisez `--registry chemin.json` avant la sous-commande pour choisir un catalogue d’adaptateurs installé par l’opérateur. `session` crée une session et `connect --help` décrit la destination, le certificat, l’identité, les portées et la durée à autoriser. Une connexion à clé API utilise le coffre Windows. Chaque appel requiert l’accord réseau et une écriture requiert aussi un accord d’effet. `status`, `renew` et `revoke` gèrent la connexion. Le catalogue fourni déclare deux services de qualification. [Déclarations](akasha_brain/service_adapters.json) · [Rejeu des connexions](bench/results/service-connections-g11.json)

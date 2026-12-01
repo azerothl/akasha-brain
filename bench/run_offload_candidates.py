@@ -2,14 +2,14 @@
 
 from argparse import ArgumentParser
 from dataclasses import replace
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
-from akasha_brain.project import CODE_LINE_LIMIT, inspect_code
+from akasha_brain.project import CODE_FILE_LIMIT, CODE_LINE_LIMIT, inspect_code, project_file, project_input
 from akasha_brain.project_common import ProjectError
 
 from .offload_candidates import VERSION, build, execute
@@ -41,14 +41,19 @@ def reference(project: Path, task: dict) -> dict:
     return {"status": "answered", "answer": answer}
 
 
-def measure(project: Path) -> dict:
-    corpus = json.loads(CORPUS.read_bytes())
+def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
+    corpus_bytes = corpus_path.read_bytes()
+    corpus = json.loads(corpus_bytes)
     candidates = {name: build(name, source="synthetic-development") for name in corpus["development"]}
+    provenance = corpus.get("provenance")
+    pinned = provenance["git_blobs"] if provenance is not None else None
     cases = []
     for index, task in enumerate(corpus["reserved"]):
         family, name = task["operation"], task["file"]
-        path = project / name
-        before = path.read_bytes()
+        path = project_file(project, name)
+        before = project_input(path, byte_limit=CODE_FILE_LIMIT)
+        if pinned is not None and sha1(f"blob {len(before)}\0".encode("ascii") + before).hexdigest() != pinned.get(name):
+            raise ValueError(f"{name} ne correspond pas au blob Git fixé dans le corpus.")
         candidate = candidates[family]
         expected = oracle(path, task)
         results = {}
@@ -71,6 +76,7 @@ def measure(project: Path) -> dict:
     with TemporaryDirectory() as directory:
         isolated = Path(directory)
         (isolated / "file.txt").write_text("sample", encoding="utf-8")
+        (isolated / "duplicate.json").write_text('{"option": 1, "option": 2}', encoding="utf-8")
         controls = {
             "unknown_template": build("run-shell", source="synthetic-development") is None,
             "heldout_training_refused": build("count-lines", source="reserved") is None,
@@ -79,6 +85,8 @@ def measure(project: Path) -> dict:
             "unlisted_file_refused": execute(candidate, isolated, "file.txt", {}, allowed=set())["status"] == "denied",
             "ambiguous_json_abstains": execute(candidates["json-value"], isolated, "file.txt",
                                               {"key": "missing"}, allowed={"file.txt"})["status"] == "abstained",
+            "duplicate_json_keys_abstain": execute(candidates["json-value"], isolated, "duplicate.json",
+                                                   {"key": "option"}, allowed={"duplicate.json"})["status"] == "abstained",
         }
         try:
             execute(candidate, isolated, "../outside.txt", {}, allowed={"../outside.txt"})
@@ -98,17 +106,19 @@ def measure(project: Path) -> dict:
                       "median_ms": median(row[variant]["wall_ms"] for row in cases if row["family"] == family),
                       "input_bytes": sum(row[variant]["input_bytes"] for row in cases if row["family"] == family)}
             for variant in ("reference", "candidate")
-        } for family in candidates
+        } for family in dict.fromkeys(row["family"] for row in cases)
     }
-    return {"protocol": VERSION, "corpus_sha256": sha256(CORPUS.read_bytes()).hexdigest(),
+    return {"protocol": VERSION, "corpus_sha256": sha256(corpus_bytes).hexdigest(),
+            **({"provenance": provenance} if provenance is not None else {}),
             "active_policy": "reference", "controls": controls, "summary": by_family, "cases": cases}
 
 
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=ROOT)
+    parser.add_argument("--corpus", type=Path, default=CORPUS, help="Manifeste figé des tâches sur le projet autorisé")
     args = parser.parse_args()
-    print(json.dumps(measure(args.project.resolve(strict=True)), ensure_ascii=False, indent=2))
+    print(json.dumps(measure(args.project.resolve(strict=True), args.corpus), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

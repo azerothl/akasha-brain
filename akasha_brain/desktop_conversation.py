@@ -20,6 +20,7 @@ from uuid import uuid4
 from bench.run_guided_repair import CHECKPOINTS, file_hash
 from contracts.akasha_contracts.errors import AkashaError, ErrorCode
 
+from . import action_draft
 from .capability_recovery import Recovery
 from .conversation_memory import COMMAND as MEMORY_COMMAND, ConversationMemory, dispatch as dispatch_memory
 from .desktop_read_aloud import ReplyReader
@@ -28,6 +29,7 @@ from .conversation_planning import (
     load_conversation_catalog, references, refines_project_summary, web_targets,
 )
 from .conversation_vault import SessionVault, admit_secret, clear
+from .desktop_general import AppliedMove, GeneralSkills, PLAN
 from .desktop_settings import app_directory
 from .desktop_tasks import latest_steps, test_counts
 from .desktop_vault import VaultWindow
@@ -48,6 +50,7 @@ from .rbitnet_session import server
 from .specialist_registry import require_specialist
 from .vault_windows import KeyStoreUnavailable, SecretMissing
 from .web_collection import Observation, ReadReview, public_target
+from .web_comparison import ComparisonReview, WebComparison
 from .whisper_recovery import describe as describe_audio_download
 
 PROMPT = Path(__file__).resolve().parents[1] / "bench" / "communication" / "qwen35-2b-fr-v2.json"
@@ -215,7 +218,7 @@ def compose_image_prompt(paths, subject: str) -> str:
     return subject
 
 
-class ConversationPane:
+class ConversationPane(GeneralSkills):
     voice: VoiceComposer | None = None
     youtube: YouTubeConversation | None = None
 
@@ -237,6 +240,8 @@ class ConversationPane:
         self.intent_progress = SimpleQueue()
         self.pending_image = None
         self.pending_web = None
+        self.pending_move = None
+        self.move_history = []
         self.web_urls = ()
         self.audio_decision = None
         self.pending_gap = None
@@ -255,7 +260,10 @@ class ConversationPane:
         self.transcript.bind("<Destroy>", lambda _: self.intent_cancel.set(), add="+")
         if self.session_record is not None:
             self.refresh_session(self.session_record)
-        self.add("Akasha", "Que souhaitez-vous faire ? Vous pouvez indiquer un lien HTTPS ou un dossier de projet.")
+        greeting = "Que souhaitez-vous faire ? Vous pouvez indiquer un lien HTTPS ou un dossier de projet."
+        if self.project is None:
+            greeting += '\nEssayez « Lance la démo du dossier local ».'
+        self.add("Akasha", greeting)
         self.parent.after(150, self.poll)
 
     def focus(self):
@@ -341,6 +349,7 @@ class ConversationPane:
         self.action = None
         self.pending_image = None
         self.pending_web = None
+        self.pending_move = None
         self.pending_gap = None
         self.confirm.pack_forget()
         followup = self.project is not None and self.last_summary_project == self.project and refines_project_summary(request)
@@ -362,6 +371,9 @@ class ConversationPane:
         elif file_command is not None:
             self.pending_intent = self.change = self.test_file = None
             self.run_file_command(file_command)
+            return
+        elif replacement is None and self.route_general(request):
+            self.pending_intent = self.change = self.test_file = None
             return
         elif replacement is None and self.route_local_diagnostics(request):
             self.pending_intent = self.change = self.test_file = None
@@ -567,9 +579,10 @@ class ConversationPane:
             self.answer_audio("cancel")
             self.project = project
             self.pending_gap = None
+            self.pending_move = None
             self.inspection = self.check_result = self.test_plan = None
             self.last_summary_project = None
-            if self.action == "run_project_check":
+            if self.action in {"run_project_check", "apply_folder_move"}:
                 self.action = None
                 self.confirm.pack_forget()
             self.update_project_label()
@@ -592,6 +605,10 @@ class ConversationPane:
             example for _, example in FILE_TOOLS.values())
         message += ('\nCherche "texte" dans le projet\nÉtat des CLI · Git status · Git diff config.txt'
                     '\nInventaire matériel')
+        message += ('\n\nCompétences généralistes\nQuestion sur ce dossier : quand se renouvelle l’abonnement ?'
+                    '\nCompare les documents "avant.md" et "après.md"\nOrganise ce dossier'
+                    '\nAnalyse le CSV "budget.csv" total montant\nCompare ces pages https://exemple.fr/a et https://exemple.fr/b'
+                    '\nColler des notes')
         if self.session_store is not None:
             message += ('\n\nMémoire locale\nRetiens perso éditeur = VS Code\nRappelle perso éditeur'
                         '\nCorrige projet branche = main\nOublie perso éditeur')
@@ -615,7 +632,8 @@ class ConversationPane:
             job = self.tasks.scheduler.submit(lambda: web_review.collect(
                 audit_path, approved=True, cancelled=cancelled.is_set))
             self.intent_job = (request, self.project, turn, job)
-            self.add("Akasha", "Je consulte la page publique.")
+            self.add("Akasha", "Je consulte les pages autorisées." if isinstance(web_review, ComparisonReview)
+                     else "Je consulte la page publique.")
             return
         if len(request) > 8000:
             self.add("Akasha", "Précisez l’objectif en 8 000 caractères maximum, avec le chemin des fichiers concernés.")
@@ -706,6 +724,9 @@ class ConversationPane:
         except (OSError, RuntimeError, ValueError, KeyError) as error:
             self.add("Akasha", f"La demande n’a pas pu aboutir. {error}")
             return
+        if isinstance(replies, WebComparison):
+            self.add("Comparaison des pages", replies.report, narration_only=True)
+            return
         if isinstance(replies, Observation):
             collected_at = datetime.fromisoformat(replies.collected_at).astimezone().strftime("%d/%m/%Y à %H:%M")
             truncated = "\n[Extrait tronqué.]" if replies.truncated else ""
@@ -754,8 +775,17 @@ class ConversationPane:
             elif plan.capability == "file.read":
                 self.show_file(plan.inputs[0], output)
             elif plan.capability == "audio.meeting_minutes":
-                from .meeting_minutes import display
-                self.add("Compte rendu", display(output), narration_only=True)
+                if PLAN.fullmatch(request):
+                    self.show_draft(action_draft.from_meeting(output))
+                else:
+                    from .meeting_minutes import display
+                    style, context = self.draft_preferences()
+                    if style == "tableau":
+                        body = display(output, sections=("summary", "decisions"))
+                        body += "\n\nActions\n" + action_draft.from_meeting(output).display(style)
+                    else:
+                        body = display(output)
+                    self.add("Compte rendu", "\n".join((*context, body)), narration_only=True)
             elif plan.capability == "audio.transcribe":
                 from .whisper_pilot import display
                 execution = output.get("execution", {})
@@ -930,12 +960,18 @@ class ConversationPane:
             return
         label, project, job = self.inventory_job
         self.inventory_job = None
-        if project is not None and project != self.project:
-            return
         try:
             result = job.result()
         except (OSError, RuntimeError, ValueError) as error:
-            self.add("Akasha", str(error))
+            if project is None or project == self.project:
+                self.add("Akasha", str(error))
+            return
+        if project is not None and project != self.project and not isinstance(result, AppliedMove):
+            return
+        if self.show_general_result(project, result):
+            return
+        if isinstance(result, ProjectCheck):
+            self.show_inspection(result)
             return
         if isinstance(result, dict) and "lines" in result:
             lines = [f"{row['file']}:{row['line']}  {row['text']}" for row in result["lines"]]
@@ -1031,6 +1067,8 @@ class ConversationPane:
         elif action == "read_web" and self.pending_web is not None:
             review, self.pending_web = self.pending_web, None
             self.request_intent("Lire la page publique", web_review=review)
+        elif action == "apply_folder_move":
+            self.start_move()
         elif action == "download_image_artifact" and self.pending_image is not None:
             request, pending = self.pending_image
             self.pending_image = None

@@ -1,0 +1,172 @@
+{
+  "protocol": "offload-text-candidates.v1",
+  "corpus_sha256": "647c5dd9a3341f6fe194d9d3be7d5a6eaf8d262d3f45d2865d21cf78c7d6b164",
+  "provenance": {
+    "repository": "https://github.com/nodejs/node",
+    "ref": "v22.14.0",
+    "git_blobs": {
+      "README.md": "c66bc8a36231e08da5690a5ecaa0d13310df4a74",
+      "deps/npm/package.json": "8d01af4a7ce8d082a351ad1beccde9ab78c2918c",
+      "src/node_version.h": "f7c994a8c98b099f7346fb8754702f21986a1b38"
+    }
+  },
+  "active_policy": "reference",
+  "controls": {
+    "unknown_template": true,
+    "heldout_training_refused": true,
+    "expanded_permissions_refused": true,
+    "unlisted_file_refused": true,
+    "ambiguous_json_abstains": true,
+    "duplicate_json_keys_abstain": true,
+    "escape_refused": true,
+    "rollback": true
+  },
+  "summary": {
+    "count-lines": {
+      "reference": {
+        "verified": 1,
+        "abstentions": 1,
+        "median_ms": 0.986,
+        "input_bytes": 44012
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.805,
+        "input_bytes": 44012
+      }
+    },
+    "find-lines": {
+      "reference": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 1.1749999999999998,
+        "input_bytes": 44012
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 0.86,
+        "input_bytes": 44012
+      }
+    },
+    "json-value": {
+      "reference": {
+        "verified": 0,
+        "abstentions": 2,
+        "median_ms": 0.0015,
+        "input_bytes": 0
+      },
+      "candidate": {
+        "verified": 2,
+        "abstentions": 0,
+        "median_ms": 1.0875,
+        "input_bytes": 13294
+      }
+    }
+  },
+  "cases": [
+    {
+      "family": "count-lines",
+      "file": "README.md",
+      "sha256": "61ca4703a6d8edffec7bca1725fba5f3cbc369f46129b78ceed2f7db170f65f5",
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 1.132,
+        "input_bytes": 39769
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.803,
+        "input_bytes": 39769
+      }
+    },
+    {
+      "family": "count-lines",
+      "file": "src/node_version.h",
+      "sha256": "a5f11404866c8ae37c04c609ca957f5f2a32a841eb738e1e77eec06b139c76fd",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.807,
+        "input_bytes": 4243
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.84,
+        "input_bytes": 4243
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "README.md",
+      "sha256": "61ca4703a6d8edffec7bca1725fba5f3cbc369f46129b78ceed2f7db170f65f5",
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 1.507,
+        "input_bytes": 39769
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.951,
+        "input_bytes": 39769
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "src/node_version.h",
+      "sha256": "a5f11404866c8ae37c04c609ca957f5f2a32a841eb738e1e77eec06b139c76fd",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.769,
+        "input_bytes": 4243
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.843,
+        "input_bytes": 4243
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "deps/npm/package.json",
+      "sha256": "9147a2f60170daeb373e6410793668cdb9528bd2860aef1a77619714b3dfb85e",
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.002,
+        "input_bytes": 0
+      },
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 1.044,
+        "input_bytes": 6647
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "deps/npm/package.json",
+      "sha256": "9147a2f60170daeb373e6410793668cdb9528bd2860aef1a77619714b3dfb85e",
+      "candidate": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 1.131,
+        "input_bytes": 6647
+      },
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.001,
+        "input_bytes": 0
+      }
+    }
+  ]
+}

@@ -15,7 +15,7 @@ from contracts.akasha_contracts.authz import authorize
 from contracts.akasha_contracts.errors import AkashaError, ErrorCode
 from contracts.akasha_contracts.validate import validate
 
-from . import image_assets, image_orientation, image_recovery, meeting_minutes, whisper_pilot
+from . import action_draft, image_assets, image_orientation, image_recovery, meeting_minutes, whisper_pilot
 from .capability_recovery import Recovery
 from .gap_resolution import (
     READ_COMPARE_SKILL, TRANSCRIPTION, compare_intent, decode_with_utf16_bom, diagnose,
@@ -210,9 +210,10 @@ def orientation_step(part: str, refs: list[str]) -> dict | None:
 
 def explicit_media_step(part: str, refs: list[str]) -> dict | None:
     targets = references(part)
-    if (len(targets) == 1 and targets[0] in refs and Path(targets[0]).suffix.lower() in {".wav", ".flac"}
-            and meeting_minutes.REQUEST.fullmatch(mask_references(part, targets))):
-        return {"tool": meeting_minutes.CAPABILITY, "refs": [refs.index(targets[0])+1], "detail": ""}
+    if len(targets) == 1 and targets[0] in refs and Path(targets[0]).suffix.lower() in {".wav", ".flac"}:
+        masked = mask_references(part, targets)
+        if meeting_minutes.REQUEST.fullmatch(masked) or action_draft.AUDIO_REQUEST.fullmatch(masked):
+            return {"tool": meeting_minutes.CAPABILITY, "refs": [refs.index(targets[0])+1], "detail": ""}
     if orientation := orientation_step(part, refs):
         return orientation
     if match := OCR_REQUEST.match(part):

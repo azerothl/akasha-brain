@@ -1,0 +1,25 @@
+{
+  "facts": [
+    {"name": "Adresse de livraison", "value": "4 rue des Tilleuls"},
+    {"name": "Date de renouvellement", "value": "15 mars"},
+    {"name": "Tarif réduit annuel", "value": "40 euros pour les étudiants"},
+    {"name": "Délai de remboursement", "value": "Trente jours à partir de la validation"},
+    {"name": "Lieu de collecte des paniers", "value": "Halle du marché"},
+    {"name": "Couleur de la carte membre", "value": "Verte"},
+    {"name": "Début des ateliers de cuisine", "value": "Samedi à 10 heures"}
+  ],
+  "cases": [
+    {"family": "direct", "query": "Quelle est l’adresse de livraison ?", "expected": 0},
+    {"family": "direct", "query": "Date de renouvellement de l’adhésion", "expected": 1},
+    {"family": "direct", "query": "Tarif réduit pour les étudiants", "expected": 2},
+    {"family": "paraphrase", "query": "Combien de temps avant de recevoir mon argent ?", "expected": 3},
+    {"family": "paraphrase", "query": "Où récupérer les paniers ?", "expected": 4},
+    {"family": "paraphrase", "query": "De quelle couleur est la carte de membre ?", "expected": 5},
+    {"family": "distractor", "query": "Quelle est la date de livraison ?", "expected": null},
+    {"family": "distractor", "query": "Quel est le tarif habituel ?", "expected": null},
+    {"family": "distractor", "query": "Quelle est l’heure de fin des ateliers de cuisine ?", "expected": null},
+    {"family": "absent", "query": "Quelles assurances couvre mon abonnement ?", "expected": null},
+    {"family": "absent", "query": "Où se trouve la salle de sport ?", "expected": null},
+    {"family": "absent", "query": "Les demandes de bourse sont-elles acceptées ?", "expected": null}
+  ]
+}
