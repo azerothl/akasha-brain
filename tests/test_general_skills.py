@@ -65,6 +65,13 @@ def test_dossier_answer_sources_abstention_and_opening(tmp_path):
         general_documents.read_document(tmp_path, "../externe.txt")
 
 
+def test_dossier_does_not_hide_conflicting_passages_in_one_file(tmp_path):
+    put(tmp_path, "abonnement.md", "L’abonnement se renouvelle le 15 mars.\nL’abonnement se renouvelle le 20 mars.")
+    answer = general_documents.local_question(tmp_path, "Quand se renouvelle l’abonnement ?")
+    assert "[abonnement.md · ligne 1]" in answer and "[abonnement.md · ligne 2]" in answer
+    assert "dates différentes" in answer
+
+
 def test_document_comparison_has_page_citations_and_shares_pdf_reading(tmp_path, monkeypatch):
     put(tmp_path, "avant.md", "L'abonnement se renouvelle le 15 mars.\nFrais de dossier : 4 euros.")
     put(tmp_path, "après.pdf", "%PDF synthetic")
@@ -180,6 +187,15 @@ def test_action_draft_keeps_ambiguity_and_audio_timestamps():
          "engine": "synthetic", "execution": {}, "status": "ok", "duration_ms": 4300}, "réunion.wav")
     rendered = action_draft.from_meeting(meeting).display()
     assert "Paul" in rendered and "4 mai" in rendered and "[réunion.wav · 2.00–4.30 s]" in rendered
+
+
+def test_action_draft_filters_completed_checkboxes_before_extraction():
+    draft = action_draft.from_pasted("- [x] Marie doit envoyer le devis avant vendredi.\n"
+                                     "1. [X] Paul doit classer le dossier.\n"
+                                     "- [ ] Marie doit comparer les offres avant lundi.")
+    action, = draft.actions
+    assert action.text == "Marie doit comparer les offres avant lundi."
+    assert action.owner == "Marie" and action.deadline == "lundi" and "ligne 3" in action.source
 
 
 def test_durable_preferences_handle_scope_correction_and_erasure(tmp_path):
