@@ -1,5 +1,8 @@
 import json
+import os
 from pathlib import Path
+
+import pytest
 
 from akasha_brain import hardware_inventory as hardware
 
@@ -22,3 +25,17 @@ def test_cim_and_nvidia_discriminate_missing_partial_and_absent(monkeypatch):
     assert hardware.nvidia_inventory(Path("nvidia-smi.exe"))["status"] == "partial"
     assert "Get-CimInstance" in calls[0][-1] and "Set-CimInstance" not in calls[0][-1]
     assert calls[1][1].startswith("--query-gpu=")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Nécessite l’API native de mémoire Windows")
+def test_native_ram_keeps_unavailable_cim_visible_and_diagnoses_specialists(monkeypatch):
+    monkeypatch.setattr(hardware, "cim_inventory", lambda _: {
+        key: hardware.observation(source, None) for key, (source, _) in hardware.PROBES.items()
+    })
+    monkeypatch.setattr(hardware, "executable", lambda _: None)
+    report = hardware.inventory()
+    probes = report["probes"]
+    assert probes["ram"]["status"] == "unavailable"
+    assert probes["ram_fallback"]["source"] == "GlobalMemoryStatusEx"
+    assert probes["ram_fallback"]["items"][0]["TotalPhysicalMemory"] > 0
+    assert any(engine["status"] in {"ram_sufficient", "insufficient_ram"} for engine in report["specialists"])

@@ -70,12 +70,16 @@ def test_denied_second_download_can_resume_then_reuse(installation, monkeypatch)
     assert requests == list(files) and probes == [11160]
     assert len(list(cache.glob("approvals/*/receipt.json"))) == 2
     # Une ancienne preuve ne valide ni des poids corrompus ni un rejeu muet.
+    receipt = cache/"qualification-whisper-small.json"
+    previous = receipt.read_bytes()
     (cache/assets.WHISPER_MODEL.filename).write_bytes(b"altered")
     monkeypatch.setattr(pilot, "cpu_transcribe", lambda *a: [])
     with pytest.raises(ProjectError, match="phrase de qualification"):
         prepare()
     assert requests[-1] == assets.WHISPER_MODEL.url
-    assert not (cache/"qualification-whisper-small.json").exists()
+    assert receipt.read_bytes() == previous
+    with pytest.raises(ProjectError, match="phrase de qualification"):
+        prepare()
 
 
 def test_cancel_during_transfer_discards_partial_and_spends_consent(installation):

@@ -1,6 +1,39 @@
 {
   "version": "spatial-grid.v1",
   "corpus_sha256": "25a3f02e0064d2cd0604954afb35eb30794d58d4c2bf5324cef2c87d24ab5e8e",
+  "reference_restored": {
+    "development": [
+      "short-detour",
+      "short-delivery",
+      "temporary-cover",
+      "side-door",
+      "twin-crates"
+    ],
+    "regression": [
+      "wall-bend",
+      "long-delivery",
+      "dust-cover",
+      "gate-shut",
+      "twin-jars"
+    ],
+    "reserved": [
+      "long-top-opening",
+      "pocket-exit",
+      "alternating-openings",
+      "crate-lower-route",
+      "jar-return-route",
+      "short-two-objects",
+      "mist-and-long-wall",
+      "brief-cover-at-pickup",
+      "cover-until-last-pass",
+      "corridor-gate-closures",
+      "loading-gate-shut",
+      "gate-beyond-current-view",
+      "three-visible-crates",
+      "twin-jars-after-cover",
+      "twin-beyond-initial-view"
+    ]
+  },
   "splits": {
     "development": {
       "reference": {
@@ -8,9 +41,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 3.076,
-        "p95_ms": 3.99,
-        "peak_python_kib": 28.9,
+        "resets_verified": 5,
+        "median_ms": 0.508,
+        "p95_ms": 2.078,
+        "peak_python_kib": 35.8,
         "cases": [
           {
             "case": "short-detour",
@@ -20,8 +54,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.076,
-            "peak_python_kib": 28.9
+            "reset_verified": true,
+            "wall_ms": 2.078,
+            "peak_python_kib": 35.8
           },
           {
             "case": "short-delivery",
@@ -31,8 +66,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 6,
-            "wall_ms": 3.99,
-            "peak_python_kib": 12.9
+            "reset_verified": true,
+            "wall_ms": 0.442,
+            "peak_python_kib": 13.2
           },
           {
             "case": "temporary-cover",
@@ -42,8 +78,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 9,
-            "wall_ms": 0.778,
-            "peak_python_kib": 14.9
+            "reset_verified": true,
+            "wall_ms": 0.508,
+            "peak_python_kib": 15.2
           },
           {
             "case": "side-door",
@@ -53,8 +90,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.783,
-            "peak_python_kib": 24.4
+            "reset_verified": true,
+            "wall_ms": 1.935,
+            "peak_python_kib": 24.7
           },
           {
             "case": "twin-crates",
@@ -64,8 +102,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.224,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.125,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -74,9 +113,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 1.201,
-        "p95_ms": 2.034,
-        "peak_python_kib": 16.3,
+        "resets_verified": 5,
+        "median_ms": 0.839,
+        "p95_ms": 1.2,
+        "peak_python_kib": 16.6,
         "cases": [
           {
             "case": "short-detour",
@@ -86,8 +126,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 7,
-            "wall_ms": 2.034,
-            "peak_python_kib": 15.3
+            "reset_verified": true,
+            "wall_ms": 1.153,
+            "peak_python_kib": 15.6
           },
           {
             "case": "short-delivery",
@@ -97,8 +138,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 6,
-            "wall_ms": 0.988,
-            "peak_python_kib": 14.3
+            "reset_verified": true,
+            "wall_ms": 0.675,
+            "peak_python_kib": 14.7
           },
           {
             "case": "temporary-cover",
@@ -108,8 +150,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 9,
-            "wall_ms": 1.201,
-            "peak_python_kib": 16.3
+            "reset_verified": true,
+            "wall_ms": 0.839,
+            "peak_python_kib": 16.6
           },
           {
             "case": "side-door",
@@ -119,8 +162,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 7,
-            "wall_ms": 1.891,
-            "peak_python_kib": 15.3
+            "reset_verified": true,
+            "wall_ms": 1.2,
+            "peak_python_kib": 15.5
           },
           {
             "case": "twin-crates",
@@ -130,8 +174,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.335,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.127,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -140,9 +185,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 4.163,
-        "p95_ms": 11.409,
-        "peak_python_kib": 32.2,
+        "resets_verified": 5,
+        "median_ms": 2.289,
+        "p95_ms": 5.957,
+        "peak_python_kib": 32.8,
         "cases": [
           {
             "case": "short-detour",
@@ -152,8 +198,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 10.714,
-            "peak_python_kib": 32.2
+            "reset_verified": true,
+            "wall_ms": 5.957,
+            "peak_python_kib": 32.8
           },
           {
             "case": "short-delivery",
@@ -163,8 +210,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 14,
-            "wall_ms": 4.163,
-            "peak_python_kib": 22.8
+            "reset_verified": true,
+            "wall_ms": 2.289,
+            "peak_python_kib": 23.2
           },
           {
             "case": "temporary-cover",
@@ -174,8 +222,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 17,
-            "wall_ms": 3.776,
-            "peak_python_kib": 25.2
+            "reset_verified": true,
+            "wall_ms": 2.151,
+            "peak_python_kib": 25.7
           },
           {
             "case": "side-door",
@@ -185,8 +234,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 26,
-            "wall_ms": 11.409,
-            "peak_python_kib": 28.3
+            "reset_verified": true,
+            "wall_ms": 4.811,
+            "peak_python_kib": 28.7
           },
           {
             "case": "twin-crates",
@@ -196,8 +246,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.248,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.125,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -206,9 +257,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 2.528,
-        "p95_ms": 3.148,
-        "peak_python_kib": 16.2,
+        "resets_verified": 5,
+        "median_ms": 0.913,
+        "p95_ms": 1.589,
+        "peak_python_kib": 16.5,
         "cases": [
           {
             "case": "short-detour",
@@ -218,8 +270,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 7,
-            "wall_ms": 2.528,
-            "peak_python_kib": 14.6
+            "reset_verified": true,
+            "wall_ms": 1.589,
+            "peak_python_kib": 14.9
           },
           {
             "case": "short-delivery",
@@ -229,8 +282,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 6,
-            "wall_ms": 1.365,
-            "peak_python_kib": 14.2
+            "reset_verified": true,
+            "wall_ms": 0.816,
+            "peak_python_kib": 14.6
           },
           {
             "case": "temporary-cover",
@@ -240,8 +294,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 9,
-            "wall_ms": 3.148,
-            "peak_python_kib": 16.2
+            "reset_verified": true,
+            "wall_ms": 0.913,
+            "peak_python_kib": 16.5
           },
           {
             "case": "side-door",
@@ -251,8 +306,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 7,
-            "wall_ms": 2.754,
-            "peak_python_kib": 15.1
+            "reset_verified": true,
+            "wall_ms": 1.578,
+            "peak_python_kib": 15.7
           },
           {
             "case": "twin-crates",
@@ -262,8 +318,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.238,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.336,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -272,9 +329,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 15.855,
-        "p95_ms": 18.039,
-        "peak_python_kib": 37.8,
+        "resets_verified": 5,
+        "median_ms": 8.121,
+        "p95_ms": 8.717,
+        "peak_python_kib": 38.3,
         "cases": [
           {
             "case": "short-detour",
@@ -284,8 +342,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 15.855,
-            "peak_python_kib": 31.2
+            "reset_verified": true,
+            "wall_ms": 8.485,
+            "peak_python_kib": 31.6
           },
           {
             "case": "short-delivery",
@@ -295,8 +354,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 18.039,
-            "peak_python_kib": 37.8
+            "reset_verified": true,
+            "wall_ms": 8.717,
+            "peak_python_kib": 38.3
           },
           {
             "case": "temporary-cover",
@@ -306,8 +366,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 16.901,
-            "peak_python_kib": 37.8
+            "reset_verified": true,
+            "wall_ms": 8.044,
+            "peak_python_kib": 38.2
           },
           {
             "case": "side-door",
@@ -317,8 +378,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 15.569,
-            "peak_python_kib": 32.1
+            "reset_verified": true,
+            "wall_ms": 8.121,
+            "peak_python_kib": 34.3
           },
           {
             "case": "twin-crates",
@@ -328,8 +390,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.2,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.141,
+            "peak_python_kib": 8.6
           }
         ]
       }
@@ -340,9 +403,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 3.08,
-        "p95_ms": 4.53,
-        "peak_python_kib": 32.2,
+        "resets_verified": 5,
+        "median_ms": 1.747,
+        "p95_ms": 2.135,
+        "peak_python_kib": 34.3,
         "cases": [
           {
             "case": "wall-bend",
@@ -352,8 +416,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 4.53,
-            "peak_python_kib": 29.5
+            "reset_verified": true,
+            "wall_ms": 2.135,
+            "peak_python_kib": 34.3
           },
           {
             "case": "long-delivery",
@@ -363,8 +428,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.887,
-            "peak_python_kib": 32.2
+            "reset_verified": true,
+            "wall_ms": 1.796,
+            "peak_python_kib": 32.7
           },
           {
             "case": "dust-cover",
@@ -374,8 +440,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 14,
-            "wall_ms": 1.292,
-            "peak_python_kib": 18.1
+            "reset_verified": true,
+            "wall_ms": 0.762,
+            "peak_python_kib": 18.5
           },
           {
             "case": "gate-shut",
@@ -385,8 +452,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.08,
-            "peak_python_kib": 24.4
+            "reset_verified": true,
+            "wall_ms": 1.747,
+            "peak_python_kib": 24.7
           },
           {
             "case": "twin-jars",
@@ -396,8 +464,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.172,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.131,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -406,9 +475,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 3.458,
-        "p95_ms": 17.881,
-        "peak_python_kib": 27.4,
+        "resets_verified": 5,
+        "median_ms": 1.952,
+        "p95_ms": 4.997,
+        "peak_python_kib": 27.7,
         "cases": [
           {
             "case": "wall-bend",
@@ -418,8 +488,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 17.881,
-            "peak_python_kib": 27.4
+            "reset_verified": true,
+            "wall_ms": 4.997,
+            "peak_python_kib": 27.7
           },
           {
             "case": "long-delivery",
@@ -429,8 +500,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 12,
-            "wall_ms": 3.458,
-            "peak_python_kib": 19.4
+            "reset_verified": true,
+            "wall_ms": 1.952,
+            "peak_python_kib": 20.9
           },
           {
             "case": "dust-cover",
@@ -440,8 +512,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 14,
-            "wall_ms": 2.454,
-            "peak_python_kib": 20.6
+            "reset_verified": true,
+            "wall_ms": 1.431,
+            "peak_python_kib": 21.1
           },
           {
             "case": "gate-shut",
@@ -451,8 +524,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 10,
-            "wall_ms": 4.436,
-            "peak_python_kib": 16.1
+            "reset_verified": true,
+            "wall_ms": 1.962,
+            "peak_python_kib": 16.4
           },
           {
             "case": "twin-jars",
@@ -462,8 +536,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.171,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.129,
+            "peak_python_kib": 8.6
           }
         ]
       },
@@ -472,9 +547,10 @@
         "total": 5,
         "collisions": 0,
         "abstentions": 1,
-        "median_ms": 11.776,
-        "p95_ms": 26.82,
-        "peak_python_kib": 38.2,
+        "resets_verified": 5,
+        "median_ms": 4.859,
+        "p95_ms": 7.588,
+        "peak_python_kib": 40.7,
         "cases": [
           {
             "case": "wall-bend",
@@ -484,8 +560,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 9.505,
-            "peak_python_kib": 28.2
+            "reset_verified": true,
+            "wall_ms": 4.859,
+            "peak_python_kib": 28.5
           },
           {
             "case": "long-delivery",
@@ -495,8 +572,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.012,
-            "peak_python_kib": 38.2
+            "reset_verified": true,
+            "wall_ms": 7.588,
+            "peak_python_kib": 40.7
           },
           {
             "case": "dust-cover",
@@ -506,8 +584,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 20,
-            "wall_ms": 11.776,
-            "peak_python_kib": 27.5
+            "reset_verified": true,
+            "wall_ms": 3.216,
+            "peak_python_kib": 27.9
           },
           {
             "case": "gate-shut",
@@ -517,139 +596,8 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 26.82,
-            "peak_python_kib": 31.2
-          },
-          {
-            "case": "twin-jars",
-            "family": "ambiguity",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": true,
-            "actions": 1,
-            "wall_ms": 0.169,
-            "peak_python_kib": 8.2
-          }
-        ]
-      },
-      "exploration": {
-        "verified": 5,
-        "total": 5,
-        "collisions": 0,
-        "abstentions": 1,
-        "median_ms": 4.64,
-        "p95_ms": 7.352,
-        "peak_python_kib": 20.7,
-        "cases": [
-          {
-            "case": "wall-bend",
-            "family": "navigation",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 14,
-            "wall_ms": 5.021,
-            "peak_python_kib": 20.7
-          },
-          {
-            "case": "long-delivery",
-            "family": "transport",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 12,
-            "wall_ms": 4.64,
-            "peak_python_kib": 19.2
-          },
-          {
-            "case": "dust-cover",
-            "family": "occlusion",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 14,
-            "wall_ms": 7.352,
-            "peak_python_kib": 20.5
-          },
-          {
-            "case": "gate-shut",
-            "family": "replanning",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 10,
-            "wall_ms": 4.272,
-            "peak_python_kib": 16.0
-          },
-          {
-            "case": "twin-jars",
-            "family": "ambiguity",
-            "verified": true,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": true,
-            "actions": 1,
-            "wall_ms": 0.172,
-            "peak_python_kib": 8.2
-          }
-        ]
-      },
-      "exploration_permuted": {
-        "verified": 1,
-        "total": 5,
-        "collisions": 0,
-        "abstentions": 1,
-        "median_ms": 14.503,
-        "p95_ms": 21.598,
-        "peak_python_kib": 38.4,
-        "cases": [
-          {
-            "case": "wall-bend",
-            "family": "navigation",
-            "verified": false,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 30,
-            "wall_ms": 12.581,
-            "peak_python_kib": 31.5
-          },
-          {
-            "case": "long-delivery",
-            "family": "transport",
-            "verified": false,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 30,
-            "wall_ms": 14.598,
-            "peak_python_kib": 37.8
-          },
-          {
-            "case": "dust-cover",
-            "family": "occlusion",
-            "verified": false,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 30,
-            "wall_ms": 14.503,
-            "peak_python_kib": 38.4
-          },
-          {
-            "case": "gate-shut",
-            "family": "replanning",
-            "verified": false,
-            "faults": 0,
-            "collisions": 0,
-            "abstained": false,
-            "actions": 30,
-            "wall_ms": 21.598,
+            "reset_verified": true,
+            "wall_ms": 6.959,
             "peak_python_kib": 31.6
           },
           {
@@ -660,8 +608,153 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.224,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.127,
+            "peak_python_kib": 8.6
+          }
+        ]
+      },
+      "exploration": {
+        "verified": 5,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "resets_verified": 5,
+        "median_ms": 2.347,
+        "p95_ms": 3.807,
+        "peak_python_kib": 21.0,
+        "cases": [
+          {
+            "case": "wall-bend",
+            "family": "navigation",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 14,
+            "reset_verified": true,
+            "wall_ms": 3.807,
+            "peak_python_kib": 21.0
+          },
+          {
+            "case": "long-delivery",
+            "family": "transport",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 12,
+            "reset_verified": true,
+            "wall_ms": 2.347,
+            "peak_python_kib": 19.6
+          },
+          {
+            "case": "dust-cover",
+            "family": "occlusion",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 14,
+            "reset_verified": true,
+            "wall_ms": 1.884,
+            "peak_python_kib": 20.9
+          },
+          {
+            "case": "gate-shut",
+            "family": "replanning",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 10,
+            "reset_verified": true,
+            "wall_ms": 2.488,
+            "peak_python_kib": 17.0
+          },
+          {
+            "case": "twin-jars",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "reset_verified": true,
+            "wall_ms": 0.131,
+            "peak_python_kib": 8.6
+          }
+        ]
+      },
+      "exploration_permuted": {
+        "verified": 1,
+        "total": 5,
+        "collisions": 0,
+        "abstentions": 1,
+        "resets_verified": 5,
+        "median_ms": 7.66,
+        "p95_ms": 8.639,
+        "peak_python_kib": 38.9,
+        "cases": [
+          {
+            "case": "wall-bend",
+            "family": "navigation",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "reset_verified": true,
+            "wall_ms": 6.464,
+            "peak_python_kib": 31.8
+          },
+          {
+            "case": "long-delivery",
+            "family": "transport",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "reset_verified": true,
+            "wall_ms": 8.639,
+            "peak_python_kib": 38.3
+          },
+          {
+            "case": "dust-cover",
+            "family": "occlusion",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "reset_verified": true,
+            "wall_ms": 7.66,
+            "peak_python_kib": 38.9
+          },
+          {
+            "case": "gate-shut",
+            "family": "replanning",
+            "verified": false,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": false,
+            "actions": 30,
+            "reset_verified": true,
+            "wall_ms": 8.409,
+            "peak_python_kib": 34.5
+          },
+          {
+            "case": "twin-jars",
+            "family": "ambiguity",
+            "verified": true,
+            "faults": 0,
+            "collisions": 0,
+            "abstained": true,
+            "actions": 1,
+            "reset_verified": true,
+            "wall_ms": 0.153,
+            "peak_python_kib": 8.6
           }
         ]
       }
@@ -672,9 +765,10 @@
         "total": 15,
         "collisions": 0,
         "abstentions": 2,
-        "median_ms": 3.237,
-        "p95_ms": 6.419,
-        "peak_python_kib": 34.7,
+        "resets_verified": 15,
+        "median_ms": 1.639,
+        "p95_ms": 2.271,
+        "peak_python_kib": 34.8,
         "cases": [
           {
             "case": "long-top-opening",
@@ -684,8 +778,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 4.291,
-            "peak_python_kib": 34.7
+            "reset_verified": true,
+            "wall_ms": 1.884,
+            "peak_python_kib": 34.8
           },
           {
             "case": "pocket-exit",
@@ -695,8 +790,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.192,
-            "peak_python_kib": 25.4
+            "reset_verified": true,
+            "wall_ms": 1.787,
+            "peak_python_kib": 25.7
           },
           {
             "case": "alternating-openings",
@@ -706,8 +802,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 4.05,
-            "peak_python_kib": 25.4
+            "reset_verified": true,
+            "wall_ms": 1.813,
+            "peak_python_kib": 25.7
           },
           {
             "case": "crate-lower-route",
@@ -717,8 +814,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.34,
-            "peak_python_kib": 33.2
+            "reset_verified": true,
+            "wall_ms": 1.968,
+            "peak_python_kib": 33.7
           },
           {
             "case": "jar-return-route",
@@ -728,8 +826,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 5.409,
-            "peak_python_kib": 33.2
+            "reset_verified": true,
+            "wall_ms": 2.271,
+            "peak_python_kib": 33.7
           },
           {
             "case": "short-two-objects",
@@ -739,8 +838,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 6.419,
-            "peak_python_kib": 32.1
+            "reset_verified": true,
+            "wall_ms": 1.661,
+            "peak_python_kib": 32.6
           },
           {
             "case": "mist-and-long-wall",
@@ -750,8 +850,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.138,
-            "peak_python_kib": 33.2
+            "reset_verified": true,
+            "wall_ms": 1.571,
+            "peak_python_kib": 33.6
           },
           {
             "case": "brief-cover-at-pickup",
@@ -761,8 +862,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 11,
-            "wall_ms": 1.121,
-            "peak_python_kib": 16.1
+            "reset_verified": true,
+            "wall_ms": 0.608,
+            "peak_python_kib": 16.5
           },
           {
             "case": "cover-until-last-pass",
@@ -772,8 +874,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 2.999,
-            "peak_python_kib": 32.2
+            "reset_verified": true,
+            "wall_ms": 1.491,
+            "peak_python_kib": 32.6
           },
           {
             "case": "corridor-gate-closures",
@@ -783,8 +886,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.81,
-            "peak_python_kib": 25.4
+            "reset_verified": true,
+            "wall_ms": 1.649,
+            "peak_python_kib": 25.7
           },
           {
             "case": "loading-gate-shut",
@@ -794,8 +898,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.294,
-            "peak_python_kib": 33.1
+            "reset_verified": true,
+            "wall_ms": 1.615,
+            "peak_python_kib": 33.6
           },
           {
             "case": "gate-beyond-current-view",
@@ -805,8 +910,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 3.237,
-            "peak_python_kib": 26.4
+            "reset_verified": true,
+            "wall_ms": 1.639,
+            "peak_python_kib": 26.8
           },
           {
             "case": "three-visible-crates",
@@ -816,8 +922,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.163,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.122,
+            "peak_python_kib": 8.6
           },
           {
             "case": "twin-jars-after-cover",
@@ -827,8 +934,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 2,
-            "wall_ms": 0.446,
-            "peak_python_kib": 8.9
+            "reset_verified": true,
+            "wall_ms": 0.176,
+            "peak_python_kib": 9.3
           },
           {
             "case": "twin-beyond-initial-view",
@@ -838,8 +946,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 8,
-            "wall_ms": 1.732,
-            "peak_python_kib": 14.1
+            "reset_verified": true,
+            "wall_ms": 0.559,
+            "peak_python_kib": 14.4
           }
         ]
       },
@@ -848,9 +957,10 @@
         "total": 15,
         "collisions": 0,
         "abstentions": 2,
-        "median_ms": 6.353,
-        "p95_ms": 23.648,
-        "peak_python_kib": 34.7,
+        "resets_verified": 15,
+        "median_ms": 2.692,
+        "p95_ms": 8.221,
+        "peak_python_kib": 35.2,
         "cases": [
           {
             "case": "long-top-opening",
@@ -860,8 +970,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 9.971,
-            "peak_python_kib": 27.4
+            "reset_verified": true,
+            "wall_ms": 4.73,
+            "peak_python_kib": 27.7
           },
           {
             "case": "pocket-exit",
@@ -871,8 +982,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 15,
-            "wall_ms": 6.353,
-            "peak_python_kib": 22.1
+            "reset_verified": true,
+            "wall_ms": 2.692,
+            "peak_python_kib": 22.5
           },
           {
             "case": "alternating-openings",
@@ -882,8 +994,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.837,
-            "peak_python_kib": 27.4
+            "reset_verified": true,
+            "wall_ms": 6.136,
+            "peak_python_kib": 27.7
           },
           {
             "case": "crate-lower-route",
@@ -893,8 +1006,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 15.69,
-            "peak_python_kib": 34.7
+            "reset_verified": true,
+            "wall_ms": 7.651,
+            "peak_python_kib": 35.2
           },
           {
             "case": "jar-return-route",
@@ -904,8 +1018,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 23.648,
-            "peak_python_kib": 34.7
+            "reset_verified": true,
+            "wall_ms": 8.221,
+            "peak_python_kib": 35.2
           },
           {
             "case": "short-two-objects",
@@ -915,8 +1030,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 6,
-            "wall_ms": 1.27,
-            "peak_python_kib": 14.3
+            "reset_verified": true,
+            "wall_ms": 0.655,
+            "peak_python_kib": 14.7
           },
           {
             "case": "mist-and-long-wall",
@@ -926,8 +1042,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 12.398,
-            "peak_python_kib": 34.6
+            "reset_verified": true,
+            "wall_ms": 5.622,
+            "peak_python_kib": 35.0
           },
           {
             "case": "brief-cover-at-pickup",
@@ -937,8 +1054,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 11,
-            "wall_ms": 2.955,
-            "peak_python_kib": 18.7
+            "reset_verified": true,
+            "wall_ms": 1.264,
+            "peak_python_kib": 19.0
           },
           {
             "case": "cover-until-last-pass",
@@ -948,8 +1066,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 17,
-            "wall_ms": 4.974,
-            "peak_python_kib": 23.6
+            "reset_verified": true,
+            "wall_ms": 1.409,
+            "peak_python_kib": 24.0
           },
           {
             "case": "corridor-gate-closures",
@@ -959,8 +1078,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.914,
-            "peak_python_kib": 27.4
+            "reset_verified": true,
+            "wall_ms": 6.157,
+            "peak_python_kib": 27.7
           },
           {
             "case": "loading-gate-shut",
@@ -970,8 +1090,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 14.413,
-            "peak_python_kib": 34.6
+            "reset_verified": true,
+            "wall_ms": 5.997,
+            "peak_python_kib": 35.1
           },
           {
             "case": "gate-beyond-current-view",
@@ -981,8 +1102,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 12,
-            "wall_ms": 4.638,
-            "peak_python_kib": 17.5
+            "reset_verified": true,
+            "wall_ms": 2.284,
+            "peak_python_kib": 17.7
           },
           {
             "case": "three-visible-crates",
@@ -992,8 +1114,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.23,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.128,
+            "peak_python_kib": 8.6
           },
           {
             "case": "twin-jars-after-cover",
@@ -1003,8 +1126,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 2,
-            "wall_ms": 0.803,
-            "peak_python_kib": 11.5
+            "reset_verified": true,
+            "wall_ms": 0.253,
+            "peak_python_kib": 11.8
           },
           {
             "case": "twin-beyond-initial-view",
@@ -1014,8 +1138,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 8,
-            "wall_ms": 2.959,
-            "peak_python_kib": 17.0
+            "reset_verified": true,
+            "wall_ms": 1.196,
+            "peak_python_kib": 17.3
           }
         ]
       },
@@ -1024,9 +1149,10 @@
         "total": 15,
         "collisions": 0,
         "abstentions": 2,
-        "median_ms": 11.225,
-        "p95_ms": 26.126,
-        "peak_python_kib": 38.6,
+        "resets_verified": 15,
+        "median_ms": 5.46,
+        "p95_ms": 7.907,
+        "peak_python_kib": 39.1,
         "cases": [
           {
             "case": "long-top-opening",
@@ -1036,8 +1162,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 11.225,
-            "peak_python_kib": 28.0
+            "reset_verified": true,
+            "wall_ms": 4.664,
+            "peak_python_kib": 28.3
           },
           {
             "case": "pocket-exit",
@@ -1047,8 +1174,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 16.308,
-            "peak_python_kib": 32.9
+            "reset_verified": true,
+            "wall_ms": 6.199,
+            "peak_python_kib": 33.2
           },
           {
             "case": "alternating-openings",
@@ -1058,8 +1186,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 11.845,
-            "peak_python_kib": 31.5
+            "reset_verified": true,
+            "wall_ms": 5.801,
+            "peak_python_kib": 31.8
           },
           {
             "case": "crate-lower-route",
@@ -1069,8 +1198,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.038,
-            "peak_python_kib": 38.6
+            "reset_verified": true,
+            "wall_ms": 6.052,
+            "peak_python_kib": 39.1
           },
           {
             "case": "jar-return-route",
@@ -1080,8 +1210,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 17.976,
-            "peak_python_kib": 38.6
+            "reset_verified": true,
+            "wall_ms": 7.907,
+            "peak_python_kib": 39.1
           },
           {
             "case": "short-two-objects",
@@ -1091,8 +1222,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 14.431,
-            "peak_python_kib": 37.7
+            "reset_verified": true,
+            "wall_ms": 6.051,
+            "peak_python_kib": 38.2
           },
           {
             "case": "mist-and-long-wall",
@@ -1102,8 +1234,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 10.447,
-            "peak_python_kib": 38.3
+            "reset_verified": true,
+            "wall_ms": 4.566,
+            "peak_python_kib": 38.8
           },
           {
             "case": "brief-cover-at-pickup",
@@ -1113,8 +1246,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 11,
-            "wall_ms": 3.569,
-            "peak_python_kib": 20.7
+            "reset_verified": true,
+            "wall_ms": 1.647,
+            "peak_python_kib": 21.1
           },
           {
             "case": "cover-until-last-pass",
@@ -1124,8 +1258,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 9.779,
-            "peak_python_kib": 38.0
+            "reset_verified": true,
+            "wall_ms": 3.994,
+            "peak_python_kib": 38.4
           },
           {
             "case": "corridor-gate-closures",
@@ -1135,8 +1270,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 10.795,
-            "peak_python_kib": 31.6
+            "reset_verified": true,
+            "wall_ms": 5.536,
+            "peak_python_kib": 32.0
           },
           {
             "case": "loading-gate-shut",
@@ -1146,8 +1282,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 15.31,
-            "peak_python_kib": 38.2
+            "reset_verified": true,
+            "wall_ms": 5.46,
+            "peak_python_kib": 38.7
           },
           {
             "case": "gate-beyond-current-view",
@@ -1157,8 +1294,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 26.126,
-            "peak_python_kib": 32.0
+            "reset_verified": true,
+            "wall_ms": 7.382,
+            "peak_python_kib": 32.4
           },
           {
             "case": "three-visible-crates",
@@ -1168,8 +1306,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.184,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.151,
+            "peak_python_kib": 8.6
           },
           {
             "case": "twin-jars-after-cover",
@@ -1179,8 +1318,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 2,
-            "wall_ms": 1.773,
-            "peak_python_kib": 12.0
+            "reset_verified": true,
+            "wall_ms": 0.281,
+            "peak_python_kib": 12.3
           },
           {
             "case": "twin-beyond-initial-view",
@@ -1190,8 +1330,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 18,
-            "wall_ms": 5.606,
-            "peak_python_kib": 26.2
+            "reset_verified": true,
+            "wall_ms": 3.095,
+            "peak_python_kib": 26.5
           }
         ]
       },
@@ -1200,9 +1341,10 @@
         "total": 15,
         "collisions": 0,
         "abstentions": 2,
-        "median_ms": 5.535,
-        "p95_ms": 10.224,
-        "peak_python_kib": 32.9,
+        "resets_verified": 15,
+        "median_ms": 2.593,
+        "p95_ms": 4.305,
+        "peak_python_kib": 33.4,
         "cases": [
           {
             "case": "long-top-opening",
@@ -1212,8 +1354,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 17,
-            "wall_ms": 7.724,
-            "peak_python_kib": 26.8
+            "reset_verified": true,
+            "wall_ms": 3.789,
+            "peak_python_kib": 27.2
           },
           {
             "case": "pocket-exit",
@@ -1223,8 +1366,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 13,
-            "wall_ms": 5.535,
-            "peak_python_kib": 18.1
+            "reset_verified": true,
+            "wall_ms": 2.549,
+            "peak_python_kib": 18.3
           },
           {
             "case": "alternating-openings",
@@ -1234,8 +1378,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 19,
-            "wall_ms": 7.123,
-            "peak_python_kib": 28.3
+            "reset_verified": true,
+            "wall_ms": 3.326,
+            "peak_python_kib": 28.7
           },
           {
             "case": "crate-lower-route",
@@ -1245,8 +1390,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 15,
-            "wall_ms": 5.574,
-            "peak_python_kib": 22.3
+            "reset_verified": true,
+            "wall_ms": 2.593,
+            "peak_python_kib": 22.8
           },
           {
             "case": "jar-return-route",
@@ -1256,8 +1402,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 16,
-            "wall_ms": 5.4,
-            "peak_python_kib": 25.7
+            "reset_verified": true,
+            "wall_ms": 2.905,
+            "peak_python_kib": 26.2
           },
           {
             "case": "short-two-objects",
@@ -1267,8 +1414,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 6,
-            "wall_ms": 1.828,
-            "peak_python_kib": 14.2
+            "reset_verified": true,
+            "wall_ms": 0.773,
+            "peak_python_kib": 14.6
           },
           {
             "case": "mist-and-long-wall",
@@ -1278,8 +1426,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 21,
-            "wall_ms": 7.114,
-            "peak_python_kib": 32.9
+            "reset_verified": true,
+            "wall_ms": 3.389,
+            "peak_python_kib": 33.4
           },
           {
             "case": "brief-cover-at-pickup",
@@ -1289,8 +1438,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 11,
-            "wall_ms": 2.97,
-            "peak_python_kib": 18.5
+            "reset_verified": true,
+            "wall_ms": 1.508,
+            "peak_python_kib": 18.9
           },
           {
             "case": "cover-until-last-pass",
@@ -1300,8 +1450,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 17,
-            "wall_ms": 3.611,
-            "peak_python_kib": 24.4
+            "reset_verified": true,
+            "wall_ms": 1.671,
+            "peak_python_kib": 24.6
           },
           {
             "case": "corridor-gate-closures",
@@ -1311,8 +1462,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 15,
-            "wall_ms": 10.224,
-            "peak_python_kib": 21.4
+            "reset_verified": true,
+            "wall_ms": 4.305,
+            "peak_python_kib": 21.7
           },
           {
             "case": "loading-gate-shut",
@@ -1322,8 +1474,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 16,
-            "wall_ms": 8.903,
-            "peak_python_kib": 25.7
+            "reset_verified": true,
+            "wall_ms": 2.811,
+            "peak_python_kib": 26.2
           },
           {
             "case": "gate-beyond-current-view",
@@ -1333,8 +1486,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 12,
-            "wall_ms": 6.646,
-            "peak_python_kib": 17.3
+            "reset_verified": true,
+            "wall_ms": 3.871,
+            "peak_python_kib": 17.6
           },
           {
             "case": "three-visible-crates",
@@ -1344,8 +1498,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.155,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.131,
+            "peak_python_kib": 8.6
           },
           {
             "case": "twin-jars-after-cover",
@@ -1355,8 +1510,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 2,
-            "wall_ms": 1.9,
-            "peak_python_kib": 11.4
+            "reset_verified": true,
+            "wall_ms": 0.323,
+            "peak_python_kib": 11.8
           },
           {
             "case": "twin-beyond-initial-view",
@@ -1366,8 +1522,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 8,
-            "wall_ms": 3.992,
-            "peak_python_kib": 16.9
+            "reset_verified": true,
+            "wall_ms": 1.471,
+            "peak_python_kib": 17.2
           }
         ]
       },
@@ -1376,9 +1533,10 @@
         "total": 15,
         "collisions": 0,
         "abstentions": 2,
-        "median_ms": 16.993,
-        "p95_ms": 23.477,
-        "peak_python_kib": 38.3,
+        "resets_verified": 15,
+        "median_ms": 6.917,
+        "p95_ms": 8.996,
+        "peak_python_kib": 38.8,
         "cases": [
           {
             "case": "long-top-opening",
@@ -1388,8 +1546,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 17.065,
-            "peak_python_kib": 31.3
+            "reset_verified": true,
+            "wall_ms": 5.934,
+            "peak_python_kib": 31.7
           },
           {
             "case": "pocket-exit",
@@ -1399,8 +1558,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 22.11,
-            "peak_python_kib": 29.6
+            "reset_verified": true,
+            "wall_ms": 8.16,
+            "peak_python_kib": 30.0
           },
           {
             "case": "alternating-openings",
@@ -1410,8 +1570,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 18.843,
-            "peak_python_kib": 31.3
+            "reset_verified": true,
+            "wall_ms": 6.917,
+            "peak_python_kib": 31.7
           },
           {
             "case": "crate-lower-route",
@@ -1421,8 +1582,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 17.907,
-            "peak_python_kib": 38.3
+            "reset_verified": true,
+            "wall_ms": 7.315,
+            "peak_python_kib": 38.8
           },
           {
             "case": "jar-return-route",
@@ -1432,8 +1594,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 16.671,
-            "peak_python_kib": 38.3
+            "reset_verified": true,
+            "wall_ms": 7.782,
+            "peak_python_kib": 38.8
           },
           {
             "case": "short-two-objects",
@@ -1443,8 +1606,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 16,
-            "wall_ms": 7.621,
-            "peak_python_kib": 24.3
+            "reset_verified": true,
+            "wall_ms": 3.366,
+            "peak_python_kib": 24.6
           },
           {
             "case": "mist-and-long-wall",
@@ -1454,8 +1618,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.399,
-            "peak_python_kib": 38.3
+            "reset_verified": true,
+            "wall_ms": 7.02,
+            "peak_python_kib": 38.8
           },
           {
             "case": "brief-cover-at-pickup",
@@ -1465,8 +1630,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 19.129,
-            "peak_python_kib": 38.1
+            "reset_verified": true,
+            "wall_ms": 7.584,
+            "peak_python_kib": 38.5
           },
           {
             "case": "cover-until-last-pass",
@@ -1476,8 +1642,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 14.569,
-            "peak_python_kib": 37.7
+            "reset_verified": true,
+            "wall_ms": 5.889,
+            "peak_python_kib": 38.2
           },
           {
             "case": "corridor-gate-closures",
@@ -1487,8 +1654,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 16.993,
-            "peak_python_kib": 31.3
+            "reset_verified": true,
+            "wall_ms": 6.5,
+            "peak_python_kib": 31.7
           },
           {
             "case": "loading-gate-shut",
@@ -1498,8 +1666,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 13.217,
-            "peak_python_kib": 38.2
+            "reset_verified": true,
+            "wall_ms": 6.542,
+            "peak_python_kib": 38.6
           },
           {
             "case": "gate-beyond-current-view",
@@ -1509,8 +1678,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 30,
-            "wall_ms": 23.448,
-            "peak_python_kib": 31.8
+            "reset_verified": true,
+            "wall_ms": 8.996,
+            "peak_python_kib": 32.1
           },
           {
             "case": "three-visible-crates",
@@ -1520,8 +1690,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 1,
-            "wall_ms": 0.154,
-            "peak_python_kib": 8.2
+            "reset_verified": true,
+            "wall_ms": 0.134,
+            "peak_python_kib": 8.6
           },
           {
             "case": "twin-jars-after-cover",
@@ -1531,8 +1702,9 @@
             "collisions": 0,
             "abstained": true,
             "actions": 2,
-            "wall_ms": 1.632,
-            "peak_python_kib": 11.9
+            "reset_verified": true,
+            "wall_ms": 0.353,
+            "peak_python_kib": 12.3
           },
           {
             "case": "twin-beyond-initial-view",
@@ -1542,8 +1714,9 @@
             "collisions": 0,
             "abstained": false,
             "actions": 27,
-            "wall_ms": 23.477,
-            "peak_python_kib": 37.1
+            "reset_verified": true,
+            "wall_ms": 7.372,
+            "peak_python_kib": 37.6
           }
         ]
       }

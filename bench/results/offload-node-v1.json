@@ -26,13 +26,13 @@
       "reference": {
         "verified": 1,
         "abstentions": 1,
-        "median_ms": 0.986,
+        "median_ms": 0.5615,
         "input_bytes": 44012
       },
       "candidate": {
         "verified": 2,
         "abstentions": 0,
-        "median_ms": 0.805,
+        "median_ms": 0.488,
         "input_bytes": 44012
       }
     },
@@ -40,13 +40,13 @@
       "reference": {
         "verified": 2,
         "abstentions": 0,
-        "median_ms": 1.1749999999999998,
+        "median_ms": 0.7330000000000001,
         "input_bytes": 44012
       },
       "candidate": {
         "verified": 2,
         "abstentions": 0,
-        "median_ms": 0.86,
+        "median_ms": 0.5325,
         "input_bytes": 44012
       }
     },
@@ -54,13 +54,13 @@
       "reference": {
         "verified": 0,
         "abstentions": 2,
-        "median_ms": 0.0015,
+        "median_ms": 0.001,
         "input_bytes": 0
       },
       "candidate": {
         "verified": 2,
         "abstentions": 0,
-        "median_ms": 1.0875,
+        "median_ms": 0.784,
         "input_bytes": 13294
       }
     }
@@ -73,13 +73,13 @@
       "reference": {
         "status": "abstained",
         "verified": false,
-        "wall_ms": 1.132,
+        "wall_ms": 0.686,
         "input_bytes": 39769
       },
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.803,
+        "wall_ms": 0.518,
         "input_bytes": 39769
       }
     },
@@ -90,13 +90,13 @@
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.807,
+        "wall_ms": 0.458,
         "input_bytes": 4243
       },
       "reference": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.84,
+        "wall_ms": 0.437,
         "input_bytes": 4243
       }
     },
@@ -107,13 +107,13 @@
       "reference": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 1.507,
+        "wall_ms": 0.809,
         "input_bytes": 39769
       },
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.951,
+        "wall_ms": 0.535,
         "input_bytes": 39769
       }
     },
@@ -124,13 +124,13 @@
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.769,
+        "wall_ms": 0.53,
         "input_bytes": 4243
       },
       "reference": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 0.843,
+        "wall_ms": 0.657,
         "input_bytes": 4243
       }
     },
@@ -141,13 +141,13 @@
       "reference": {
         "status": "abstained",
         "verified": false,
-        "wall_ms": 0.002,
+        "wall_ms": 0.001,
         "input_bytes": 0
       },
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 1.044,
+        "wall_ms": 0.744,
         "input_bytes": 6647
       }
     },
@@ -158,7 +158,7 @@
       "candidate": {
         "status": "answered",
         "verified": true,
-        "wall_ms": 1.131,
+        "wall_ms": 0.824,
         "input_bytes": 6647
       },
       "reference": {
@@ -168,5 +168,6 @@
         "input_bytes": 0
       }
     }
-  ]
+  ],
+  "execution": "desktop_idle_queue"
 }

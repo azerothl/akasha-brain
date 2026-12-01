@@ -25,5 +25,6 @@ def test_exploration_looks_around_a_wall_beyond_the_view_radius():
 
     assert not previous["verified"]
     assert improved["verified"] and improved["collisions"] == 0
+    assert previous["reset_verified"] and improved["reset_verified"]
     assert trace[-1]["after"]["position"] == case.goal
     assert len(trace) < case.horizon

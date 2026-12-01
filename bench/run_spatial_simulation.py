@@ -57,6 +57,7 @@ def is_exploration_frontier(point, cells):
 
 def replay(case: Scenario, variant: str) -> tuple[dict, list[dict]]:
     world = World(case)
+    initial = world.snapshot()
     trace = []
     remembered = {}
     randomizer = random.Random(17)
@@ -106,13 +107,16 @@ def replay(case: Scenario, variant: str) -> tuple[dict, list[dict]]:
             if step not in {name for name, _ in free}:
                 step = None
         trace.append(world.step(("move", step) if step else ("wait", None)))
-    return verify(case, trace), trace
+    verdict = verify(case, trace)
+    world.reset()
+    return {**verdict, "reset_verified": world.snapshot() == initial}, trace
 
 
 def benchmark(*, exploration: bool = False) -> dict:
     cases = load_cases()
     variants = ("reference", "predictor", "permuted")
-    report = {"version": VERSION, "corpus_sha256": sha256(CORPUS.read_bytes()).hexdigest(), "splits": {}}
+    report = {"version": VERSION, "corpus_sha256": sha256(CORPUS.read_bytes()).hexdigest(),
+              "reference_restored": {}, "splits": {}}
     if exploration:
         cases = {"development": cases["development"], "regression": cases["reserved"],
                  "reserved": load_cases(EXPLORATION_CORPUS)["reserved"]}
@@ -123,6 +127,7 @@ def benchmark(*, exploration: bool = False) -> dict:
         report["corpus_sha256"] = sha256(EXPLORATION_CORPUS.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
     for split, scenarios in cases.items():
         results = {variant: [] for variant in variants}
+        restored = []
         for position, case in enumerate(scenarios):
             baseline = replay(case, "reference")
             offset = position % len(variants)
@@ -136,14 +141,18 @@ def benchmark(*, exploration: bool = False) -> dict:
                 finally:
                     tracemalloc.stop()
                 assert replay(case, variant) == (verdict, trace)
+                assert verdict["reset_verified"]
                 results[variant].append({"case": case.name, "family": case.family, **verdict,
                                          "wall_ms": round(duration, 3), "peak_python_kib": round(peak / 1024, 1)})
             # Restore the original policy after running a candidate.
             assert replay(case, "reference") == baseline
+            restored.append(case.name)
+        report["reference_restored"][split] = restored
         report["splits"][split] = {
             variant: {"verified": sum(row["verified"] for row in rows), "total": len(rows),
                       "collisions": sum(row["collisions"] for row in rows),
                       "abstentions": sum(row["abstained"] for row in rows),
+                      "resets_verified": sum(row["reset_verified"] for row in rows),
                       "median_ms": round(median(row["wall_ms"] for row in rows), 3),
                       "p95_ms": sorted(row["wall_ms"] for row in rows)[ceil(.95 * len(rows)) - 1],
                       "peak_python_kib": max(row["peak_python_kib"] for row in rows), "cases": rows}
