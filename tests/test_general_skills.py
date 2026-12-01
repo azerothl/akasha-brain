@@ -91,6 +91,42 @@ def test_document_comparison_has_page_citations_and_shares_pdf_reading(tmp_path,
     assert (tmp_path / "après.pdf").read_text(encoding="utf-8") == "%PDF synthetic"
 
 
+def test_text_pdf_is_read_without_modifying_sources(tmp_path):
+    pypdf = pytest.importorskip("pypdf")
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.add_blank_page(400, 400)
+    page = writer.add_blank_page(400, 400)
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({
+            NameObject("/F1"): DictionaryObject({
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            })
+        })
+    })
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 14 Tf 40 300 Td (L'abonnement se renouvelle le 15 mars.) Tj ET")
+    page.replace_contents(stream)
+    pdf = tmp_path / "contrat.pdf"
+    writer.write(pdf)
+    original = pdf.read_bytes()
+    put(tmp_path, "précédent.md", "L’abonnement se renouvelle le 12 mars.")
+    pane = conversation(tmp_path)
+    send(pane, "Question sur ce dossier : quand se renouvelle l’abonnement ?")
+    report = pane.add.call_args.args[1]
+    assert "[contrat.pdf · page 2]" in report and "15 mars" in report
+    assert "OCR nécessaire) : 1" in report
+    send(pane, 'Ouvre source "contrat.pdf" page 2')
+    assert "[contrat.pdf · page 2]" in pane.add.call_args.args[1]
+    send(pane, 'Compare les documents "précédent.md" et "contrat.pdf"')
+    report = pane.add.call_args.args[1]
+    assert "12 mars" in report and "15 mars" in report
+    assert pdf.read_bytes() == original
+
+
 def test_document_comparison_distinguishes_typographic_changes(tmp_path):
     put(tmp_path, "a.txt", "L'entrée est libre.\nLe billet coûte 5 euros.")
     put(tmp_path, "b.txt", "L’entrée est libre.\nLe billet coûte 5 euros.\nLe site ferme à 18 h.")

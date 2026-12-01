@@ -1,11 +1,13 @@
 """Inventaire Windows en lecture seule avec provenance et état de chaque sonde."""
 
 import csv
+import ctypes
+from ctypes import wintypes
 import json
 import os
 from pathlib import Path
 
-from .model_resources import MIB
+from .model_resources import MIB, WindowsMemory
 from .project_cli import executable, run
 from .project_common import ProjectError
 from .specialist_registry import active_specialists
@@ -76,6 +78,20 @@ def nvidia_inventory(binary: Path | None) -> dict:
         return observation("nvidia-smi", None)
 
 
+def windows_ram() -> dict:
+    source = "GlobalMemoryStatusEx"
+    status = WindowsMemory(length=ctypes.sizeof(WindowsMemory))
+    try:
+        measure = ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx
+        measure.argtypes = (ctypes.POINTER(WindowsMemory),)
+        measure.restype = wintypes.BOOL
+        if measure(ctypes.byref(status)) and status.total_physical:
+            return observation(source, [{"TotalPhysicalMemory": status.total_physical}])
+    except (AttributeError, OSError):
+        return observation(source, None)
+    return observation(source, None)
+
+
 def inventory() -> dict:
     windows = os.name == "nt"
     powershell = (Path(os.environ.get("SystemRoot", r"C:\Windows")) /
@@ -83,7 +99,10 @@ def inventory() -> dict:
     probes = cim_inventory(powershell)
     probes["nvidia"] = nvidia_inventory(executable("nvidia-smi") if windows else None)
     totals = [row["TotalPhysicalMemory"] for row in probes["ram"]["items"]
-              if type(row.get("TotalPhysicalMemory")) is int]
+              if type(row.get("TotalPhysicalMemory")) is int and row["TotalPhysicalMemory"] > 0]
+    if windows and not totals:
+        fallback = probes["ram_fallback"] = windows_ram()
+        totals = [row["TotalPhysicalMemory"] for row in fallback["items"]]
     ram = totals[0] // MIB if totals else None
     # These engines require CUDA. Other entries are evaluated on their declared RAM budget.
     cuda = {"qwen3-tts-vivian-fr": 6144, "image-sd-turbo": None}

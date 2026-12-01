@@ -111,7 +111,7 @@ def prepare(cache, checkpoint, ask, progress):
             reject(ErrorCode.RESOURCE_BUDGET_EXCEEDED, "Une préparation du cache Whisper est déjà en cours.")
         if qualified():
             return
-        receipt.unlink(missing_ok=True)
+        # An obsolete receipt never admits inference. Replace it only after a successful probe.
         install_engine(cache, binaries, ask, checkpoint)
         obtain(cache, assets.WHISPER_MODEL, ask, checkpoint)
         checkpoint()

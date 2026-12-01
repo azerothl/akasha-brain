@@ -9,6 +9,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
+from akasha_brain.desktop_jobs import DesktopJobs
 from akasha_brain.project import CODE_FILE_LIMIT, CODE_LINE_LIMIT, inspect_code, project_file, project_input
 from akasha_brain.project_common import ProjectError
 
@@ -41,7 +42,7 @@ def reference(project: Path, task: dict) -> dict:
     return {"status": "answered", "answer": answer}
 
 
-def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
+def measure(project: Path, corpus_path: Path = CORPUS, *, checkpoint=lambda: None) -> dict:
     corpus_bytes = corpus_path.read_bytes()
     corpus = json.loads(corpus_bytes)
     candidates = {name: build(name, source="synthetic-development") for name in corpus["development"]}
@@ -49,6 +50,7 @@ def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
     pinned = provenance["git_blobs"] if provenance is not None else None
     cases = []
     for index, task in enumerate(corpus["reserved"]):
+        checkpoint()
         family, name = task["operation"], task["file"]
         path = project_file(project, name)
         before = project_input(path, byte_limit=CODE_FILE_LIMIT)
@@ -59,6 +61,7 @@ def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
         results = {}
         arms = ("reference", "candidate") if index % 2 == 0 else ("candidate", "reference")
         for variant in arms:
+            checkpoint()
             start = perf_counter_ns()
             result = (execute(candidate, project, name, task["parameters"], allowed={name})
                       if variant == "candidate" else reference(project, task))
@@ -72,6 +75,7 @@ def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
         assert path.read_bytes() == before
         cases.append({"family": family, "file": name, "sha256": sha256(before).hexdigest(), **results})
 
+    checkpoint()
     candidate = candidates["count-lines"]
     with TemporaryDirectory() as directory:
         isolated = Path(directory)
@@ -99,6 +103,7 @@ def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
         assert execute(candidate, isolated, "file.txt", {}, allowed={"file.txt"})["answer"] == baseline["answer"]
         controls["rollback"] = reference(isolated, task) == baseline
     assert all(controls.values())
+    checkpoint()
     by_family = {
         family: {
             variant: {"verified": sum(row[variant]["verified"] for row in cases if row["family"] == family),
@@ -113,12 +118,30 @@ def measure(project: Path, corpus_path: Path = CORPUS) -> dict:
             "active_policy": "reference", "controls": controls, "summary": by_family, "cases": cases}
 
 
+def measure_idle(project: Path, corpus_path: Path, scheduler: DesktopJobs) -> dict:
+    def checkpoint():
+        if scheduler.interactive_pending():
+            raise InterruptedError("Qualification interrompue pour rendre la main à une demande interactive.")
+
+    def evaluate():
+        report = measure(project, corpus_path, checkpoint=checkpoint)
+        return {**report, "execution": "desktop_idle_queue"}
+
+    job = scheduler.submit_if_idle(evaluate)
+    if job is None:
+        raise InterruptedError("La file du bureau n’est pas inactive.")
+    return job.result()
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=ROOT)
     parser.add_argument("--corpus", type=Path, default=CORPUS, help="Manifeste figé des tâches sur le projet autorisé")
+    parser.add_argument("--idle", action="store_true", help="Exécuter le rejeu dans la file hors charge du bureau")
     args = parser.parse_args()
-    print(json.dumps(measure(args.project.resolve(strict=True), args.corpus), ensure_ascii=False, indent=2))
+    project = args.project.resolve(strict=True)
+    report = measure_idle(project, args.corpus, DesktopJobs()) if args.idle else measure(project, args.corpus)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

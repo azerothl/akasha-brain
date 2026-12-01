@@ -10,6 +10,7 @@ from akasha_brain.conversation_vault import SessionVault
 from akasha_brain.memory_backup import archive_path, backup, restore
 from akasha_brain.memory_store import MemoryRefusal
 from akasha_brain.project_common import ProjectError
+from akasha_brain.telemetry import export_trace
 from bench.run_conversation_recall import rank
 
 
@@ -102,6 +103,15 @@ def test_vault_secret_does_not_reach_recall_indexes_or_durable_traces(tmp_path):
     facts = memory.recall(sessions, first)
     assert rank(facts, "editeur", embed=embed, graph=True)
     assert all(witness.decode() not in value for value in embedded)
+    graph = {"graph_id": "qualification", "graph_version": "1.0.0",
+             "goal_id": "123e4567-e89b-12d3-a456-426614174001", "user_intent": witness.decode(),
+             "steps": [{"id": "verify", "capability_id": "memory.verify", "version": "1.0.0", "depends_on": []}]}
+    exported = export_trace({"graph": graph, "status": "passed", "trace": [
+        {"id": "verify", "started_at": "2026-11-27T00:00:00+00:00", "wall_s": 0.1, "status": "passed",
+         "result": {"memory": witness.decode(), "digest": sha256(witness).hexdigest()}},
+    ]})
+    wire = json.dumps(exported).encode()
+    assert witness not in wire and sha256(witness).hexdigest().encode() not in wire
     with pytest.raises(MemoryRefusal, match="refusée"):
         with vault.resolve(first, handle, approve=lambda: False):
             pytest.fail("Secret accessible après refus")
