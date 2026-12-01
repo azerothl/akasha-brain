@@ -6,6 +6,7 @@ from ctypes import wintypes
 import json
 import os
 from pathlib import Path
+import platform
 
 from .model_resources import MIB, WindowsMemory
 from .project_cli import executable, run
@@ -92,12 +93,77 @@ def windows_ram() -> dict:
     return observation(source, None)
 
 
+def windows_cpu() -> dict:
+    name = platform.processor()
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+            label, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+            if isinstance(label, str):
+                name = label
+    except (ImportError, OSError):
+        pass
+    processors = os.cpu_count()
+    rows = [{"Name": name.strip() or None, "NumberOfLogicalProcessors": processors}]
+    return observation("Windows processor and logical CPU count", rows if name or processors else None, partial=True)
+
+
+def windows_volumes(powershell: Path) -> dict:
+    source = "System.IO.DriveInfo"
+    script = """$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+$volumes = @([System.IO.DriveInfo]::GetDrives() | Where-Object DriveType -eq Fixed | ForEach-Object {
+    try { $size = if ($_.IsReady) { $_.TotalSize } else { $null } } catch { $size = $null }
+    [ordered]@{Name = $_.Name; TotalSize = $size}
+})
+ConvertTo-Json -InputObject $volumes -Compress
+"""
+    try:
+        code, raw = run([powershell, "-NoProfile", "-NonInteractive", "-Command", script])
+        rows = json.loads(raw.decode("utf-8-sig")) if code == 0 else None
+        if not isinstance(rows, list):
+            return observation(source, None)
+        return observation(source, rows[:DEVICE_LIMIT], partial=True)
+    except (OSError, ValueError, ProjectError):
+        return observation(source, None)
+
+
+def pnp_inventory(binary: Path) -> dict:
+    source = "PnPUtil"
+    fields = {"DeviceDescription": "Name", "ClassName": "PNPClass", "Status": "Status"}
+    try:
+        code, data = run([binary, "/enum-devices", "/connected", "/format", "csv"])
+        if code:
+            return observation(source, None)
+        try:
+            decoded = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            decoded = data.decode(f"cp{ctypes.windll.kernel32.GetOEMCP()}")
+        parser = csv.DictReader(decoded.splitlines())
+        if not fields.keys() <= set(parser.fieldnames or ()):
+            return observation(source, None)
+        rows = [{target: (row.get(field) or "").strip() or None for field, target in fields.items()}
+                for row in parser]
+        partial = len(rows) > DEVICE_LIMIT or any(None in row.values() for row in rows)
+        return observation(source, rows[:DEVICE_LIMIT], partial=partial)
+    except (OSError, AttributeError, LookupError, ValueError, csv.Error, ProjectError):
+        return observation(source, None)
+
+
 def inventory() -> dict:
     windows = os.name == "nt"
-    powershell = (Path(os.environ.get("SystemRoot", r"C:\Windows")) /
-                  "System32/WindowsPowerShell/v1.0/powershell.exe") if windows else None
+    system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+    powershell = system / "WindowsPowerShell/v1.0/powershell.exe" if windows else None
     probes = cim_inventory(powershell)
     probes["nvidia"] = nvidia_inventory(executable("nvidia-smi") if windows else None)
+    if windows:
+        if probes["cpu"]["status"] == "unavailable":
+            probes["cpu_fallback"] = windows_cpu()
+        if probes["disks"]["status"] == "unavailable":
+            probes["volumes_fallback"] = windows_volumes(powershell)
+        if probes["devices"]["status"] == "unavailable":
+            probes["devices_fallback"] = pnp_inventory(system / "pnputil.exe")
     totals = [row["TotalPhysicalMemory"] for row in probes["ram"]["items"]
               if type(row.get("TotalPhysicalMemory")) is int and row["TotalPhysicalMemory"] > 0]
     if windows and not totals:

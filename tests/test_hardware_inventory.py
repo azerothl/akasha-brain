@@ -33,9 +33,28 @@ def test_native_ram_keeps_unavailable_cim_visible_and_diagnoses_specialists(monk
         key: hardware.observation(source, None) for key, (source, _) in hardware.PROBES.items()
     })
     monkeypatch.setattr(hardware, "executable", lambda _: None)
+    monkeypatch.setattr(hardware, "pnp_inventory", lambda _: hardware.observation("PnPUtil", None))
+    monkeypatch.setattr(hardware, "windows_volumes", lambda _: hardware.observation("System.IO.DriveInfo", None))
     report = hardware.inventory()
     probes = report["probes"]
     assert probes["ram"]["status"] == "unavailable"
     assert probes["ram_fallback"]["source"] == "GlobalMemoryStatusEx"
     assert probes["ram_fallback"]["items"][0]["TotalPhysicalMemory"] > 0
     assert any(engine["status"] in {"ram_sufficient", "insufficient_ram"} for engine in report["specialists"])
+
+
+def test_pnp_output_keeps_only_inventory_fields_and_rejects_text_output(monkeypatch):
+    rows = b"InstanceId,DeviceDescription,ClassName,Status\nserial-123,Screen,Monitor,Started\n"
+    binary = Path("pnputil.exe")
+    calls = []
+
+    def run(command):
+        calls.append(command)
+        return 0, rows
+
+    monkeypatch.setattr(hardware, "run", run)
+    assert hardware.pnp_inventory(binary) == {"source": "PnPUtil", "status": "available",
+        "items": [{"Name": "Screen", "PNPClass": "Monitor", "Status": "Started"}]}
+    assert calls == [[binary, "/enum-devices", "/connected", "/format", "csv"]]
+    rows = b"pnputil usage text"
+    assert hardware.pnp_inventory(binary)["status"] == "unavailable"

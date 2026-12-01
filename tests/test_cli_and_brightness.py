@@ -1,5 +1,6 @@
 from dataclasses import replace
 from hashlib import sha256
+import json
 import os
 from zipfile import ZipFile
 
@@ -74,3 +75,29 @@ def test_brightness_refuses_stale_and_rolls_back_unverified_change():
     assert current.current == 60
     with pytest.raises(ValueError):
         monitor_brightness.plan(current, 10)
+
+
+def test_ddc_approval_is_bound_to_the_selected_screen_and_level(monkeypatch, capsys):
+    states = {
+        "DISPLAY1": monitor_brightness.ddc_monitor.Reading("DISPLAY1", "ddc:first", "monitor A", 40, 0, 100),
+        "DISPLAY2": monitor_brightness.ddc_monitor.Reading("DISPLAY2", "ddc:second", "monitor B", 40, 0, 100),
+    }
+    calls = []
+
+    def change(display, identity, level):
+        assert states[display].identity == identity
+        states[display] = replace(states[display], current=level)
+        calls.append((display, level))
+
+    monkeypatch.setattr(monitor_brightness.ddc_monitor, "read", states.__getitem__)
+    monkeypatch.setattr(monitor_brightness.ddc_monitor, "change", change)
+    assert monitor_brightness.main(["plan", "60", "--display", "DISPLAY1"]) == 0
+    approved = json.loads(capsys.readouterr().out)["approval_sha256"]
+    assert monitor_brightness.main(["apply", "60", "--display", "DISPLAY2", "--approve", approved]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "denied"
+    assert monitor_brightness.main(["apply", "70", "--display", "DISPLAY1", "--approve", approved]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "denied"
+    assert not calls
+    assert monitor_brightness.main(["apply", "60", "--display", "DISPLAY1", "--approve", approved]) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "verified"
+    assert calls == [("DISPLAY1", 60)] and states["DISPLAY2"].current == 40

@@ -83,3 +83,27 @@ def test_expired_secret_is_denied_and_swept(tmp_path):
             pytest.fail("Le coffre a libéré une clé expirée")
     assert not vault.handles(session)
     assert not backend.values
+
+
+def test_reopened_vault_rechecks_revocation_after_approval(tmp_path):
+    path = tmp_path / "sessions.sqlite"
+    sessions = SessionStore(path)
+    session = sessions.create()
+    backend = TestKeyStore()
+    witness = bytearray(b"synthetic_g2_restart_witness")
+    handle = SessionVault(tmp_path, sessions, keystore=lambda: backend).seal(session, witness)
+    assert not any(witness)
+
+    reopened = SessionVault(tmp_path, SessionStore(path), keystore=lambda: backend)
+    assert reopened.handles(session) == (handle,)
+
+    def revoke():
+        reopened.erase(session, handle)
+        return True
+
+    with pytest.raises(MemoryRefusal, match="session"):
+        with reopened.resolve(session, handle, approve=revoke):
+            pytest.fail("Une clé révoquée a été relue")
+    assert not backend.reads
+    assert not SessionVault(tmp_path, SessionStore(path), keystore=lambda: backend).handles(session)
+    assert handle not in backend.values

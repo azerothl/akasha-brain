@@ -1,12 +1,22 @@
 """Politique d'observation pour la bibliothèque de workflows, sans promotion."""
 
+from argparse import ArgumentParser
+import json
 from math import isfinite
+from pathlib import Path
+import sqlite3
 from statistics import median
 
-from .memory import NOTES_SCOPE, read
+from .memory import NOTES_SCOPE, NotesMemory, read
 from .memory_store import MemoryRefusal
-from .memory_workflows import HIDDEN, WorkflowLibrary
+from .memory_workflows import GOAL_FILE, HIDDEN, WorkflowLibrary, load_catalog, observe
+from .planning import PlanningError
 from .retention import load_policy
+
+
+def utility_score(relevance, successes, attempts, cost):
+    reliability = (successes + 1) / (attempts + 2)
+    return 0.6 * relevance + 0.3 * reliability + 0.1 / (1 + cost)
 
 
 class ObservedWorkflowLibrary(WorkflowLibrary):
@@ -59,8 +69,36 @@ class ObservedWorkflowLibrary(WorkflowLibrary):
                 continue
             history = self.skill_state(control, entry["workflow"])
             cost = median(times)
-            reliability = (history["successes"] + 1) / (history["attempts"] + 2)
-            score = 0.6 * entry["score"] + 0.3 * reliability + 0.1 / (1 + cost)
+            score = utility_score(entry["score"], history["successes"], history["attempts"], cost)
             eligible.append({**entry, "utility": score, "median_sandbox_wall_s": cost,
                              "verified_cost_samples": len(times), "failures": history["attempts"] - history["successes"]})
         return max(eligible, key=lambda row: (row["utility"], row["graph"]), default=None)
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("action", choices=("run", "compare"))
+    parser.add_argument("--goal", type=Path, default=GOAL_FILE)
+    parser.add_argument("--runtime", required=True, type=Path)
+    parser.add_argument("--desktop", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        library = ObservedWorkflowLibrary(NotesMemory(args.db))
+        goal = json.loads(args.goal.read_bytes())
+        if args.action == "compare":
+            result = library.compare(goal, load_catalog(), observe(args.runtime, args.desktop))
+        else:
+            result = library.run(goal, args.runtime, desktop=args.desktop)
+    except (MemoryRefusal, PlanningError) as error:
+        print(json.dumps({"status": "refused", "code": getattr(error, "code", "contract_refused")}))
+        return 1
+    except (OSError, KeyError, RuntimeError, sqlite3.Error, ValueError):
+        print(json.dumps({"status": "refused", "code": "storage_or_input_unverified"}))
+        return 1
+    print(json.dumps(result, ensure_ascii=False))
+    return int(result.get("status") == "failed")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

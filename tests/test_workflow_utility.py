@@ -25,3 +25,25 @@ def test_shadow_observes_cost_and_failures_only_after_preconditions(tmp_path):
         assert library.observe_utility(control, db, items)["graph"] == "fast"
         memory.mark(control, db, items[1]["index"], "user_request", now)
         assert library.observe_utility(control, db, items)["graph"] == "slow"
+import json
+
+from akasha_brain import workflow_utility
+
+
+def test_compare_cli_observes_without_executing_a_workflow(tmp_path, monkeypatch, capsys):
+    goal = tmp_path / "goal.json"
+    goal.write_text('{"operation":"inspecter"}', encoding="utf-8")
+    runtime = tmp_path / "python-portable"
+    received = []
+    monkeypatch.setattr(workflow_utility, "load_catalog", lambda: {"catalog": "pinned"})
+    monkeypatch.setattr(workflow_utility, "observe", lambda path, desktop: (path, desktop))
+
+    def compare(self, objective, catalog, context):
+        received.append((objective, catalog, context))
+        return {"utility_shadow": {"graph": "verified-observation"}}
+
+    monkeypatch.setattr(ObservedWorkflowLibrary, "compare", compare)
+    assert workflow_utility.main(["--db", str(tmp_path / "journal.sqlite"), "compare",
+                                  "--goal", str(goal), "--runtime", str(runtime), "--desktop"]) == 0
+    assert received == [({"operation": "inspecter"}, {"catalog": "pinned"}, (runtime, True))]
+    assert json.loads(capsys.readouterr().out)["utility_shadow"]["graph"] == "verified-observation"

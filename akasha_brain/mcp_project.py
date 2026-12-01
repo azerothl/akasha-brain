@@ -19,6 +19,7 @@ from bench.run_guided_repair import write_report
 from contracts.akasha_contracts.errors import ErrorCode
 
 from .desktop_tasks import NotesTasks
+from .document_candidate import build as build_document, execute as execute_document
 from .project import CODE_FILE_LIMIT, inspect_code, prepare, prepare_text, preview_proposal, project_file
 from .project_common import ProjectError, digest, project_scope
 from .project_cli import inspect_git, search_project, status as cli_status
@@ -30,7 +31,8 @@ class DownloadConsent(BaseModel):
     autoriser: StrictBool
 
 
-def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path) -> None:
+def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, *,
+                           qualification_file: str | None = None) -> None:
     project = project.resolve(strict=True)
     scope = project_scope(project)
     directory = (tasks.directory / "projects").resolve()
@@ -52,6 +54,20 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path) 
             raise ToolError(str(error)) from error
         except OSError as error:
             raise ToolError("Impossible de lire les fichiers du projet autorisé.") from error
+
+    if qualification_file is not None:
+        project_file(project, qualification_file)
+
+        @server.tool(annotations=read_only, structured_output=True)
+        def project_document_qualification(file: str, operation: str, parameters: dict[str, str]) -> dict[str, Any]:
+            """Évalue une opération documentaire figée sur le fichier approuvé au lancement."""
+            candidate = build_document(operation, source="synthetic-development")
+            if candidate is None or file != qualification_file:
+                return {"status": "denied", "reason": "scope_or_parameters"}
+            result = read_project(lambda: execute_document(candidate, project, file, parameters,
+                                                          allowed={qualification_file}))
+            require_project()
+            return result
 
     if whisper_pilot.configured():
         audio_access = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)

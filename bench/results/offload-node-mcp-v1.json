@@ -1,0 +1,199 @@
+{
+  "protocol": "offload-mcp-qualification.v1",
+  "active_policy": "reference",
+  "corpus_sha256": "647c5dd9a3341f6fe194d9d3be7d5a6eaf8d262d3f45d2865d21cf78c7d6b164",
+  "development": {
+    "count-lines": {
+      "reference": 1,
+      "candidate": 2,
+      "trials": 2,
+      "selected": "candidate"
+    },
+    "find-lines": {
+      "reference": 1,
+      "candidate": 2,
+      "trials": 2,
+      "selected": "candidate"
+    },
+    "json-value": {
+      "reference": 2,
+      "candidate": 3,
+      "trials": 3,
+      "selected": "candidate"
+    }
+  },
+  "controls": {
+    "traversal_refused": true,
+    "second_file_refused": true,
+    "unknown_operation_refused": true,
+    "unexpected_parameter_refused": true,
+    "ambiguous_json_abstains": true,
+    "rollback": true
+  },
+  "summary": {
+    "count-lines": {
+      "reference": {
+        "verified": 1,
+        "total": 2,
+        "abstentions": 1,
+        "median_ms": 0.7705,
+        "input_bytes": 44012
+      },
+      "learned": {
+        "verified": 2,
+        "total": 2,
+        "abstentions": 0,
+        "median_ms": 20.085,
+        "input_bytes": 44012
+      }
+    },
+    "find-lines": {
+      "reference": {
+        "verified": 2,
+        "total": 2,
+        "abstentions": 0,
+        "median_ms": 0.9435,
+        "input_bytes": 44012
+      },
+      "learned": {
+        "verified": 2,
+        "total": 2,
+        "abstentions": 0,
+        "median_ms": 36.0765,
+        "input_bytes": 44012
+      }
+    },
+    "json-value": {
+      "reference": {
+        "verified": 0,
+        "total": 2,
+        "abstentions": 2,
+        "median_ms": 0.002,
+        "input_bytes": 0
+      },
+      "learned": {
+        "verified": 2,
+        "total": 2,
+        "abstentions": 0,
+        "median_ms": 19.911,
+        "input_bytes": 13294
+      }
+    }
+  },
+  "cases": [
+    {
+      "family": "count-lines",
+      "file": "README.md",
+      "source_sha256": "61ca4703a6d8edffec7bca1725fba5f3cbc369f46129b78ceed2f7db170f65f5",
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.745,
+        "input_bytes": 39769,
+        "implementation": "reference"
+      },
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 19.258,
+        "input_bytes": 39769,
+        "implementation": "mcp_qualification"
+      }
+    },
+    {
+      "family": "count-lines",
+      "file": "src/node_version.h",
+      "source_sha256": "a5f11404866c8ae37c04c609ca957f5f2a32a841eb738e1e77eec06b139c76fd",
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 20.912,
+        "input_bytes": 4243,
+        "implementation": "mcp_qualification"
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.796,
+        "input_bytes": 4243,
+        "implementation": "reference"
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "README.md",
+      "source_sha256": "61ca4703a6d8edffec7bca1725fba5f3cbc369f46129b78ceed2f7db170f65f5",
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 1.194,
+        "input_bytes": 39769,
+        "implementation": "reference"
+      },
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 54.468,
+        "input_bytes": 39769,
+        "implementation": "mcp_qualification"
+      }
+    },
+    {
+      "family": "find-lines",
+      "file": "src/node_version.h",
+      "source_sha256": "a5f11404866c8ae37c04c609ca957f5f2a32a841eb738e1e77eec06b139c76fd",
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 17.685,
+        "input_bytes": 4243,
+        "implementation": "mcp_qualification"
+      },
+      "reference": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 0.693,
+        "input_bytes": 4243,
+        "implementation": "reference"
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "deps/npm/package.json",
+      "source_sha256": "9147a2f60170daeb373e6410793668cdb9528bd2860aef1a77619714b3dfb85e",
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.002,
+        "input_bytes": 0,
+        "implementation": "reference"
+      },
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 19.517,
+        "input_bytes": 6647,
+        "implementation": "mcp_qualification"
+      }
+    },
+    {
+      "family": "json-value",
+      "file": "deps/npm/package.json",
+      "source_sha256": "9147a2f60170daeb373e6410793668cdb9528bd2860aef1a77619714b3dfb85e",
+      "learned": {
+        "status": "answered",
+        "verified": true,
+        "wall_ms": 20.305,
+        "input_bytes": 6647,
+        "implementation": "mcp_qualification"
+      },
+      "reference": {
+        "status": "abstained",
+        "verified": false,
+        "wall_ms": 0.002,
+        "input_bytes": 0,
+        "implementation": "reference"
+      }
+    }
+  ]
+}

@@ -65,17 +65,22 @@ def exact(question, documents):
     return context(rows)
 
 
-def fts(question, documents):
+def fts_candidates(question, documents):
     query = terms(question)
     if not query:
-        return [], []
+        return []
     with sqlite3.connect(":memory:") as index:
         index.execute("CREATE VIRTUAL TABLE sessions USING fts5(body, tokenize='porter unicode61')")
         index.executemany("INSERT INTO sessions VALUES (?)", ((text,) for _, _, text in documents))
         rows = index.execute("""SELECT rowid, snippet(sessions, 0, '', '', ' … ', 36)
                                 FROM sessions WHERE sessions MATCH ? ORDER BY bm25(sessions), rowid LIMIT 20""",
                              (" OR ".join(f'"{word}"' for word in query),)).fetchall()
-    matches = [(documents[number - 1][0], documents[number - 1][1], excerpt) for number, excerpt in rows]
+    return [(documents[number - 1][0], documents[number - 1][1], excerpt) for number, excerpt in rows]
+
+
+def fts(question, documents):
+    query = terms(question)
+    matches = fts_candidates(question, documents)
     required = min(2, len(query))
     supported = [row for row in matches if len(set(query) & set(terms(row[2]))) >= required]
     return context(matches), context(supported)
