@@ -71,9 +71,11 @@ def analyze(transcription, file):
             "segments": segments, "summary": summary, "decisions": decisions, "actions": actions}
 
 
-def display(report):
+def display(report, *, sections=("summary", "decisions", "actions")):
     lines = []
     for key, title in (("summary", "Résumé"), ("decisions", "Décisions"), ("actions", "Actions")):
+        if key not in sections:
+            continue
         lines.append(title)
         if not report[key]:
             lines.append("Aucun passage identifié.")

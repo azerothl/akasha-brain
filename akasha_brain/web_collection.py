@@ -188,6 +188,8 @@ class PublicConnection(HTTPConnection):
 
 class VisibleText(HTMLParser):
     ignored = {"script", "style", "template", "noscript", "svg"}
+    blocks = {"article", "aside", "br", "dd", "div", "dt", "footer", "h1", "h2", "h3", "h4", "h5", "h6",
+              "header", "li", "main", "nav", "p", "section", "tr"}
 
     def __init__(self):
         super().__init__()
@@ -197,10 +199,14 @@ class VisibleText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in self.ignored:
             self.hidden.append(tag)
+        elif not self.hidden and tag in self.blocks:
+            self.parts.append("\n")
 
     def handle_endtag(self, tag):
         if self.hidden and self.hidden[-1] == tag:
             self.hidden.pop()
+        elif not self.hidden and tag in self.blocks:
+            self.parts.append("\n")
 
     def handle_data(self, data):
         if not self.hidden:

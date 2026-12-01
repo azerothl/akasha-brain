@@ -1,0 +1,20 @@
+{
+  "development": ["count-lines", "find-lines", "json-value"],
+  "provenance": {
+    "repository": "https://github.com/nodejs/node",
+    "ref": "v22.14.0",
+    "git_blobs": {
+      "README.md": "c66bc8a36231e08da5690a5ecaa0d13310df4a74",
+      "deps/npm/package.json": "8d01af4a7ce8d082a351ad1beccde9ab78c2918c",
+      "src/node_version.h": "f7c994a8c98b099f7346fb8754702f21986a1b38"
+    }
+  },
+  "reserved": [
+    {"operation": "count-lines", "file": "README.md", "parameters": {}},
+    {"operation": "count-lines", "file": "src/node_version.h", "parameters": {}},
+    {"operation": "find-lines", "file": "README.md", "parameters": {"term": "OpenJS Foundation"}},
+    {"operation": "find-lines", "file": "src/node_version.h", "parameters": {"term": "NODE_MODULE_VERSION"}},
+    {"operation": "json-value", "file": "deps/npm/package.json", "parameters": {"key": "version"}},
+    {"operation": "json-value", "file": "deps/npm/package.json", "parameters": {"key": "engines"}}
+  ]
+}

@@ -1,0 +1,535 @@
+{
+  "protocol": "conversation-abstention.v1",
+  "corpus_sha256_utf8_lf": "fda1ae35e323735b9f686829739ad61ea328e3ccba5a9ae06327a446ea5fd95e",
+  "active_policy": "akasha",
+  "results": {
+    "sqlite": {
+      "positive_recalled": 6,
+      "negative_abstained": 1,
+      "latency_p95_ms": 1.143,
+      "cases": [
+        {
+          "family": "direct",
+          "expected": 0,
+          "recalled": [
+            0,
+            3,
+            1
+          ],
+          "correct": true,
+          "latency_ms": 1.143,
+          "context_bytes": 371
+        },
+        {
+          "family": "direct",
+          "expected": 1,
+          "recalled": [
+            1,
+            3,
+            5
+          ],
+          "correct": true,
+          "latency_ms": 0.563,
+          "context_bytes": 377
+        },
+        {
+          "family": "direct",
+          "expected": 2,
+          "recalled": [
+            2
+          ],
+          "correct": true,
+          "latency_ms": 0.513,
+          "context_bytes": 122
+        },
+        {
+          "family": "paraphrase",
+          "expected": 3,
+          "recalled": [
+            3,
+            1,
+            5
+          ],
+          "correct": true,
+          "latency_ms": 0.528,
+          "context_bytes": 377
+        },
+        {
+          "family": "paraphrase",
+          "expected": 4,
+          "recalled": [
+            2,
+            4
+          ],
+          "correct": true,
+          "latency_ms": 0.459,
+          "context_bytes": 252
+        },
+        {
+          "family": "paraphrase",
+          "expected": 5,
+          "recalled": [
+            5,
+            3,
+            1
+          ],
+          "correct": true,
+          "latency_ms": 0.511,
+          "context_bytes": 377
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            1,
+            0,
+            5
+          ],
+          "correct": false,
+          "latency_ms": 0.473,
+          "context_bytes": 374
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            2
+          ],
+          "correct": false,
+          "latency_ms": 0.516,
+          "context_bytes": 122
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            6,
+            0,
+            4
+          ],
+          "correct": false,
+          "latency_ms": 0.507,
+          "context_bytes": 384
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 0.509,
+          "context_bytes": 2
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [
+            5,
+            3,
+            1
+          ],
+          "correct": false,
+          "latency_ms": 0.555,
+          "context_bytes": 377
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [
+            2,
+            3,
+            1
+          ],
+          "correct": false,
+          "latency_ms": 0.445,
+          "context_bytes": 371
+        }
+      ]
+    },
+    "sqlite_with_evidence_gate": {
+      "positive_recalled": 4,
+      "negative_abstained": 5,
+      "latency_p95_ms": 1.342,
+      "cases": [
+        {
+          "family": "direct",
+          "expected": 0,
+          "recalled": [
+            0
+          ],
+          "correct": true,
+          "latency_ms": 0.644,
+          "context_bytes": 122
+        },
+        {
+          "family": "direct",
+          "expected": 1,
+          "recalled": [
+            1
+          ],
+          "correct": true,
+          "latency_ms": 0.752,
+          "context_bytes": 124
+        },
+        {
+          "family": "direct",
+          "expected": 2,
+          "recalled": [
+            2
+          ],
+          "correct": true,
+          "latency_ms": 0.62,
+          "context_bytes": 122
+        },
+        {
+          "family": "paraphrase",
+          "expected": 3,
+          "recalled": [],
+          "correct": false,
+          "latency_ms": 0.621,
+          "context_bytes": 2
+        },
+        {
+          "family": "paraphrase",
+          "expected": 4,
+          "recalled": [],
+          "correct": false,
+          "latency_ms": 0.485,
+          "context_bytes": 2
+        },
+        {
+          "family": "paraphrase",
+          "expected": 5,
+          "recalled": [
+            5
+          ],
+          "correct": true,
+          "latency_ms": 0.485,
+          "context_bytes": 128
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 0.422,
+          "context_bytes": 2
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 0.423,
+          "context_bytes": 2
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            6
+          ],
+          "correct": false,
+          "latency_ms": 0.447,
+          "context_bytes": 132
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 0.366,
+          "context_bytes": 2
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 1.342,
+          "context_bytes": 2
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 0.622,
+          "context_bytes": 2
+        }
+      ]
+    },
+    "hybrid": {
+      "positive_recalled": 6,
+      "negative_abstained": 0,
+      "latency_p95_ms": 215.617,
+      "cases": [
+        {
+          "family": "direct",
+          "expected": 0,
+          "recalled": [
+            0,
+            3,
+            1
+          ],
+          "correct": true,
+          "latency_ms": 181.645,
+          "context_bytes": 371
+        },
+        {
+          "family": "direct",
+          "expected": 1,
+          "recalled": [
+            1,
+            3,
+            5
+          ],
+          "correct": true,
+          "latency_ms": 193.873,
+          "context_bytes": 377
+        },
+        {
+          "family": "direct",
+          "expected": 2,
+          "recalled": [
+            2,
+            1,
+            5
+          ],
+          "correct": true,
+          "latency_ms": 201.917,
+          "context_bytes": 374
+        },
+        {
+          "family": "paraphrase",
+          "expected": 3,
+          "recalled": [
+            3,
+            1,
+            5
+          ],
+          "correct": true,
+          "latency_ms": 198.314,
+          "context_bytes": 377
+        },
+        {
+          "family": "paraphrase",
+          "expected": 4,
+          "recalled": [
+            4,
+            2,
+            0
+          ],
+          "correct": true,
+          "latency_ms": 184.951,
+          "context_bytes": 374
+        },
+        {
+          "family": "paraphrase",
+          "expected": 5,
+          "recalled": [
+            5,
+            3,
+            1
+          ],
+          "correct": true,
+          "latency_ms": 179.729,
+          "context_bytes": 377
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            1,
+            0,
+            3
+          ],
+          "correct": false,
+          "latency_ms": 206.516,
+          "context_bytes": 371
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            2,
+            1,
+            3
+          ],
+          "correct": false,
+          "latency_ms": 188.861,
+          "context_bytes": 371
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            6,
+            0,
+            3
+          ],
+          "correct": false,
+          "latency_ms": 184.445,
+          "context_bytes": 379
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [
+            1,
+            2,
+            3
+          ],
+          "correct": false,
+          "latency_ms": 193.312,
+          "context_bytes": 371
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [
+            5,
+            1,
+            0
+          ],
+          "correct": false,
+          "latency_ms": 199.496,
+          "context_bytes": 374
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [
+            2,
+            3,
+            1
+          ],
+          "correct": false,
+          "latency_ms": 215.617,
+          "context_bytes": 371
+        }
+      ]
+    },
+    "hybrid_with_evidence_gate": {
+      "positive_recalled": 4,
+      "negative_abstained": 5,
+      "latency_p95_ms": 202.676,
+      "cases": [
+        {
+          "family": "direct",
+          "expected": 0,
+          "recalled": [
+            0
+          ],
+          "correct": true,
+          "latency_ms": 192.601,
+          "context_bytes": 122
+        },
+        {
+          "family": "direct",
+          "expected": 1,
+          "recalled": [
+            1
+          ],
+          "correct": true,
+          "latency_ms": 177.625,
+          "context_bytes": 124
+        },
+        {
+          "family": "direct",
+          "expected": 2,
+          "recalled": [
+            2
+          ],
+          "correct": true,
+          "latency_ms": 179.818,
+          "context_bytes": 122
+        },
+        {
+          "family": "paraphrase",
+          "expected": 3,
+          "recalled": [],
+          "correct": false,
+          "latency_ms": 200.818,
+          "context_bytes": 2
+        },
+        {
+          "family": "paraphrase",
+          "expected": 4,
+          "recalled": [],
+          "correct": false,
+          "latency_ms": 191.739,
+          "context_bytes": 2
+        },
+        {
+          "family": "paraphrase",
+          "expected": 5,
+          "recalled": [
+            5
+          ],
+          "correct": true,
+          "latency_ms": 176.723,
+          "context_bytes": 128
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 187.613,
+          "context_bytes": 2
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 200.475,
+          "context_bytes": 2
+        },
+        {
+          "family": "distractor",
+          "expected": null,
+          "recalled": [
+            6
+          ],
+          "correct": false,
+          "latency_ms": 192.003,
+          "context_bytes": 132
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 200.067,
+          "context_bytes": 2
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 202.676,
+          "context_bytes": 2
+        },
+        {
+          "family": "absent",
+          "expected": null,
+          "recalled": [],
+          "correct": true,
+          "latency_ms": 185.115,
+          "context_bytes": 2
+        }
+      ]
+    }
+  },
+  "embedding_runtime": {
+    "name": "ollama",
+    "version": "0.40.19",
+    "model": "bge-m3:latest",
+    "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "device": "CPU",
+    "dimensions": 1024,
+    "warmup": true
+  }
+}
