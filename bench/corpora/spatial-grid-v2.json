@@ -1,0 +1,19 @@
+{
+  "reserved": [
+    {"name":"long-top-opening","family":"navigation","size":[8,7],"start":[0,5],"goal":[7,5],"walls":[[2,1],[2,2],[2,3],[2,4],[2,5],[2,6]]},
+    {"name":"pocket-exit","family":"navigation","size":[8,7],"start":[2,3],"goal":[7,3],"walls":[[1,2],[2,2],[3,2],[4,2],[4,3],[4,4],[4,5],[1,5],[2,5],[3,5]]},
+    {"name":"alternating-openings","family":"navigation","size":[8,6],"start":[0,2],"goal":[7,2],"walls":[[2,0],[2,1],[2,2],[2,3],[2,4],[5,1],[5,2],[5,3],[5,4],[5,5]]},
+    {"name":"crate-lower-route","family":"transport","size":[7,6],"start":[0,1],"goal":[6,2],"walls":[[3,0],[3,1],[3,2],[3,3],[3,4]],"objects":[["a","crate",[1,1]],["b","jar",[0,2]]],"target":"a"},
+    {"name":"jar-return-route","family":"transport","size":[7,6],"start":[6,4],"goal":[0,4],"walls":[[3,1],[3,2],[3,3],[3,4],[3,5]],"objects":[["a","jar",[5,4]],["b","crate",[5,3]]],"target":"a"},
+    {"name":"short-two-objects","family":"transport","size":[5,5],"start":[1,1],"goal":[3,3],"walls":[[2,3]],"objects":[["a","crate",[1,2]],["b","jar",[2,1]]],"target":"a"},
+    {"name":"mist-and-long-wall","family":"occlusion","size":[8,6],"start":[0,1],"goal":[7,1],"walls":[[3,0],[3,1],[3,2],[3,3],[3,4]],"objects":[["a","crate",[1,1]]],"target":"a","occluded_until":4},
+    {"name":"brief-cover-at-pickup","family":"occlusion","size":[6,6],"start":[1,4],"goal":[5,1],"walls":[[3,2],[3,3]],"objects":[["a","jar",[1,4]],["b","crate",[1,3]]],"target":"a","occluded_until":2},
+    {"name":"cover-until-last-pass","family":"occlusion","size":[6,5],"start":[0,2],"goal":[5,2],"walls":[[3,2]],"objects":[["a","crate",[2,2]]],"target":"a","occluded_until":8},
+    {"name":"corridor-gate-closures","family":"replanning","size":[8,6],"start":[0,1],"goal":[7,1],"walls":[[3,0],[3,2],[3,3],[3,4]],"closure":[2,[3,1]]},
+    {"name":"loading-gate-shut","family":"replanning","size":[7,6],"start":[0,4],"goal":[6,4],"walls":[[3,1],[3,2],[3,3],[3,5]],"closure":[1,[3,4]],"objects":[["a","crate",[1,4]]],"target":"a"},
+    {"name":"gate-beyond-current-view","family":"replanning","size":[9,6],"start":[0,3],"goal":[8,3],"walls":[[5,0],[5,1],[5,2],[5,4]],"closure":[4,[5,3]]},
+    {"name":"three-visible-crates","family":"ambiguity","size":[6,6],"start":[2,2],"goal":[5,5],"objects":[["a","crate",[1,2]],["b","crate",[3,2]],["c","crate",[2,3]]],"target":"a"},
+    {"name":"twin-jars-after-cover","family":"ambiguity","size":[6,5],"start":[2,2],"goal":[5,2],"objects":[["a","jar",[3,2]],["b","jar",[4,2]]],"target":"a","occluded_until":1},
+    {"name":"twin-beyond-initial-view","family":"ambiguity","size":[7,6],"start":[0,2],"goal":[6,2],"objects":[["a","crate",[1,2]],["b","crate",[4,2]]],"target":"a"}
+  ]
+}

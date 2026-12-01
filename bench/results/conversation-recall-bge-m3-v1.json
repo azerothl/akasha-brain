@@ -1,0 +1,192 @@
+{
+  "protocol": "conversation-recall-synthetic.v1",
+  "data": "synthetic",
+  "embedding_model_available": true,
+  "context_limit_bytes": 2048,
+  "results": {
+    "akasha": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 22.284,
+          "context_bytes": 430
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 21.342,
+          "context_bytes": 448
+        },
+        {
+          "family": "correction",
+          "correct": false,
+          "abstained": true,
+          "latency_ms": 18.002,
+          "context_bytes": 2
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 19.114,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 3,
+      "latency_p95_ms": 22.284,
+      "peak_python_kib": 15.0
+    },
+    "sqlite": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 18.312,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 21.333,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 18.851,
+          "context_bytes": 197
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 25.474,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 4,
+      "latency_p95_ms": 25.474,
+      "peak_python_kib": 21.5
+    },
+    "sqlite_graph": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 25.477,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 24.265,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 25.468,
+          "context_bytes": 394
+        },
+        {
+          "family": "abstention",
+          "correct": true,
+          "abstained": true,
+          "latency_ms": 21.925,
+          "context_bytes": 2
+        }
+      ],
+      "correct": 4,
+      "latency_p95_ms": 25.477,
+      "peak_python_kib": 22.1
+    },
+    "sqlite_embeddings": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 190.053,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 182.117,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 183.695,
+          "context_bytes": 197
+        },
+        {
+          "family": "abstention",
+          "correct": false,
+          "abstained": false,
+          "latency_ms": 285.637,
+          "context_bytes": 197
+        }
+      ],
+      "correct": 3,
+      "latency_p95_ms": 285.637,
+      "peak_python_kib": 152.5
+    },
+    "sqlite_embeddings_graph": {
+      "cases": [
+        {
+          "family": "multisession",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 194.551,
+          "context_bytes": 394
+        },
+        {
+          "family": "temporal",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 208.148,
+          "context_bytes": 424
+        },
+        {
+          "family": "correction",
+          "correct": true,
+          "abstained": false,
+          "latency_ms": 253.698,
+          "context_bytes": 394
+        },
+        {
+          "family": "abstention",
+          "correct": false,
+          "abstained": false,
+          "latency_ms": 233.237,
+          "context_bytes": 394
+        }
+      ],
+      "correct": 3,
+      "latency_p95_ms": 253.698,
+      "peak_python_kib": 150.0
+    }
+  },
+  "embedding_runtime": {
+    "name": "ollama",
+    "version": "0.40.19",
+    "model": "bge-m3:latest",
+    "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "device": "CPU",
+    "dimensions": 1024,
+    "warmup": true
+  }
+}

@@ -10,6 +10,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 import tracemalloc
+from urllib.request import ProxyHandler, Request, build_opener
 
 from akasha_brain.conversation_memory import ConversationMemory
 from akasha_brain.conversation_sessions import SessionStore
@@ -114,19 +115,59 @@ def measure(directory: Path, *, embed=None) -> dict:
             "results": results}
 
 
+def ollama_embedding(model: str, port: int):
+    client = build_opener(ProxyHandler({}))
+    origin = f"http://127.0.0.1:{port}"
+
+    def request(endpoint, payload=None):
+        body = json.dumps(payload).encode() if payload is not None else None
+        headers = {"Content-Type": "application/json"} if body is not None else {}
+        with client.open(Request(origin + endpoint, data=body, headers=headers), timeout=75) as response:
+            return json.load(response)
+
+    version = request("/api/version")["version"]
+    tag = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+    installed = request("/api/tags")["models"]
+    entry = next((candidate for candidate in installed if candidate["name"] == tag), None)
+    if entry is None:
+        raise ValueError(f"{tag} est absent du service Ollama local.")
+
+    def embed(documents):
+        return request("/api/embed", {"model": tag, "input": documents, "truncate": False,
+                                      "options": {"num_gpu": 0}})["embeddings"]
+
+    dimensions = len(embed(["Échauffement synthétique de qualification"])[0])
+    return embed, {"name": "ollama", "version": version, "model": tag, "digest": entry["digest"],
+                   "device": "CPU", "dimensions": dimensions, "warmup": True}
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--embedding-model", type=Path, help="Modèle Sentence Transformers installé localement")
+    models = parser.add_mutually_exclusive_group()
+    models.add_argument("--embedding-model", type=Path, help="Modèle Sentence Transformers installé localement")
+    models.add_argument("--ollama-model", help="Nom d’un modèle d’embedding déjà disponible dans Ollama")
+    parser.add_argument("--ollama-port", type=int, default=11434, help="Port d’Ollama sur 127.0.0.1")
     args = parser.parse_args()
     embed = None
+    embedding_runtime = None
     if args.embedding_model is not None:
         from sentence_transformers import SentenceTransformer
 
         model = SentenceTransformer(str(args.embedding_model.resolve(strict=True)), local_files_only=True,
                                     trust_remote_code=False, device="cpu")
         embed = lambda documents: model.encode(documents, normalize_embeddings=True).tolist()
+    if args.ollama_model is not None:
+        if not 1 <= args.ollama_port <= 65535:
+            parser.error("Le port Ollama doit être compris entre 1 et 65535.")
+        try:
+            embed, embedding_runtime = ollama_embedding(args.ollama_model, args.ollama_port)
+        except (OSError, ValueError) as error:
+            parser.error(f"Embeddings Ollama indisponibles · {error}")
     with TemporaryDirectory(prefix="akasha-recall-") as directory:
-        print(json.dumps(measure(Path(directory), embed=embed), indent=2, ensure_ascii=False))
+        report = measure(Path(directory), embed=embed)
+    if embedding_runtime is not None:
+        report["embedding_runtime"] = embedding_runtime
+    print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
