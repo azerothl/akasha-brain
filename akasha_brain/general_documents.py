@@ -131,20 +131,21 @@ def local_question(project: Path, question: str) -> str:
     if not ranked:
         return with_limitations(["Je n’ai trouvé aucun passage qui permette de répondre à cette question."], limitations)
     best = max(score for score, _ in ranked)
-    selected = {}
-    for score, passage in ranked:
-        if score == best:
-            selected.setdefault(passage.file, passage)
-    lines = ["Passages les plus pertinents", *(passage.display() for passage in list(selected.values())[:6])]
-    if len(selected) > 6:
-        lines.append(f"{len(selected) - 6} autres documents contiennent des passages de pertinence comparable.")
-    values = {normalized(passage.text).casefold() for passage in selected.values()}
-    dates = {}
-    for passage in selected.values():
+    relevant = [passage for score, passage in ranked if score == best]
+    by_file, dates = {}, {}
+    for passage in relevant:
+        by_file.setdefault(passage.file, passage)
         if match := DATED_STATEMENT.match(passage.text):
-            dates.setdefault(normalized(match[1]).casefold(), set()).add(match[2].casefold())
-    if any(len(group) > 1 for group in dates.values()):
-        lines.append("Les sources indiquent des dates différentes pour le même énoncé.")
+            dates.setdefault(normalized(match[1]).casefold(), {}).setdefault(match[2].casefold(), passage)
+    conflict = next((list(group.values())[:2] for group in dates.values() if len(group) > 1), [])
+    selected = list(dict.fromkeys([*conflict, *by_file.values()]))[:6]
+    lines = ["Passages les plus pertinents", *(passage.display() for passage in selected)]
+    others = len(by_file.keys() - {passage.file for passage in selected})
+    if others:
+        lines.append(f"{others} autres documents contiennent des passages de pertinence comparable.")
+    values = {normalized(passage.text).casefold() for passage in selected}
+    if conflict:
+        lines.append("Les passages indiquent des dates différentes pour le même énoncé.")
     elif len(values) > 1:
         lines.append("Les sources donnent des formulations différentes. Vérifiez les passages avant de trancher.")
     return with_limitations(lines, limitations)
