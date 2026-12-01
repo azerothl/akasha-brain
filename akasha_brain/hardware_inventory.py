@@ -1,12 +1,13 @@
 """Inventaire Windows en lecture seule avec provenance et état de chaque sonde."""
 
 import csv
+import ctypes
+from ctypes import wintypes
 import json
 import os
 from pathlib import Path
 
-from .model_resources import MIB, windows_memory
-from .planning import PlanningError
+from .model_resources import MIB, WindowsMemory
 from .project_cli import executable, run
 from .project_common import ProjectError
 from .specialist_registry import active_specialists
@@ -79,11 +80,16 @@ def nvidia_inventory(binary: Path | None) -> dict:
 
 def windows_ram() -> dict:
     source = "GlobalMemoryStatusEx"
+    status = WindowsMemory(length=ctypes.sizeof(WindowsMemory))
     try:
-        total = windows_memory().total_physical
-    except (AttributeError, OSError, PlanningError):
+        measure = ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx
+        measure.argtypes = (ctypes.POINTER(WindowsMemory),)
+        measure.restype = wintypes.BOOL
+        if measure(ctypes.byref(status)) and status.total_physical:
+            return observation(source, [{"TotalPhysicalMemory": status.total_physical}])
+    except (AttributeError, OSError):
         return observation(source, None)
-    return observation(source, [{"TotalPhysicalMemory": total}] if total else None)
+    return observation(source, None)
 
 
 def inventory() -> dict:
