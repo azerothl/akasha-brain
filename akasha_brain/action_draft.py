@@ -10,8 +10,9 @@ FORMAT = "format de compte rendu"
 DECISION = "décision de suivi"
 FORMATS = {"liste", "tableau"}
 AUDIO_REQUEST = re.compile(r"(?:fais un )?plan d['’]action (?:depuis|à partir de) @\s*[.!?]?", re.I)
-BULLET = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+)(?:\[[ xX]\]\s+)?")
-TODO = re.compile(r"^(?:\[ \]|todo\s*[:：])\s*(.+)", re.I)
+BULLET = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+)")
+CHECKBOX = re.compile(r"^\[([ xX])\]\s+")
+TODO = re.compile(r"^todo\s*[:：]\s*\S", re.I)
 DEADLINE = re.compile(
     r"\b(?:d’ici|d'ici|avant(?: le)?|pour le|au plus tard le|échéance\s*:)\s+"
     r"((?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: prochain)?"
@@ -63,12 +64,14 @@ def deadline(text: str) -> str | None:
 def from_document(document: Document) -> Draft:
     actions = []
     for passage in document.passages:
-        original = passage.text
-        line = BULLET.sub("", original)
+        line = BULLET.sub("", passage.text)
+        checkbox = CHECKBOX.match(line)
+        if checkbox:
+            if checkbox[1].casefold() == "x":
+                continue
+            line = line[checkbox.end():]
         match = ACTION.match(line)
-        todo = TODO.match(line)
-        checklist = re.match(r"^[-*]\s+\[ \]\s+", original)
-        if match is None and todo is None and not checklist:
+        if not (match or checkbox or TODO.match(line)):
             continue
         subject = (match["subject"] or "") if match else ""
         uncertain = line.endswith("?") or TENTATIVE.search(line) is not None
