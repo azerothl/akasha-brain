@@ -1,0 +1,256 @@
+{
+  "protocol": "longmemeval-s-retrieval.v1",
+  "revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "corpus_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "questions": 500,
+  "dataset_bytes": 277383467,
+  "top_k": 5,
+  "context_limit_bytes": 4096,
+  "wall_s": 15.264,
+  "cpu_s": 14.156,
+  "results": {
+    "exact": {
+      "overall": {
+        "questions": 500,
+        "answerable": 470,
+        "source_hit_questions": 1,
+        "expected_sources": 890,
+        "recalled_sources": 1,
+        "abstention_cases": 30,
+        "correct_abstentions": 30,
+        "latency_p95_ms": 1.321,
+        "max_context_bytes": 402
+      },
+      "families": {
+        "single-session-user": {
+          "questions": 70,
+          "answerable": 64,
+          "source_hit_questions": 0,
+          "expected_sources": 64,
+          "recalled_sources": 0,
+          "abstention_cases": 6,
+          "correct_abstentions": 6,
+          "latency_p95_ms": 1.413,
+          "max_context_bytes": 2
+        },
+        "multi-session": {
+          "questions": 133,
+          "answerable": 121,
+          "source_hit_questions": 0,
+          "expected_sources": 316,
+          "recalled_sources": 0,
+          "abstention_cases": 12,
+          "correct_abstentions": 12,
+          "latency_p95_ms": 1.47,
+          "max_context_bytes": 2
+        },
+        "single-session-preference": {
+          "questions": 30,
+          "answerable": 30,
+          "source_hit_questions": 0,
+          "expected_sources": 30,
+          "recalled_sources": 0,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 1.296,
+          "max_context_bytes": 2
+        },
+        "temporal-reasoning": {
+          "questions": 133,
+          "answerable": 127,
+          "source_hit_questions": 0,
+          "expected_sources": 280,
+          "recalled_sources": 0,
+          "abstention_cases": 6,
+          "correct_abstentions": 6,
+          "latency_p95_ms": 1.308,
+          "max_context_bytes": 2
+        },
+        "knowledge-update": {
+          "questions": 78,
+          "answerable": 72,
+          "source_hit_questions": 1,
+          "expected_sources": 144,
+          "recalled_sources": 1,
+          "abstention_cases": 6,
+          "correct_abstentions": 6,
+          "latency_p95_ms": 1.262,
+          "max_context_bytes": 402
+        },
+        "single-session-assistant": {
+          "questions": 56,
+          "answerable": 56,
+          "source_hit_questions": 0,
+          "expected_sources": 56,
+          "recalled_sources": 0,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 1.196,
+          "max_context_bytes": 2
+        }
+      }
+    },
+    "fts": {
+      "overall": {
+        "questions": 500,
+        "answerable": 470,
+        "source_hit_questions": 440,
+        "expected_sources": 890,
+        "recalled_sources": 737,
+        "abstention_cases": 30,
+        "correct_abstentions": 1,
+        "latency_p95_ms": 34.77,
+        "max_context_bytes": 1695
+      },
+      "families": {
+        "single-session-user": {
+          "questions": 70,
+          "answerable": 64,
+          "source_hit_questions": 64,
+          "expected_sources": 64,
+          "recalled_sources": 64,
+          "abstention_cases": 6,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 36.599,
+          "max_context_bytes": 1652
+        },
+        "multi-session": {
+          "questions": 133,
+          "answerable": 121,
+          "source_hit_questions": 120,
+          "expected_sources": 316,
+          "recalled_sources": 276,
+          "abstention_cases": 12,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 36.181,
+          "max_context_bytes": 1671
+        },
+        "single-session-preference": {
+          "questions": 30,
+          "answerable": 30,
+          "source_hit_questions": 25,
+          "expected_sources": 30,
+          "recalled_sources": 25,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 31.721,
+          "max_context_bytes": 1558
+        },
+        "temporal-reasoning": {
+          "questions": 133,
+          "answerable": 127,
+          "source_hit_questions": 103,
+          "expected_sources": 280,
+          "recalled_sources": 174,
+          "abstention_cases": 6,
+          "correct_abstentions": 1,
+          "latency_p95_ms": 34.505,
+          "max_context_bytes": 1688
+        },
+        "knowledge-update": {
+          "questions": 78,
+          "answerable": 72,
+          "source_hit_questions": 72,
+          "expected_sources": 144,
+          "recalled_sources": 142,
+          "abstention_cases": 6,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 34.475,
+          "max_context_bytes": 1650
+        },
+        "single-session-assistant": {
+          "questions": 56,
+          "answerable": 56,
+          "source_hit_questions": 56,
+          "expected_sources": 56,
+          "recalled_sources": 56,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 33.017,
+          "max_context_bytes": 1695
+        }
+      }
+    },
+    "fts_supported": {
+      "overall": {
+        "questions": 500,
+        "answerable": 470,
+        "source_hit_questions": 406,
+        "expected_sources": 890,
+        "recalled_sources": 625,
+        "abstention_cases": 30,
+        "correct_abstentions": 4,
+        "latency_p95_ms": 34.77,
+        "max_context_bytes": 1677
+      },
+      "families": {
+        "single-session-user": {
+          "questions": 70,
+          "answerable": 64,
+          "source_hit_questions": 56,
+          "expected_sources": 64,
+          "recalled_sources": 56,
+          "abstention_cases": 6,
+          "correct_abstentions": 3,
+          "latency_p95_ms": 36.599,
+          "max_context_bytes": 1497
+        },
+        "multi-session": {
+          "questions": 133,
+          "answerable": 121,
+          "source_hit_questions": 109,
+          "expected_sources": 316,
+          "recalled_sources": 211,
+          "abstention_cases": 12,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 36.181,
+          "max_context_bytes": 1640
+        },
+        "single-session-preference": {
+          "questions": 30,
+          "answerable": 30,
+          "source_hit_questions": 27,
+          "expected_sources": 30,
+          "recalled_sources": 27,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 31.721,
+          "max_context_bytes": 1537
+        },
+        "temporal-reasoning": {
+          "questions": 133,
+          "answerable": 127,
+          "source_hit_questions": 88,
+          "expected_sources": 280,
+          "recalled_sources": 142,
+          "abstention_cases": 6,
+          "correct_abstentions": 1,
+          "latency_p95_ms": 34.505,
+          "max_context_bytes": 1659
+        },
+        "knowledge-update": {
+          "questions": 78,
+          "answerable": 72,
+          "source_hit_questions": 70,
+          "expected_sources": 144,
+          "recalled_sources": 133,
+          "abstention_cases": 6,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 34.475,
+          "max_context_bytes": 1642
+        },
+        "single-session-assistant": {
+          "questions": 56,
+          "answerable": 56,
+          "source_hit_questions": 56,
+          "expected_sources": 56,
+          "recalled_sources": 56,
+          "abstention_cases": 0,
+          "correct_abstentions": 0,
+          "latency_p95_ms": 33.017,
+          "max_context_bytes": 1677
+        }
+      }
+    }
+  }
+}

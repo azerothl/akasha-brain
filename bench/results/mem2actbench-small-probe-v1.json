@@ -1,0 +1,198 @@
+{
+  "protocol": "mem2actbench-small-probe.v1",
+  "revision": "c935c65be9aa19c930b60657c0c4b2b7ea13a34a",
+  "data_sha256": {
+    "qa_dataset.jsonl": "c5e3f47799d850b607d0ff56829335f843e208ad4d3b1eae89a814eae1974b09",
+    "Mem2ACT_conversation.jsonl": "c935adfbe0e1743b8eb373eba31611b97cf396ee09516f68f6621e49365cbcaf"
+  },
+  "levels": {
+    "L1": 3,
+    "L2": 3,
+    "L4": 3,
+    "L3": 3
+  },
+  "results": {
+    "recent": {
+      "tool_correct": 11,
+      "arguments_correct": 1,
+      "cases": [
+        {
+          "case": "qa_340",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 52218.01
+        },
+        {
+          "case": "qa_307",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 292.167
+        },
+        {
+          "case": "qa_325",
+          "level": "L2",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 307.173
+        },
+        {
+          "case": "qa_382",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 270.433
+        },
+        {
+          "case": "qa_326",
+          "level": "L2",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 331.355
+        },
+        {
+          "case": "qa_153",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": true,
+          "wall_ms": 285.127
+        },
+        {
+          "case": "qa_320",
+          "level": "L2",
+          "tool_correct": false,
+          "arguments_correct": false,
+          "wall_ms": 312.011
+        },
+        {
+          "case": "qa_215",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 436.172
+        },
+        {
+          "case": "qa_049",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 302.571
+        },
+        {
+          "case": "qa_332",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 345.756
+        },
+        {
+          "case": "qa_184",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 343.611
+        },
+        {
+          "case": "qa_294",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 395.198
+        }
+      ]
+    },
+    "fts": {
+      "tool_correct": 10,
+      "arguments_correct": 2,
+      "cases": [
+        {
+          "case": "qa_340",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 270.368
+        },
+        {
+          "case": "qa_307",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": true,
+          "wall_ms": 262.8
+        },
+        {
+          "case": "qa_325",
+          "level": "L2",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 384.107
+        },
+        {
+          "case": "qa_382",
+          "level": "L1",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 247.769
+        },
+        {
+          "case": "qa_326",
+          "level": "L2",
+          "tool_correct": false,
+          "arguments_correct": false,
+          "wall_ms": 274.534
+        },
+        {
+          "case": "qa_153",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": true,
+          "wall_ms": 307.058
+        },
+        {
+          "case": "qa_320",
+          "level": "L2",
+          "tool_correct": false,
+          "arguments_correct": false,
+          "wall_ms": 484.837
+        },
+        {
+          "case": "qa_215",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 416.008
+        },
+        {
+          "case": "qa_049",
+          "level": "L4",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 270.917
+        },
+        {
+          "case": "qa_332",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 273.419
+        },
+        {
+          "case": "qa_184",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 343.135
+        },
+        {
+          "case": "qa_294",
+          "level": "L3",
+          "tool_correct": true,
+          "arguments_correct": false,
+          "wall_ms": 355.0
+        }
+      ]
+    }
+  },
+  "model": "qwen3.5:2b",
+  "model_digest": "53a3cb30c58c8971d650fd15e50fabe4e72bd40dcbf25fa08371460e49ee0b05"
+}
