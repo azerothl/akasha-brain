@@ -49,12 +49,14 @@ def reorder(question, rows, embed):
     return context(rows[index] for index in ranked), context(rows[index] for index in connected)
 
 
-def measure(data: Path, embed):
+def measure(data: Path, embed, *, full: bool = False):
     encoded = data.read_bytes()
     digest = sha256(encoded).hexdigest()
     if digest != CORPUS_SHA256:
         raise ValueError("Le fichier ne correspond pas à la révision publiée de LongMemEval-S.")
-    chosen = sample(json.loads(encoded))
+    rows = json.loads(encoded)
+    chosen = rows if full else sample(rows)
+    del rows
     del encoded
     arms = {"fts": {}, "fts_bge_m3": {}, "fts_bge_m3_graph": {}}
     for case in chosen:
@@ -86,11 +88,13 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--ollama-port", type=int, default=11434)
+    parser.add_argument("--full", action="store_true", help="Rejouer les 500 questions du corpus fixé")
+    parser.add_argument("--auto-device", action="store_true", help="Laisser Ollama choisir le périphérique")
     args = parser.parse_args()
     if not 1 <= args.ollama_port <= 65535:
         parser.error("Le port doit être compris entre 1 et 65535.")
-    embed, model = ollama_embedding("bge-m3", args.ollama_port)
-    result = measure(args.data, embed)
+    embed, model = ollama_embedding("bge-m3", args.ollama_port, auto_device=args.auto_device)
+    result = measure(args.data, embed, full=args.full)
     print(json.dumps({**result, "embedding_runtime": model}, indent=2))
 
 

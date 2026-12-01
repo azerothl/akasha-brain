@@ -115,7 +115,7 @@ def measure(directory: Path, *, embed=None) -> dict:
             "results": results}
 
 
-def ollama_embedding(model: str, port: int):
+def ollama_embedding(model: str, port: int, *, auto_device: bool = False):
     client = build_opener(ProxyHandler({}))
     origin = f"http://127.0.0.1:{port}"
 
@@ -133,12 +133,18 @@ def ollama_embedding(model: str, port: int):
         raise ValueError(f"{tag} est absent du service Ollama local.")
 
     def embed(documents):
-        return request("/api/embed", {"model": tag, "input": documents, "truncate": False,
-                                      "options": {"num_gpu": 0}})["embeddings"]
+        payload = {"model": tag, "input": documents, "truncate": False}
+        if not auto_device:
+            payload["options"] = {"num_gpu": 0}
+        return request("/api/embed", payload)["embeddings"]
 
     dimensions = len(embed(["Échauffement synthétique de qualification"])[0])
+    device = "CPU"
+    if auto_device:
+        running = next((row for row in request("/api/ps")["models"] if row["name"] == tag), None)
+        device = ("GPU ou hybride" if running["size_vram"] > 0 else "CPU") if running else "indéterminé"
     return embed, {"name": "ollama", "version": version, "model": tag, "digest": entry["digest"],
-                   "device": "CPU", "dimensions": dimensions, "warmup": True}
+                   "device": device, "dimensions": dimensions, "warmup": True}
 
 
 def main() -> None:
