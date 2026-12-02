@@ -15,6 +15,7 @@ Configurez dans l’hôte les chemins absolus de l’installation Brain de confi
       "command": "C:/apps/akasha-brain/.venv/Scripts/python.exe",
       "args": [
         "C:/apps/akasha-brain/scripts/akasha-mcp.py",
+        "--host-pilot",
         "--project", "C:/pilot/project",
         "--runs", "C:/pilot/proposals",
         "--python-runtime", "C:/apps/akasha-brain/python-portable"
@@ -24,7 +25,7 @@ Configurez dans l’hôte les chemins absolus de l’installation Brain de confi
 }
 ```
 
-Autorisez uniquement `project_inspect`, `project_prepare` et `project_status` dans le profil MCP de l’hôte. Vérifiez le dossier de projet dans le bureau Brain avant la revue. Les outils MCP du pilote ne permettent pas d’approuver ni d’appliquer un diff.
+Avec `--host-pilot`, Brain n'enregistre que `project_inspect`, `project_prepare` et `project_status`. Autorisez uniquement ces outils dans l'hôte. Vérifiez le dossier de projet dans le bureau Brain avant la revue. Les outils MCP du pilote ne permettent pas d'approuver ni d'appliquer un diff.
 
 ## Vérifier le contrat
 

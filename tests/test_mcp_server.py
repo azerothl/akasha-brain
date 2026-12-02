@@ -44,6 +44,28 @@ def test_mcp_exposes_structured_notes_tools_and_refuses_unconfigured_runs(tmp_pa
     assert not directory.exists()
 
 
+def test_host_pilot_only_advertises_the_scoped_project_tools(tmp_path):
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / "value.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (tmp_path / "outside.py").write_text("private", encoding="utf-8")
+    tasks = NotesTasks(tmp_path / "runs", None, None, False)
+    with pytest.raises(ValueError, match="projet unique"):
+        create_server(tasks, host_pilot=True)
+    server = create_server(tasks, project=root, host_pilot=True)
+
+    async def check():
+        assert {tool.name for tool in await server.list_tools()} == {
+            "project_inspect", "project_prepare", "project_status",
+        }
+        source = await server.call_tool("project_inspect", {"file": "value.py"})
+        assert "VALUE = 1" in str(source.structured_content)
+        with pytest.raises(ToolError):
+            await server.call_tool("project_inspect", {"file": "../outside.py"})
+
+    asyncio.run(check())
+
+
 def test_mcp_image_waits_for_each_artifact_and_returns_verified_content(tmp_path, monkeypatch):
     runs = tmp_path / "image-runs"
     server = create_server(NotesTasks(tmp_path / "runs", None, None, False), image_runs=runs)

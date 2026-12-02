@@ -32,7 +32,7 @@ class DownloadConsent(BaseModel):
 
 
 def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, *,
-                           qualification_file: str | None = None) -> None:
+                           qualification_file: str | None = None, host_pilot: bool = False) -> None:
     project = project.resolve(strict=True)
     scope = project_scope(project)
     directory = (tasks.directory / "projects").resolve()
@@ -69,7 +69,7 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             require_project()
             return result
 
-    if whisper_pilot.configured():
+    if not host_pilot and whisper_pilot.configured():
         audio_access = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
 
         async def transcript(file: str, ctx: Context) -> dict[str, Any]:
@@ -231,3 +231,8 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             return {"proposal_id": str(proposal_id), **record}
 
         return read_project(read)
+
+    if host_pilot:
+        for name in ("project_find_text", "project_search", "project_git", "project_cli_status",
+                     "project_prepare_text"):
+            server.remove_tool(name)
