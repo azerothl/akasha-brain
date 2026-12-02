@@ -4,6 +4,7 @@ from collections.abc import Callable
 import anyio
 import json
 from pathlib import Path
+from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 from threading import Event, Lock
 from typing import Any
@@ -131,9 +132,21 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             if "guest_exit_code" in error.error.details:
                 detail["guest_exit_code"] = error.error.details["guest_exit_code"]
             result = {"status": "failed", "error": detail}
-        except (OSError, RuntimeError, ValueError, ToolError):
+        except TimeoutExpired as error:
+            detail = {
+                "code": ErrorCode.ENVIRONMENT_OBSERVATION_FAILED.value,
+                "message": "Une commande de validation a dépassé son délai.",
+                "timeout_s": error.timeout,
+            }
+            if isinstance(error.cmd, (list, tuple)) and len(error.cmd) >= 2:
+                executable, operation = error.cmd[:2]
+                if executable == "wsb.exe" and operation in ("list", "start", "connect", "share", "exec", "stop"):
+                    detail["sandbox_operation"] = operation
+            result = {"status": "failed", "error": detail}
+        except Exception as error:
             result = {"status": "failed", "error": {"code": ErrorCode.ENVIRONMENT_OBSERVATION_FAILED.value,
-                                                   "message": "La préparation dans Windows Sandbox a échoué."}}
+                                                   "message": "La préparation dans Windows Sandbox a échoué.",
+                                                   "error_type": type(error).__name__}}
         else:
             result = {key: proposal[key] for key in ("status", "validation", "wall_s")}
         with lock:
