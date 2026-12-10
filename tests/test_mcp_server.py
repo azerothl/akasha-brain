@@ -1,6 +1,7 @@
 import asyncio
 from base64 import b64decode
 from hashlib import sha256
+from subprocess import TimeoutExpired
 from uuid import uuid4
 
 import pytest
@@ -42,6 +43,28 @@ def test_mcp_exposes_structured_notes_tools_and_refuses_unconfigured_runs(tmp_pa
 
     asyncio.run(check())
     assert not directory.exists()
+
+
+def test_host_pilot_only_advertises_the_scoped_project_tools(tmp_path):
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / "value.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (tmp_path / "outside.py").write_text("private", encoding="utf-8")
+    tasks = NotesTasks(tmp_path / "runs", None, None, False)
+    with pytest.raises(ValueError, match="projet unique"):
+        create_server(tasks, host_pilot=True)
+    server = create_server(tasks, project=root, host_pilot=True)
+
+    async def check():
+        assert {tool.name for tool in await server.list_tools()} == {
+            "project_inspect", "project_prepare", "project_status",
+        }
+        source = await server.call_tool("project_inspect", {"file": "value.py"})
+        assert "VALUE = 1" in str(source.structured_content)
+        with pytest.raises(ToolError):
+            await server.call_tool("project_inspect", {"file": "../outside.py"})
+
+    asyncio.run(check())
 
 
 def test_mcp_image_waits_for_each_artifact_and_returns_verified_content(tmp_path, monkeypatch):
@@ -160,7 +183,8 @@ def test_image_cli_prepare_requires_separate_interactive_agreements(tmp_path, mo
     assert installed == [image_assets.ENGINE, image_assets.MODEL]
 
 
-def test_mcp_project_preparation_returns_a_bound_diff_with_no_approval(tmp_path, monkeypatch):
+@pytest.mark.parametrize("failure", [None, "wsb_timeout", "invalid_reply"])
+def test_mcp_project_preparation_returns_a_terminal_status(tmp_path, monkeypatch, failure):
     source = tmp_path / "source"
     other = tmp_path / "other"
     runtime = tmp_path / "runtime"
@@ -175,6 +199,10 @@ def test_mcp_project_preparation_returns_a_bound_diff_with_no_approval(tmp_path,
     def verify_copy(stage, portable):
         assert portable == runtime
         assert (stage / "snapshot/value.py").read_bytes() == target.read_bytes()
+        if failure == "wsb_timeout":
+            raise TimeoutExpired(["wsb.exe", "connect", "--id", "internal-id"], 65)
+        if failure == "invalid_reply":
+            raise KeyError("internal detail")
         return {"status": "passed", "guest_exit_code": 0x4700}
 
     monkeypatch.setattr(project, "validate_in_sandbox", verify_copy)
@@ -201,12 +229,26 @@ def test_mcp_project_preparation_returns_a_bound_diff_with_no_approval(tmp_path,
                 await asyncio.sleep(0.01)
 
         receipt = await asyncio.wait_for(wait(), timeout=5)
+        assert target.read_bytes() == b"VALUE = 7\n"
+        if failure is not None:
+            assert receipt["status"] == "failed"
+            assert receipt["error"]["code"] == "environment_observation_failed"
+            assert "proposal_path" not in receipt
+            assert "internal" not in str(receipt)
+            if failure == "wsb_timeout":
+                assert receipt["error"]["sandbox_operation"] == "connect"
+                assert receipt["error"]["timeout_s"] == 65
+            else:
+                assert receipt["error"]["error_type"] == "KeyError"
+            restarted = create_server(NotesTasks(tmp_path / "runs", runtime, None, False), project=source)
+            assert (await restarted.call_tool("project_status", args)).structured_content == receipt
+            return
+
         assert receipt["status"] == "awaiting_approval"
         assert not {"approval_sha256", "approved_digest"} & receipt.keys()
         folder = tmp_path / "runs/projects" / prepared["proposal_id"] / "proposal"
         assert receipt["proposal_path"] == str(folder)
         assert receipt["verified_diff"].encode() == (folder / "proposal.diff").read_bytes()
-        assert target.read_bytes() == b"VALUE = 7\n"
 
         other_server = create_server(tasks, project=other)
         with pytest.raises(ToolError, match="inconnu"):
