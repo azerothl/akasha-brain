@@ -25,6 +25,7 @@ from .notes_sandbox import active_sandboxes, read_profile
 from .planning import PlanningError, compile_goal, load_catalog
 from .project_backup import publish as publish_json
 from .retention import load_policy
+from .workflow_topology import BoundTopology, Node, bind
 
 PARENT_REVISION = "1.0.0"
 REUSE_REVISION = "1.1.0"
@@ -167,6 +168,14 @@ class WorkflowLibrary:
             db.execute("""CREATE TABLE IF NOT EXISTS memory_scratch (
                 run TEXT NOT NULL, source TEXT NOT NULL REFERENCES memory_items(id), PRIMARY KEY (run, source)
             )""")
+
+    def bind_topology(self, pattern: str, nodes: dict[str, Node], *,
+                      allowed: set[tuple[str, str]]) -> BoundTopology:
+        """Compile an explicit preview using the active workflow library and verified catalog."""
+        with self.memory.access() as (control, _):
+            if not self.active(control)["memory_enabled"]:
+                raise MemoryRefusal("memory_disabled", "La bibliothèque de mémoire est désactivée.")
+        return bind(pattern, nodes, load_catalog(), allowed=allowed)
 
     def manifest(self, version_id: str) -> dict:
         if version_id not in DIRECTORY:
