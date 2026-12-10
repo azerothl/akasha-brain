@@ -9,6 +9,7 @@ from .project import CODE_FILE_LIMIT, project_file, project_input
 from .project_check import ordinary_directory, project_sources
 from .project_code_summary import explain_project_code
 from .project_common import ProjectError
+from .project_instruction_policy import Evidence, command, documented, observe_test_import, resolve_test_convention
 
 MANIFESTS = (
     ("package.json", "JavaScript ou TypeScript", json.loads, None),
@@ -118,7 +119,34 @@ def add_document_details(lines: list[str], project: Path, readme: tuple[str, str
         lines.append("\nDossiers présents · " + ", ".join(directories))
 
 
-def summarize_project(project: Path, *, detailed: bool = False) -> str:
+def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
+                           accepted_migration: Evidence | None = None) -> list[str]:
+    instructions = []
+    observed = []
+    for name in ("AGENTS.md", *((readme[0],) if readme else ())):
+        if body := project_text(project, name):
+            instructions.extend(documented(name, body))
+    if raw := project_text(project, "package.json"):
+        try:
+            test = json.loads(raw)["scripts"]["test"]
+        except (ValueError, KeyError, TypeError):
+            test = None
+        if isinstance(test, str) and (tool := command(test)):
+            observed.append(Evidence(tool, "package.json scripts.test"))
+    tests = project / "tests"
+    if ordinary_directory(tests):
+        try:
+            names = sorted(project_sources(tests, {".py", ".js", ".cjs", ".mjs", ".ts"}))[:32]
+        except (OSError, ValueError):
+            names = []
+        for name in names:
+            relative = f"tests/{name}"
+            if body := project_text(project, relative):
+                observed.extend(observe_test_import(relative, body))
+    return resolve_test_convention(instructions[:32], observed[:32], accepted_migration=accepted_migration)
+
+
+def summarize_project(project: Path, *, detailed: bool = False, accepted_migration: Evidence | None = None) -> str:
     lines = [f"Résumé {'détaillé ' if detailed else ''}du projet {project.name}"]
     description = ""
     readme_source = None
@@ -168,5 +196,6 @@ def summarize_project(project: Path, *, detailed: bool = False) -> str:
         code = explain_project_code(project)
         if code:
             lines.extend(("\nParcours observés dans le code", *code))
+        lines.extend(project_test_convention(project, readme_source, accepted_migration=accepted_migration))
         add_document_details(lines, project, readme_source, description)
     return "\n".join(lines)
