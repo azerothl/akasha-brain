@@ -1,6 +1,7 @@
 """Préparer et approuver une opération sur un fichier d'un projet local."""
 
 import argparse
+from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
@@ -595,12 +596,13 @@ def renew_approval(project: Path, proposal: Path) -> dict:
 
 
 def apply(project: Path, proposal: Path, approved_digest: str | None = None, *,
-          approved_delete: str | None = None, approved_move: tuple[str, str] | None = None) -> dict:
+          approved_delete: str | None = None, approved_move: tuple[str, str] | None = None,
+          before_effect: Callable[[], None] | None = None) -> dict:
     project, proposal = project.resolve(strict=True), proposal.resolve(strict=True)
     if proposal.is_relative_to(project):
         reject(ErrorCode.PERMISSION_DENIED, "La proposition doit être stockée hors du projet.")
     try:
-        return apply_approved(project, proposal, approved_digest, approved_delete, approved_move)
+        return apply_approved(project, proposal, approved_digest, approved_delete, approved_move, before_effect)
     except ProjectError as error:
         decision = "paused" if error.error.code == ErrorCode.APPROVAL_EXPIRED else "refused"
         risk = "R3" if error.error.details.get("risk_class") == "R3" else "R2"
@@ -610,7 +612,8 @@ def apply(project: Path, proposal: Path, approved_digest: str | None = None, *,
 
 
 def apply_approved(project: Path, proposal: Path, approved_digest: str | None,
-                   approved_delete: str | None, approved_move: tuple[str, str] | None) -> dict:
+                   approved_delete: str | None, approved_move: tuple[str, str] | None,
+                   before_effect: Callable[[], None] | None = None) -> dict:
     path = proposal / "proposal.json"
     encoded = path.read_bytes()
     proposal_digest = digest(encoded)
@@ -650,6 +653,8 @@ def apply_approved(project: Path, proposal: Path, approved_digest: str | None,
         def begin_effect():
             check_current(project, manifest)
             require_fresh(expires_at)
+            if before_effect is not None:
+                before_effect()
             audit_decision(proposal, action=operation, risk=risk, actor="human", decision="approved")
             mark_application(proposal, key, "applying")
             try:
