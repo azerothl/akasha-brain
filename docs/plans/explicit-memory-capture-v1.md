@@ -13,9 +13,9 @@ python -m pytest -q tests/test_conversation_memory.py
 python -m bench.run_memory_capture
 ```
 
-| Mode | Faits rappelés exactement | Écriture p95 | Rappel p95 | Pic du tas Python | Base de données |
+| Mode | Faits rappelés exactement | Écriture p95 | Rappel p95 | Pic résident | Base de données |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mémoire locale existante | 60/60 | 25,716 ms | 15,879 ms | 63 498 octets | 69 632 octets |
-| Capture opt-in | 60/60 | 19,402 ms | 13,796 ms | 49 123 octets | 90 112 octets |
+| Mémoire locale existante | 60/60 | 31,706 ms | 11,609 ms | 32 579 584 octets | 69 632 octets |
+| Capture opt-in | 60/60 | 30,027 ms | 10,610 ms | 32 587 776 octets | 90 112 octets |
 
-Chaque bras utilise les mêmes 60 entrées synthétiques, sans appel au modèle ni aux embeddings. Les mesures de latence et de tas proviennent d'un passage local avec instrumentation Python. Elles ne suffisent pas à établir un gain de vitesse ou de RAM. Le pic exclut la mémoire native de SQLite et du processus. Le supplément disque mesuré est de 20 480 octets.
+Chaque bras utilise les mêmes 60 entrées synthétiques dans son propre processus, sans appel au modèle ni aux embeddings. Les latences et le pic résident proviennent d'un passage local instrumenté. Les écarts de temps et de mémoire observés demandent d'autres passages pour établir une tendance. Le supplément disque mesuré est de 20 480 octets.
