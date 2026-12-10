@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -54,7 +56,7 @@ def test_explicit_admission_scope_bitemporality_restart_and_erasure(tmp_path):
 def test_archive_restores_only_admissible_facts_after_forget(tmp_path):
     sessions = SessionStore(tmp_path / "sessions.sqlite")
     first = sessions.create()
-    memory = ConversationMemory.from_sessions(sessions)
+    memory = ConversationMemory.from_sessions(sessions, capture_events=True)
     memory.record(sessions, first, "sujet", "donnée supprimable")
     memory.record(sessions, first, "préférence", "donnée conservée")
     try:
@@ -69,6 +71,9 @@ def test_archive_restores_only_admissible_facts_after_forget(tmp_path):
     assert restore(memory, saved["id"]) == {"status": "restored", "added": 1, "erased_omitted": 1}
     assert [fact["name"] for fact in memory.recall(sessions, first)] == ["préférence"]
     assert b"supprimable" not in archive_path(memory, saved["id"]).read_bytes()
+    assert memory.capture_status() == {"events": 0, "last_sequence": 2, "integrity": True}
+    memory.record(sessions, first, "next", "record")
+    assert memory.capture_status() == {"events": 1, "last_sequence": 3, "integrity": True}
 
 
 def test_vault_secret_does_not_reach_recall_indexes_or_durable_traces(tmp_path):
@@ -131,3 +136,60 @@ def test_vault_secret_does_not_reach_recall_indexes_or_durable_traces(tmp_path):
         if artifact.is_file():
             data = artifact.read_bytes()
             assert witness not in data and sha256(witness).hexdigest().encode() not in data
+
+def test_capture_is_atomic_opt_in_and_does_not_duplicate_a_replay(tmp_path):
+    sessions = SessionStore(tmp_path / "sessions.sqlite")
+    session = sessions.create()
+    base = ConversationMemory.from_sessions(sessions)
+    base.record(sessions, session, "legacy", "preserved")
+    assert base.capture_status() == {"events": 0, "last_sequence": 0, "integrity": True}
+    memory = ConversationMemory.from_sessions(sessions, capture_events=True)
+    crash = """
+import os
+from pathlib import Path
+import sys
+from uuid import UUID
+
+from akasha_brain.conversation_memory import ConversationMemory
+from akasha_brain.conversation_sessions import SessionId, SessionStore
+
+class InterruptedMemory(ConversationMemory):
+    @staticmethod
+    def _capture(db, item_id, action):
+        ConversationMemory._capture(db, item_id, action)
+        os._exit(25)
+
+sessions = SessionStore(Path(sys.argv[1]))
+memory = InterruptedMemory.from_sessions(sessions, capture_events=True)
+memory.record(sessions, SessionId(UUID(sys.argv[2])), "color", "blue")
+"""
+    crashed = subprocess.run([sys.executable, "-B", "-c", crash, str(sessions.path), str(session)],
+                             check=False, timeout=30)
+    assert crashed.returncode == 25
+    assert memory.recall(sessions, session, "color") == []
+    assert memory.capture_status()["events"] == 0
+
+    first = memory.record(sessions, session, "color", "blue")
+    memory = ConversationMemory.from_sessions(SessionStore(sessions.path), capture_events=True)
+    assert memory.record(sessions, session, "color", "blue") == first
+    with pytest.raises(MemoryRefusal) as conflict:
+        memory.record(sessions, session, "color", "red")
+    assert conflict.value.code == "contradiction"
+    memory.record(sessions, session, "color", "red", correction=True)
+    assert memory.capture_status() == {"events": 2, "last_sequence": 2, "integrity": True}
+
+    witness = "ghp_AkashaCaptureSyntheticQualification"
+    with pytest.raises(MemoryRefusal):
+        memory.record(sessions, session, "credential", witness)
+    with memory.access() as (_, db):
+        assert [row["action"] for row in db.execute(
+            "SELECT action FROM conversation_capture_events ORDER BY sequence")] == ["record", "correct"]
+        db.execute("UPDATE conversation_capture_events SET digest = 'damaged' WHERE sequence = 2")
+    assert memory.capture_status()["integrity"] is False
+    assert witness.encode() not in memory.path.read_bytes()
+
+    assert memory.forget(sessions, session, "color")["removed"] == 2
+    assert memory.capture_status() == {"events": 0, "last_sequence": 2, "integrity": True}
+    memory.record(sessions, session, "material", "wood")
+    assert memory.capture_status() == {"events": 1, "last_sequence": 3, "integrity": True}
+    assert [entry["name"] for entry in memory.recall(sessions, session, "legacy")] == ["legacy"]

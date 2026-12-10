@@ -1,6 +1,7 @@
 """Faits explicites, personnels ou associés à un projet de conversation."""
 
 from datetime import datetime
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -9,12 +10,13 @@ from uuid import UUID
 from .conversation_sessions import GlobalMemoryRef, SessionId, SessionStore
 from .conversation_vault import admit_secret, clear
 from .file_tools import QUOTED, unquote
-from .memory_store import MemoryRefusal, MemoryStore, stamp
+from .memory_store import MemoryRefusal, MemoryStore, encode, stamp, utc_now
 from .project_common import project_scope
 from .retention import load_policy
 
 PERSONAL = "conversation-personal"
 KIND = "conversation_fact"
+EVENTS = "conversation_capture_events"
 LIMIT = 12
 SECRET_FIELDS = re.compile(
     r"\b(?:password|mot de passe|client[_ -]?secret|refresh[_ -]?token|bearer|"
@@ -42,13 +44,56 @@ def admitted(text: str, limit: int) -> str:
 
 
 class ConversationMemory(MemoryStore):
+    def __init__(self, path: Path, *, capture_events: bool = False, clock=utc_now):
+        super().__init__(path, clock=clock)
+        self.capture_events = capture_events
+
     @staticmethod
     def archive_includes(kind: str, scope: str) -> bool:
         return kind == KIND and (scope == PERSONAL or re.fullmatch(r"local-project:[0-9a-f]{64}", scope) is not None)
 
     @classmethod
-    def from_sessions(cls, sessions: SessionStore):
-        return cls(sessions.path.with_name("conversation-memory.sqlite"), clock=sessions.clock)
+    def from_sessions(cls, sessions: SessionStore, *, capture_events: bool = False):
+        return cls(sessions.path.with_name("conversation-memory.sqlite"), clock=sessions.clock,
+                   capture_events=capture_events)
+
+    @staticmethod
+    def _capture(db, item_id: str, action: str) -> None:
+        # Keep payloads, names, scopes and fingerprints of user text out of the journal.
+        db.execute("""CREATE TABLE IF NOT EXISTS conversation_capture_events (
+            sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+            fact_id TEXT NOT NULL UNIQUE REFERENCES memory_items(id) ON DELETE CASCADE,
+            action TEXT NOT NULL CHECK (action IN ('record', 'correct')),
+            digest TEXT
+        )""")
+        sequence = db.execute(
+            "INSERT INTO conversation_capture_events (fact_id, action) VALUES (?, ?)",
+            (item_id, action),
+        ).lastrowid
+        digest = sha256(encode([sequence, item_id, action]).encode("utf-8")).hexdigest()
+        db.execute("UPDATE conversation_capture_events SET digest = ? WHERE sequence = ?", (digest, sequence))
+
+    def capture_status(self) -> dict:
+        """Verify surviving metadata without exporting item references or user content."""
+        with self.access() as (_, db):
+            if not db.execute("SELECT 1 FROM sqlite_schema WHERE name = ?", (EVENTS,)).fetchone():
+                return {"events": 0, "last_sequence": 0, "integrity": True}
+            previous = 0
+            count = 0
+            integrity = True
+            for sequence, item_id, action, digest, kind in db.execute("""
+                SELECT event.sequence, event.fact_id, event.action, event.digest, memory_items.kind
+                FROM conversation_capture_events AS event
+                LEFT JOIN memory_items ON memory_items.id = event.fact_id
+                ORDER BY event.sequence
+            """):
+                expected = sha256(encode([sequence, item_id, action]).encode("utf-8")).hexdigest()
+                integrity = integrity and sequence > previous and digest == expected and kind == KIND
+                count += 1
+                previous = sequence
+            high_watermark = db.execute("SELECT seq FROM sqlite_sequence WHERE name = ?", (EVENTS,)).fetchone()
+            last = high_watermark[0] if high_watermark else 0
+            return {"events": count, "last_sequence": last, "integrity": integrity and last >= previous}
 
     def scope(self, sessions: SessionStore, session: SessionId, project: Path | None) -> str:
         current = sessions.open(session)
@@ -95,8 +140,11 @@ class ConversationMemory(MemoryStore):
                 raise MemoryRefusal("missing_object", "Aucun fait à corriger pour ce nom.")
             payload = {"key": key, "name": name, "value": value, "source": str(session),
                        "origin": "user_declaration", "valid_from": stamp(now)}
-            return self.save(control, db, kind=KIND, scope=scope, payload=payload, now=now, policy=policy,
-                             parents=(previous["id"],) if previous else (), retention="real_contents")
+            item_id = self.save(control, db, kind=KIND, scope=scope, payload=payload, now=now, policy=policy,
+                                parents=(previous["id"],) if previous else (), retention="real_contents")
+            if self.capture_events:
+                self._capture(db, item_id, "correct" if previous else "record")
+            return item_id
 
     def recall(self, sessions: SessionStore, session: SessionId, query: str = "", *,
                project: Path | None = None, valid_at: datetime | None = None,
