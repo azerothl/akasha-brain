@@ -94,5 +94,14 @@
     "contract": "project-readonly.v1",
     "ram_mib": 0,
     "fallback": false
+  },
+  {
+    "id": "qwen25-evidence-lookup",
+    "modality": "intent",
+    "engine": "ollama:qwen2.5:0.5b",
+    "capabilities": ["evidence.select"],
+    "contract": "readonly-evidence-id.v1",
+    "ram_mib": 1024,
+    "fallback": false
   }
 ]
