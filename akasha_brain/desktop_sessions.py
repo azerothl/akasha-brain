@@ -38,13 +38,14 @@ class ConversationWorkspace:
             self.show_volatile(project)
 
     def build_selector(self):
-        bar = ttk.Frame(self.parent, style="Data.TFrame", padding=(18, 10, 18, 0))
+        bar = ttk.Frame(self.parent, style="Data.TFrame", padding=(20, 12, 20, 0))
         bar.pack(fill="x", before=self.body)
+        ttk.Label(bar, text="Session", style="DataHint.TLabel").pack(side="left", padx=(0, 8))
         self.selector = ttk.Menubutton(bar, text="Session")
         self.menu = tk.Menu(self.selector, tearoff=False, postcommand=self.refresh)
         self.selector.configure(menu=self.menu)
         self.selector.pack(side="left")
-        ttk.Button(bar, text="Nouvelle session", command=self.new).pack(side="left", padx=8)
+        ttk.Button(bar, text="Nouvelle session", style="Quiet.TButton", command=self.new).pack(side="left", padx=10)
 
     def refresh(self):
         self.menu.delete(0, "end")
@@ -53,8 +54,12 @@ class ConversationWorkspace:
         except SESSION_ERRORS:
             self.notify("Impossible de lire les sessions locales.")
             return
-        for session_id, number in self.entries:
-            self.menu.add_command(label=f"Session {number}", command=lambda selected=session_id: self.select(selected))
+        for session_id, _number in self.entries:
+            try:
+                label = self.store.open(session_id).title
+            except SESSION_ERRORS:
+                label = str(session_id)
+            self.menu.add_command(label=label, command=lambda selected=session_id: self.select(selected))
 
     def notify(self, text=""):
         if text:
@@ -84,6 +89,8 @@ class ConversationWorkspace:
             conversation = self.sessions[session_id]
             conversation.refresh_session(record)
         if self.current is not None and self.current is not conversation:
+            if self.current.voice is not None:
+                self.current.voice.release()
             self.current.parent.pack_forget()
         self.current = conversation
         self.current.parent.pack(fill="both", expand=True)
@@ -109,6 +116,10 @@ class ConversationWorkspace:
     def focus(self):
         if self.current is not None:
             self.current.focus()
+
+    def sync_project(self, project):
+        if self.current is not None and project is not None:
+            self.current.select_project(Path(project).resolve(), remember=self.store is not None)
 
     def task_update(self, folder, report):
         for conversation in self.sessions.values():

@@ -214,12 +214,16 @@ class Desktop:
         style.configure("TMenubutton", **style.configure("TButton"))
         style.map("TMenubutton", background=[("active", BORDER)], foreground=[("disabled", MUTED)])
         style.configure("Launch.TButton", background=ACCENT, foreground=BASE, font=(self.family, 10, "bold"),
-                        bordercolor=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT)
+                        bordercolor=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT, padding=(14, 8))
         style.map("Launch.TButton", background=[("disabled", BORDER), ("active", "#AFEDD6")],
                   foreground=[("disabled", MUTED)])
-        style.configure("Main.TNotebook", background=BASE, borderwidth=0, tabmargins=(18, 0, 0, 0))
+        style.configure("Quiet.TButton", font=(self.family, 10), padding=(11, 6), foreground=TEXT,
+                        background=PANEL, bordercolor=BORDER, lightcolor=PANEL, darkcolor=PANEL, focuscolor=ACCENT)
+        style.map("Quiet.TButton", background=[("active", BORDER), ("pressed", BORDER)],
+                  foreground=[("disabled", MUTED)])
+        style.configure("Main.TNotebook", background=BASE, borderwidth=0, tabmargins=(18, 8, 0, 0))
         style.configure("Main.TNotebook.Tab", font=(self.family, 10, "bold"), foreground=MUTED,
-                        background=BASE, borderwidth=0, padding=(16, 9))
+                        background=BASE, borderwidth=0, padding=(18, 10))
         style.map("Main.TNotebook.Tab", foreground=[("selected", ACCENT)], background=[("selected", PANEL)])
         style.configure("Conversation.TEntry", fieldbackground=PANEL, foreground=TEXT, insertcolor=TEXT,
                         bordercolor=BORDER, lightcolor=PANEL, darkcolor=PANEL, padding=(10, 8),
@@ -227,19 +231,22 @@ class Desktop:
         style.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor=BORDER, bordercolor=PANEL,
                         lightcolor=ACCENT, darkcolor=ACCENT, thickness=5)
         style.configure("Data.TFrame", background=BASE)
+        style.configure("Panel.TFrame", background=PANEL)
         style.configure("Data.TLabel", background=BASE, foreground=TEXT, font=(self.family, 10))
         style.configure("DataTitle.TLabel", background=BASE, foreground=TEXT, font=(self.family, 17, "bold"))
         style.configure("DataHeading.TLabel", background=BASE, foreground=TEXT, font=(self.family, 12, "bold"))
         style.configure("DataMuted.TLabel", background=BASE, foreground=MUTED, font=(self.family, 10))
+        style.configure("PanelMuted.TLabel", background=PANEL, foreground=MUTED, font=(self.family, 10))
+        style.configure("DataHint.TLabel", background=BASE, foreground=MUTED, font=(self.family, 9))
         style.configure("DataError.TLabel", background=BASE, foreground=STATE_COLOR["failed"], font=(self.family, 10))
         style.configure("Data.TCheckbutton", background=BASE, foreground=TEXT, font=(self.family, 10),
                         indicatorbackground=PANEL, indicatorforeground=ACCENT, focuscolor=ACCENT)
         style.map("Data.TCheckbutton", background=[("active", PANEL)])
         style.configure("Data.Treeview", background=PANEL, fieldbackground=PANEL, foreground=TEXT,
-                        bordercolor=BORDER, rowheight=27, font=(self.family, 10))
+                        bordercolor=BORDER, rowheight=28, font=(self.family, 10))
         style.map("Data.Treeview", background=[("selected", BORDER)], foreground=[("selected", TEXT)])
         style.configure("Data.Treeview.Heading", background=BORDER, foreground=TEXT,
-                        relief="flat", padding=(5, 5), font=(self.family, 9, "bold"))
+                        relief="flat", padding=(6, 6), font=(self.family, 9, "bold"))
         style.map("Data.Treeview.Heading", background=[("active", BORDER)])
 
     def label(self, parent, text="", *, bg=BASE, fg=TEXT, size=10, bold=False, **options):
@@ -256,12 +263,20 @@ class Desktop:
         heading = tk.Frame(task_header, bg=BASE)
         heading.pack(side="left")
         self.label(heading, "Akasha Brain", size=17, bold=True).pack(anchor="w")
+        self.label(heading, "Conversation et banc local", fg=MUTED, size=9).pack(anchor="w", pady=(2, 0))
         self.launch_button = ttk.Button(task_header, text="Lancer Notes", style="Launch.TButton", command=self.launch)
-        self.launch_button.pack(side="right")
-        ttk.Button(task_header, text="Python portable…", command=self.choose_runtime).pack(side="right", padx=10)
-        ttk.Button(task_header, text="Données", command=self.open_data).pack(side="right")
-        ttk.Button(task_header, text="Proposition du projet", command=self.open_review).pack(side="right", padx=(0, 10))
-        ttk.Button(task_header, text="Préparer un projet", command=self.open_project).pack(side="right", padx=(0, 10))
+        self.tools = ttk.Menubutton(task_header, text="Outils")
+        self.tools_menu = tk.Menu(self.tools, tearoff=False, background=PANEL, foreground=TEXT,
+                                  activebackground=BORDER, activeforeground=TEXT, borderwidth=0)
+        self.tools.configure(menu=self.tools_menu)
+        self.tools_menu.add_command(label="Lancer Notes", command=self.launch)
+        self.tools_menu.add_command(label="Préparer un projet", command=self.open_project)
+        self.tools_menu.add_command(label="Proposition du projet", command=self.open_review)
+        self.tools_menu.add_command(label="Données", command=self.open_data)
+        self.tools_menu.add_separator()
+        self.tools_menu.add_command(label="Python portable…", command=self.choose_runtime)
+        self.tools.pack(side="right")
+        self.launch_button.pack(side="right", padx=(0, 10))
         if self.tasks.evolution_db:
             self.build_evolution(header)
         elif self.tasks.integrated is not None:
@@ -313,60 +328,100 @@ class Desktop:
         ttk.Button(toolbar, text="−", width=2, command=lambda: self.graph.zoom(1 / 1.2)).pack(side="right")
         self.graph = GraphView(center, self.family, self.select_step)
         self.graph.pack(fill="both", expand=True)
-        self.label(center, "Molette pour zoomer · Glisser le fond pour déplacer", bg=CANVAS, fg=MUTED, size=9,
-                   padx=16, pady=12).pack(fill="x")
+        self.label(center, "Molette pour zoomer · Glisser pour déplacer · Flèches pour parcourir les étapes",
+                   bg=CANVAS, fg=MUTED, size=9, padx=16, pady=10).pack(fill="x")
 
         inspector = tk.Frame(self.execution_tab, bg=PANEL, padx=18, pady=16)
         inspector.grid(row=0, column=2, sticky="nsew")
-        self.label(inspector, "Inspection du nœud", bg=PANEL, size=12, bold=True).pack(fill="x", pady=(0, 15))
-        self.detail = tk.Text(inspector, width=34, height=8, wrap="word", bg=PANEL, fg=TEXT, borderwidth=0,
-                              highlightthickness=1, highlightbackground=PANEL, highlightcolor=ACCENT,
-                              font=(self.family, 10), padx=0, pady=0)
+        self.label(inspector, "Étapes", bg=PANEL, size=12, bold=True).pack(fill="x", pady=(0, 4))
+        self.label(inspector, "Sélection clavier possible", bg=PANEL, fg=MUTED, size=9).pack(fill="x", pady=(0, 8))
+        self.steps_list = tk.Listbox(inspector, height=8, bg=CANVAS, fg=TEXT, selectbackground=BORDER,
+                                     selectforeground=TEXT, font=(self.family, 10), borderwidth=0,
+                                     highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT,
+                                     activestyle="none", exportselection=False)
+        self.steps_list.pack(fill="x", pady=(0, 14))
+        self.steps_list.bind("<<ListboxSelect>>", self.select_step_list)
+        self.label(inspector, "Détail", bg=PANEL, size=12, bold=True).pack(fill="x", pady=(0, 8))
+        self.detail = tk.Text(inspector, width=34, height=8, wrap="word", bg=CANVAS, fg=TEXT, borderwidth=0,
+                              highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT,
+                              font=(self.family, 10), padx=10, pady=8)
         self.detail.pack(fill="both", expand=True)
         self.detail.tag_configure("title", font=(self.family, 13, "bold"), spacing3=10)
         self.detail.tag_configure("caption", foreground=MUTED, spacing1=5, spacing3=3)
         self.detail.configure(state="disabled")
 
-        footer = tk.Frame(self.root, bg=BASE, padx=22, pady=13)
+        footer = tk.Frame(self.root, bg=PANEL, padx=22, pady=12)
         footer.grid(row=2, column=0, sticky="ew")
-        self.task_status = self.label(footer, size=10, bold=True)
+        self.task_status = self.label(footer, bg=PANEL, size=10, bold=True)
         self.task_status.pack(side="left")
-        self.progress = ttk.Progressbar(footer, orient="horizontal", length=128, mode="determinate")
+        self.progress = ttk.Progressbar(footer, orient="horizontal", length=140, mode="determinate")
         self.progress.pack(side="right")
-        self.task_time = self.label(footer, fg=MUTED)
+        self.task_time = self.label(footer, bg=PANEL, fg=MUTED)
         self.task_time.pack(side="right", padx=12)
         self.tabs.bind("<<NotebookTabChanged>>", self.tab_changed)
+        self.sync_launch_visibility()
 
     def open_data(self):
+        project = self.selected_project()
         if self.data_window is None:
-            self.data_window = DataWindow(self.root, self.data_registry, self.data_project)
+            self.data_window = DataWindow(self.root, self.data_registry, project,
+                                          on_project=self.remember_conversation_project)
+        elif project is not None and (
+            self.data_window.data is None or self.data_window.data.project != project
+        ):
+            self.data_window.open_project(project)
         self.data_window.show()
 
     def tab_changed(self, _event):
+        self.sync_launch_visibility()
         if self.tabs.select() == str(self.execution_tab):
             self.root.after_idle(self.graph.fit)
         else:
             self.conversation.focus()
+
+    def sync_launch_visibility(self):
+        if self.tabs.select() == str(self.execution_tab):
+            if not self.launch_button.winfo_ismapped():
+                self.launch_button.pack(side="right", padx=(0, 10), before=self.tools)
+        else:
+            self.launch_button.pack_forget()
 
     def latest_notes_report(self):
         finished = (record for record in self.records.values() if record["status"] in ("passed", "failed"))
         return max(finished, key=lambda record: record["created_at"], default=None)
 
     def open_review(self):
+        project = self.selected_project()
         if self.review_window is None:
-            self.review_window = ReviewWindow(self.root, self.selected_project(), self.proposal)
+            self.review_window = ReviewWindow(self.root, project, self.proposal,
+                                             on_project=self.remember_conversation_project)
+        else:
+            if project is not None and self.review_window.project != project:
+                self.review_window.project = project
+                self.review_window.load()
         self.review_window.show()
 
     def selected_project(self):
+        current = getattr(self.conversation, "current", None)
+        if current is not None and getattr(current, "project", None) is not None:
+            return current.project
         selected = self.data_window.data if self.data_window is not None else None
         return selected.project if selected is not None else self.data_project
 
+    def remember_conversation_project(self, project):
+        self.data_project = project
+        self.conversation.sync_project(project)
+
     def open_project(self):
+        project = self.selected_project()
         if self.project_window is None:
             self.project_window = ProjectWindow(
-                self.root, self.selected_project(), self.tasks.directory / "proposals", lambda: self.tasks.runtime,
+                self.root, project, self.tasks.directory / "proposals", lambda: self.tasks.runtime,
                 self.tasks.submit_project, self.review_prepared, self.dependency_requests,
+                on_project=self.remember_conversation_project,
             )
+        elif project is not None and self.project_window.project != project:
+            self.project_window.set_project(project)
         self.project_window.show()
 
     def review_prepared(self, project, proposal):
@@ -391,6 +446,11 @@ class Desktop:
 
         self.evolution_message = self.label(bar, bg=PANEL, size=9, justify="left", wraplength=170)
         self.evolution_message.pack(side="left", fill="x", expand=True)
+
+        def wrap_evolution(event):
+            self.evolution_message.configure(wraplength=max(120, event.width - 360))
+
+        bar.bind("<Configure>", wrap_evolution)
         actions = (
             ("Retour arrière", rollback),
             ("Reprendre", lambda path: set_evolution_paused(path, False)),
@@ -485,6 +545,11 @@ class Desktop:
         self.step = step_id
         self.render()
 
+    def select_step_list(self, _event):
+        selected = self.steps_list.curselection()
+        if selected:
+            self.select_step(self.step_ids[selected[0]])
+
     def refresh_history(self):
         self.history_paths = sorted(self.records, key=lambda path: self.records[path]["created_at"], reverse=True)
         self.history.delete(0, tk.END)
@@ -520,6 +585,15 @@ class Desktop:
         trace = latest_steps(record)
         self.graph_version.configure(text=f"{plan['graph_id']} · v{plan['graph_version']}")
         self.graph.set_graph(plan, trace, self.step, recenter=recenter)
+        self.step_ids = [step["id"] for step in plan["steps"]]
+        self.steps_list.delete(0, tk.END)
+        for step_id in self.step_ids:
+            status = trace.get(step_id, {}).get("status", "waiting")
+            self.steps_list.insert(tk.END, f"{step_title(step_id)} · {STATUSES[status]}")
+            if step_id == self.step:
+                self.steps_list.selection_clear(0, tk.END)
+                self.steps_list.selection_set(self.step_ids.index(step_id))
+                self.steps_list.activate(self.step_ids.index(step_id))
         self.render_detail(steps[self.step], trace.get(self.step, {}))
         self.update_status()
 

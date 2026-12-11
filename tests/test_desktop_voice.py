@@ -142,7 +142,7 @@ def test_microphone_requires_consent_handles_device_refusal_and_cancels(desktop,
     composer.cancel_button.invoke()
     mic.close.assert_called_once_with()
     assert composer.job is composer.request is composer.timer is None
-    assert workspace.current.entry.get() == ""
+    assert workspace.current.entry_get() == ""
 
 
 def test_voice_import_refuses_cold_g7_download_in_desktop(desktop, monkeypatch, tmp_path):
@@ -166,7 +166,7 @@ def test_voice_import_refuses_cold_g7_download_in_desktop(desktop, monkeypatch, 
     decline.assert_called_once()
     assert "SHA-256" in decline.call_args.args[1]
     assert "refusé" in pane.voice.status.get()
-    assert not pane.entry.get() and pane.conversation_plan is None
+    assert not pane.entry_get() and pane.conversation_plan is None
     assert not list(cache.glob("*.zip"))
 
 
@@ -180,7 +180,7 @@ def test_session_switch_releases_capture_and_late_result(desktop, monkeypatch):
     workspace.new()
     window.update()
     mic.close.assert_called_once_with()
-    assert first.voice.request is None and workspace.current.entry.get() == ""
+    assert first.voice.request is None and workspace.current.entry_get() == ""
     workspace.select(first.session_record.id)
     window.update()
     pending = Future()
@@ -193,7 +193,7 @@ def test_session_switch_releases_capture_and_late_result(desktop, monkeypatch):
     pending.set_result({"text": "Brouillon périmé"})
     workspace.select(first.session_record.id)
     window.update()
-    assert first.voice.job is None and first.entry.get() == ""
+    assert first.voice.job is None and first.entry_get() == ""
 
 
 def test_edit_erase_project_change_and_explicit_send(desktop, monkeypatch, tmp_path):
@@ -211,25 +211,24 @@ def test_edit_erase_project_change_and_explicit_send(desktop, monkeypatch, tmp_p
         composer.bar.after_cancel(composer.timer)
         composer.poll()
 
-    pane.entry.insert(0, "Début")
+    pane.entry_set("Début")
     import_voice()
-    assert pane.entry.get() == "Début Texte dicté"
-    pane.entry.insert("end", " corrigé")
+    assert pane.entry_get() == "Début Texte dicté"
+    pane.entry_append(" corrigé")
     assert pane.transcript.get("1.0", "end") == initial
     composer.erase_button.invoke()
-    assert pane.entry.get() == ""
+    assert pane.entry_get() == ""
     import_voice()
-    pane.entry.delete(0, "end")
-    pane.entry.insert(0, "Brouillon entièrement réécrit")
+    pane.entry_set("Brouillon entièrement réécrit")
     other = tmp_path / "other"
     other.mkdir()
     pane.select_project(other)
-    assert pane.entry.get() == ""
+    assert pane.entry_get() == ""
     composer.import_button.invoke()
     assert "projet actif" in composer.status.get() and composer.job is None
     pane.select_project(source.parent)
     import_voice()
-    pane.entry.insert("end", " corrigé")
+    pane.entry_append(" corrigé")
     pane.send()
     assert "Vous\nTexte dicté corrigé\n" in pane.transcript.get("1.0", "end")
-    assert not composer.draft and pane.entry.get() == ""
+    assert not composer.draft and pane.entry_get() == ""

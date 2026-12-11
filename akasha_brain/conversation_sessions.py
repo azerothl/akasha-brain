@@ -43,10 +43,13 @@ class ConversationSession:
     active_project_scope: str | None
     facts: tuple[SessionMemoryRecord, ...]
     global_memory: GlobalMemoryRef | None
+    created_at: datetime
 
     @property
     def title(self) -> str:
-        return f"Session {self.number}"
+        project = self.active_project.name if self.active_project is not None else "Sans projet"
+        date = self.created_at.astimezone().strftime("%d/%m %H:%M")
+        return f"Session {self.number} · {project} · {date}"
 
 
 class SessionStore:
@@ -180,8 +183,9 @@ class SessionStore:
                                              row["scope"] or None, created, expires))
         link = GlobalMemoryRef(UUID(record["global_item"])) if record["global_item"] else None
         scope = record["active_project"] if record["active_project"] in projects else None
+        created = datetime.fromisoformat(record["created_at"])
         return ConversationSession(session_id, record["number"], tuple(projects.values()),
-                                   projects.get(scope), scope, tuple(facts), link)
+                                   projects.get(scope), scope, tuple(facts), link, created)
 
     @staticmethod
     def bound_projects(db, key: str) -> dict[str, Path]:

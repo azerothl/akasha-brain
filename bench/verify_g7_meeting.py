@@ -30,7 +30,7 @@ def desktop(project, runs):
     try:
         pane = ConversationPane(window, None, None, None, None, NotesTasks(runs, None, None, False),
                                 project=project, review_prepared=None)
-        pane.entry.insert(0, REQUEST)
+        pane.entry_set(REQUEST)
         pane.send()
         deadline = time.monotonic()+360
         while pane.intent_job and time.monotonic() < deadline:

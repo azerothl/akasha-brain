@@ -29,6 +29,8 @@ from .conversation_planning import (
     load_conversation_catalog, references, refines_project_summary, web_targets,
 )
 from .conversation_vault import SessionVault, admit_secret, clear
+from .desktop_composer import ConversationComposer
+from .desktop_consent import ConversationConsent, parse_consent_reply
 from .desktop_general import AppliedMove, GeneralSkills, PLAN
 from .desktop_settings import app_directory
 from .desktop_tasks import latest_steps, test_counts
@@ -218,7 +220,7 @@ def compose_image_prompt(paths, subject: str) -> str:
     return subject
 
 
-class ConversationPane(GeneralSkills):
+class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills):
     voice: VoiceComposer | None = None
     youtube: YouTubeConversation | None = None
 
@@ -256,6 +258,8 @@ class ConversationPane(GeneralSkills):
         self.replies = SimpleQueue()
         self.responding = False
         self.action = None
+        self.job_started = None
+        self.message_marks = []
         self.build()
         self.transcript.bind("<Destroy>", lambda _: self.intent_cancel.set(), add="+")
         if self.session_record is not None:
@@ -264,29 +268,44 @@ class ConversationPane(GeneralSkills):
         if self.project is None:
             greeting += '\nEssayez « Lance la démo du dossier local ».'
         self.add("Akasha", greeting)
+        self.show_suggestions()
         self.parent.after(150, self.poll)
 
     def focus(self):
         self.entry.focus_set()
 
     def build(self):
-        page = ttk.Frame(self.parent, padding=18, style="Data.TFrame")
+        page = ttk.Frame(self.parent, padding=(20, 16, 20, 16), style="Data.TFrame")
         page.pack(fill="both", expand=True)
         theme = ttk.Style(self.parent)
+        border = theme.lookup("Data.Treeview", "bordercolor") or "#334258"
+        panel_bg = theme.lookup("Data.Treeview", "background") or "#192232"
+        panel_fg = theme.lookup("Data.TLabel", "foreground") or "#ECF1F8"
+        muted = theme.lookup("DataMuted.TLabel", "foreground") or "#AEBED2"
+        accent = "#8CE1C1"
+
         project_bar = ttk.Frame(page, style="Data.TFrame")
-        project_bar.pack(fill="x", pady=(0, 10))
-        ttk.Button(project_bar, text="Choisir un projet…", command=self.choose_project).pack(side="right")
-        self.project_label = ttk.Label(project_bar, style="DataMuted.TLabel")
-        self.project_label.pack(side="left", fill="x", expand=True)
+        project_bar.pack(fill="x", pady=(0, 12))
+        project_copy = ttk.Frame(project_bar, style="Data.TFrame")
+        project_copy.pack(side="left", fill="x", expand=True)
+        ttk.Label(project_copy, text="Projet actif", style="DataHint.TLabel").pack(anchor="w")
+        self.project_label = ttk.Label(project_copy, style="Data.TLabel")
+        self.project_label.pack(anchor="w", fill="x")
         self.update_project_label()
+        ttk.Button(project_bar, text="Choisir…", style="Quiet.TButton",
+                   command=self.choose_project).pack(side="right")
+        ttk.Button(project_bar, text="Aide", style="Quiet.TButton",
+                   command=lambda: self.show_capabilities(True)).pack(side="right", padx=(0, 8))
         if self.session_store is not None:
-            self.session_observation = ttk.Label(page, style="DataMuted.TLabel")
-            self.session_observation.pack(fill="x", pady=(0, 8))
             self.summary_detail = tk.BooleanVar(project_bar, value=False)
             self.summary_choice = ttk.Checkbutton(project_bar, text="Résumé détaillé", variable=self.summary_detail,
                                                   command=self.set_summary_depth, style="Data.TCheckbutton")
-            self.summary_choice.pack(side="right", padx=12)
-            ttk.Button(project_bar, text="Secrets…", command=self.open_vault).pack(side="right")
+            self.summary_choice.pack(side="right", padx=(0, 12))
+            ttk.Button(project_bar, text="Secrets…", style="Quiet.TButton",
+                       command=self.open_vault).pack(side="right", padx=(0, 8))
+            self.session_observation = ttk.Label(page, style="DataHint.TLabel")
+            self.session_observation.pack(fill="x", pady=(0, 8))
+
         panel = ttk.Frame(page, style="Data.TFrame")
         panel.pack(fill="both", expand=True)
         window = self.parent.winfo_toplevel()
@@ -297,25 +316,60 @@ class ConversationPane(GeneralSkills):
                 font.Font(root=window, family="Consolas", size=10),
             )
         conversation_font, speaker_font, code_font = window._akasha_transcript_fonts
-        self.transcript = tk.Text(panel, wrap="word", state="disabled", padx=12, pady=8, width=1, height=1,
-                                  font=conversation_font, bg=theme.lookup("Data.Treeview", "background"),
-                                  fg=theme.lookup("Data.TLabel", "foreground"))
+        self.transcript = tk.Text(panel, wrap="word", state="disabled", padx=14, pady=12, width=1, height=1,
+                                  font=conversation_font, bg=panel_bg, fg=panel_fg, relief="flat",
+                                  highlightthickness=1, highlightbackground=border, highlightcolor=accent)
         scrollbar = ttk.Scrollbar(panel, orient="vertical", command=self.transcript.yview)
         self.transcript.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         self.transcript.pack(side="left", fill="both", expand=True)
-        self.transcript.tag_configure("speaker", font=speaker_font)
-        self.transcript.tag_configure("code", font=code_font)
+        self.transcript.tag_configure("speaker", font=speaker_font, foreground=accent, spacing1=10, spacing3=2)
+        self.transcript.tag_configure("speaker_you", font=speaker_font, foreground=muted, spacing1=10, spacing3=2)
+        self.transcript.tag_configure("body", spacing3=8)
+        self.transcript.tag_configure("code", font=code_font, foreground=panel_fg, spacing3=8)
+        self.transcript.bind("<Control-Up>", lambda _: self.jump_message(-1))
+        self.transcript.bind("<Control-Down>", lambda _: self.jump_message(1))
         self.reader = ReplyReader(page, self.tasks.scheduler, lambda: self.project)
-        controls = ttk.Frame(page, style="Data.TFrame")
-        controls.pack(fill="x", pady=(10, 0))
-        self.confirm = ttk.Button(controls, command=self.confirm_action)
-        self.refuse_audio = ttk.Button(controls, text="Refuser", command=lambda: self.answer_audio("decline"))
-        ttk.Button(controls, text="Envoyer", style="Launch.TButton", command=self.send).pack(side="right")
-        self.entry = ttk.Entry(controls, style="Conversation.TEntry")
-        self.entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.entry.bind("<Return>", self.send)
-        self.voice = VoiceComposer(page, self)
+
+        self.suggestions = ttk.Frame(page, style="Data.TFrame")
+        self.job_status = ttk.Frame(page, style="Panel.TFrame", padding=(12, 8))
+        self.job_status_label = ttk.Label(self.job_status, style="PanelMuted.TLabel")
+        self.job_status_label.pack(side="left", fill="x", expand=True)
+        self.job_cancel = ttk.Button(self.job_status, text="Annuler", style="Quiet.TButton",
+                                     command=self.cancel_active_job)
+        self.job_cancel.pack(side="right")
+
+        self.controls = ttk.Frame(page, style="Data.TFrame")
+        self.controls.pack(fill="x", pady=(12, 0))
+        self.entry = tk.Text(self.controls, height=3, width=1, wrap="word", font=conversation_font,
+                             bg=panel_bg, fg=panel_fg, insertbackground=panel_fg, relief="flat",
+                             highlightthickness=1, highlightbackground=border, highlightcolor=accent,
+                             padx=12, pady=10)
+        self.entry.pack(fill="x")
+        self.entry.bind("<Control-Return>", self.send)
+        self.entry.bind("<Control-KP_Enter>", self.send)
+        self.entry.bind("<FocusIn>", lambda _: self.entry.configure(highlightbackground=accent))
+        self.entry.bind("<FocusOut>", lambda _: self.entry.configure(highlightbackground=border))
+
+        meta = ttk.Frame(self.controls, style="Data.TFrame")
+        meta.pack(fill="x", pady=(6, 0))
+        ttk.Label(meta, text="Ctrl+Entrée pour envoyer", style="DataHint.TLabel").pack(side="left")
+        self.voice_visible = tk.BooleanVar(page, value=False)
+        self.voice_toggle = ttk.Checkbutton(meta, text="Entrée vocale", style="Data.TCheckbutton",
+                                            variable=self.voice_visible, command=self.toggle_voice_panel)
+        self.voice_toggle.pack(side="right")
+
+        self.actions = ttk.Frame(self.controls, style="Data.TFrame")
+        self.actions.pack(fill="x", pady=(8, 0))
+        self.confirm = ttk.Button(self.actions, style="Launch.TButton", command=self.confirm_action)
+        self.refuse = ttk.Button(self.actions, text="Refuser", style="Quiet.TButton", command=self.refuse_action)
+        self.send_button = ttk.Button(self.actions, text="Envoyer", style="Launch.TButton", command=self.send)
+        self.send_button.pack(side="right")
+        self.open_diff = ttk.Button(self.actions, text="Ouvrir le diff complet", style="Quiet.TButton",
+                                    command=self.open_full_diff)
+
+        self.voice_panel = ttk.Frame(page, style="Data.TFrame")
+        self.voice = VoiceComposer(self.voice_panel, self)
         if self.session_store is not None:
             self.youtube = YouTubeConversation(self, project_bar, page)
 
@@ -323,35 +377,50 @@ class ConversationPane(GeneralSkills):
         if speaker != "Vous":
             self.reader.set_text(text, narration_only=narration_only)
         self.transcript.configure(state="normal")
-        self.transcript.insert("end", speaker + "\n", "speaker")
-        self.transcript.insert("end", text + "\n\n", tag or ())
+        mark = f"message{len(self.message_marks)}"
+        self.transcript.mark_set(mark, "end")
+        self.transcript.mark_gravity(mark, "left")
+        self.message_marks.append(mark)
+        speaker_tag = "speaker_you" if speaker == "Vous" else "speaker"
+        self.transcript.insert("end", speaker + "\n", speaker_tag)
+        self.transcript.insert("end", text + "\n\n", tag or "body")
         self.transcript.see("end")
         self.transcript.configure(state="disabled")
 
     def send(self, _event=None):
-        request = self.entry.get().strip()
+        request = self.entry_get()
         if not request:
-            return
-        if self.audio_decision is not None:
-            if request.casefold() not in ("annule", "annuler"):
-                self.add("Akasha", "Autorisez ou refusez le téléchargement, ou saisissez « Annuler ».")
-                return
-            self.answer_audio("cancel")
-        self.entry.delete(0, "end")
+            return "break"
+        if self.consent_pending():
+            decision = parse_consent_reply(request)
+            if decision is None:
+                self.add("Akasha", "Autorisez, refusez, ou saisissez « Annuler ».")
+                return "break"
+            self.entry_clear()
+            if self.voice is not None:
+                self.voice.sent()
+            self.hide_suggestions()
+            if decision == "accept":
+                self.confirm_action()
+            elif decision == "refuse":
+                self.refuse_action()
+            else:
+                self.cancel_consent()
+            return "break"
+        self.entry_clear()
         if self.voice is not None:
             self.voice.sent()
+        self.hide_suggestions()
         if command := MEMORY_COMMAND.fullmatch(request):
             self.run_memory_command(command)
-            return
+            return "break"
         if self.seal_request(request):
-            return
+            return "break"
         self.add("Vous", request)
-        self.action = None
         self.pending_image = None
         self.pending_web = None
         self.pending_move = None
         self.pending_gap = None
-        self.confirm.pack_forget()
         followup = self.project is not None and self.last_summary_project == self.project and refines_project_summary(request)
         self.last_summary_project = None
         cancelled = request.casefold() in ("annule", "annuler")
@@ -468,6 +537,7 @@ class ConversationPane(GeneralSkills):
             self.request_intent(request)
         else:
             self.show_capabilities(include_notes=False)
+        return "break"
 
     def offer_web_read(self, urls):
         if len(urls) != 1:
@@ -485,22 +555,14 @@ class ConversationPane(GeneralSkills):
                  f"{self.pending_web.target.url}\nCet accord vaut pour une seule lecture et expire après cinq minutes.")
         self.offer("Autoriser la lecture", "read_web")
 
-    def offer(self, title, action):
-        self.action = action
-        self.confirm.configure(text=title)
-        self.confirm.pack(side="left", before=self.entry)
-
-    def answer_audio(self, decision):
-        pending, self.audio_decision = self.audio_decision, None
-        if pending is not None:
-            self.action = None
-            self.confirm.pack_forget()
-            self.refuse_audio.pack_forget()
-            pending.set_result(decision)
-
     def update_project_label(self):
-        label = str(self.project) if self.project is not None else "Aucun projet choisi"
-        self.project_label.configure(text=label)
+        if self.project is None:
+            self.project_label.configure(text="Aucun — choisissez un dossier pour commencer")
+            return
+        path = str(self.project)
+        if len(path) > 64:
+            path = "…" + path[-63:]
+        self.project_label.configure(text=f"{self.project.name}  ·  {path}")
 
     def session_vault(self):
         if self.session_record is None:
@@ -561,8 +623,8 @@ class ConversationPane(GeneralSkills):
         chosen = filedialog.askdirectory(parent=self.parent, title="Choisir un projet pour la conversation", mustexist=True)
         if chosen:
             self.select_project(Path(chosen).resolve(), remember=True)
-            self.change = self.test_file = self.action = None
-            self.confirm.pack_forget()
+            self.change = self.test_file = None
+            self.dismiss_offer()
         return bool(chosen)
 
     def select_project(self, project, *, remember=False):
@@ -583,8 +645,7 @@ class ConversationPane(GeneralSkills):
             self.inspection = self.check_result = self.test_plan = None
             self.last_summary_project = None
             if self.action in {"run_project_check", "apply_folder_move"}:
-                self.action = None
-                self.confirm.pack_forget()
+                self.dismiss_offer()
             self.update_project_label()
         if self.session_store is not None:
             try:
@@ -705,7 +766,6 @@ class ConversationPane(GeneralSkills):
                         review, self.audio_decision = update
                         self.add("Akasha", describe_audio_download(review))
                         self.offer("Autoriser ce téléchargement", "download_audio_artifact")
-                        self.refuse_audio.pack(side="left", before=self.entry)
                     else:
                         self.add("Akasha", update)
                 except Empty:
@@ -917,8 +977,8 @@ class ConversationPane(GeneralSkills):
         if self.session_store is None:
             self.add("Akasha", "La mémoire demande une session locale.")
             return
-        self.action = self.pending_intent = self.change = self.test_file = None
-        self.confirm.pack_forget()
+        self.dismiss_offer()
+        self.pending_intent = self.change = self.test_file = None
         if self.inventory_job is not None:
             self.add("Akasha", "Une opération locale est déjà en cours.")
             return
@@ -1060,8 +1120,7 @@ class ConversationPane(GeneralSkills):
 
     def confirm_action(self):
         action = self.action
-        self.action = None
-        self.confirm.pack_forget()
+        self.dismiss_offer()
         if action == "download_audio_artifact":
             self.answer_audio("accept")
         elif action == "read_web" and self.pending_web is not None:
@@ -1151,6 +1210,11 @@ class ConversationPane(GeneralSkills):
         self.poll_check()
         self.poll_inventory()
         self.poll_project()
+        self.refresh_job_status()
+        if self.proposal is None:
+            self.open_diff.pack_forget()
+        else:
+            self.show_open_diff()
         try:
             answer, generated = self.replies.get_nowait()
         except Empty:
@@ -1179,5 +1243,6 @@ class ConversationPane(GeneralSkills):
         self.add(review.target, review.diff[:4000], tag="code")
         if len(review.diff) > 4000:
             self.add("Akasha", "Le diff complet est disponible dans la fenêtre de proposition.")
+        self.show_open_diff()
         if self.action is None and self.change is None:
             self.offer("Examiner le diff", "review_prepared")

@@ -200,12 +200,18 @@ class GeneralSkills:
         window = tk.Toplevel(self.parent)
         window.title(title)
         window.geometry("760x480")
-        window.columnconfigure(0, weight=1)
-        window.rowconfigure(0, weight=1)
-        editor = tk.Text(window, wrap="word", undo=True)
-        editor.grid(row=0, column=0, sticky="nsew", padx=(12, 0), pady=12)
-        scroll = ttk.Scrollbar(window, command=editor.yview)
-        scroll.grid(row=0, column=1, sticky="ns", padx=(0, 12), pady=12)
+        window.configure(bg="#111723")
+        frame = ttk.Frame(window, padding=12, style="Data.TFrame")
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(0, weight=1)
+        frame.rowconfigure(0, weight=1)
+        theme = ttk.Style(window)
+        colors = {"bg": theme.lookup("Data.Treeview", "background") or "#192232",
+                  "fg": theme.lookup("Data.TLabel", "foreground") or "#ECF1F8"}
+        editor = tk.Text(frame, wrap="word", undo=True, insertbackground=colors["fg"], **colors)
+        editor.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(frame, command=editor.yview)
+        scroll.grid(row=0, column=1, sticky="ns")
         editor.configure(yscrollcommand=scroll.set)
         editor.insert("1.0", content)
         editor.focus_set()
@@ -224,10 +230,10 @@ class GeneralSkills:
             window.clipboard_append(editor.get("1.0", "end-1c"))
             status.configure(text="Brouillon copié.")
 
-        status = ttk.Label(window)
-        status.grid(row=1, column=0, sticky="w", padx=12)
-        ttk.Button(window, text="Créer le brouillon" if pasted else "Copier le brouillon",
-                   command=submit if pasted else copy).grid(row=2, column=0, sticky="e", padx=12, pady=(0, 12))
+        status = ttk.Label(frame, style="DataMuted.TLabel")
+        status.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        ttk.Button(frame, text="Créer le brouillon" if pasted else "Copier le brouillon",
+                   command=submit if pasted else copy).grid(row=2, column=0, sticky="e", pady=(8, 0))
 
     def replay_project_habit(self):
         if self.session_store is None or (self.project is None and not self.choose_project()):

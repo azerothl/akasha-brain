@@ -33,11 +33,16 @@ def conversation(project):
     pane = ConversationPane.__new__(ConversationPane)
     pane.entry = Mock()
     pane.confirm = Mock()
+    pane.refuse = Mock()
+    pane.suggestions = Mock()
+    pane.hide_suggestions = Mock()
+    pane.voice = None
     pane.add = Mock()
     pane.seal_request = Mock(return_value=False)
     pane.project = project
     pane.intent_job = pane.inventory_job = pane.pending_intent = pane.audio_decision = pane.last_summary_project = None
     pane.change = pane.session_store = pane.session_record = None
+    pane.action = pane.pending_web = pane.pending_image = pane.pending_gap = pane.pending_move = None
     pane.move_history = []
     pane.tasks = SimpleNamespace(scheduler=SimpleNamespace(submit=submit))
     return pane

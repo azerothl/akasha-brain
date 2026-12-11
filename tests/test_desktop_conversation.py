@@ -1,7 +1,18 @@
 import pytest
 
+from akasha_brain.desktop_consent import parse_consent_reply
 from akasha_brain.desktop_conversation import TextChange, parse_project_check, parse_replacement, result_summary, route_request
 from akasha_brain.project_check import inspect_project, run_project_check
+
+
+def test_consent_reply_accepts_french_synonyms_and_ignores_free_text():
+    assert parse_consent_reply("Autoriser") == "accept"
+    assert parse_consent_reply("oui") == "accept"
+    assert parse_consent_reply("d'accord") == "accept"
+    assert parse_consent_reply("Refuser") == "refuse"
+    assert parse_consent_reply("non") == "refuse"
+    assert parse_consent_reply("Annuler") == "cancel"
+    assert parse_consent_reply("Vérifie ce projet") is None
 
 
 def test_conversation_routes_to_known_flows_and_clarifies_other_requests():

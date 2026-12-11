@@ -31,6 +31,8 @@ def test_session_reopens_only_its_project_and_facts(tmp_path):
     assert set(right.projects) == {project, second_project}
     assert left.active_project == project and right.active_project == second_project
     assert left.global_memory == reference and right.global_memory is None
+    assert left.title.startswith("Session 1 · project ·")
+    assert "second-project" in right.title
     assert [(fact.kind, fact.value) for fact in left.facts] == [("summary_depth", "detailed")]
     assert [(fact.kind, fact.value) for fact in right.facts] == [
         ("project_test", "script"), ("summary_depth", "standard"),
