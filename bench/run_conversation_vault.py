@@ -40,7 +40,7 @@ def seal_on_desktop(root):
     window.withdraw()
     try:
         pane = Desktop(window, NotesTasks(root / "runs", None, None, False)).conversation.current
-        pane.entry.insert(0, f"Clé API : {WITNESS}")
+        pane.entry_set(f"Clé API : {WITNESS}")
         pane.send()
         vault = pane.session_vault()
         handles = vault.handles(pane.session_record.id)

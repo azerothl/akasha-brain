@@ -88,7 +88,7 @@ def verify(root):
         window.update()
         submit, = [w for w in pane.entry.master.winfo_children() if w.winfo_class() == "TButton"
                    and w.cget("text") == "Envoyer"]
-        pane.entry.insert(0, "Transcris consigne.wav")
+        pane.entry_set("Transcris consigne.wav")
         submit.invoke()
         wait(window, lambda: pane.intent_job is None)
         analyzed = pane.transcript.get("1.0", "end").strip()
@@ -146,7 +146,7 @@ def verify(root):
         # Une correction explicite désigne le nom réel du second enregistrement.
         edited = "Transcris silence.wav"
         pane.entry.delete(0, "end")
-        pane.entry.insert(0, edited)
+        pane.entry_set(edited)
         assert pane.transcript.get("1.0", "end").strip() == analyzed
         submit.invoke()
         wait(window, lambda: pane.intent_job is None)

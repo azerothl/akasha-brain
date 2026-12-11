@@ -17,7 +17,7 @@ DOWNLOAD_STATES = {"pending": "À approuver", "expired": "Accord expiré", "used
 
 
 class ProjectWindow:
-    def __init__(self, root, project, output, runtime, submit, on_prepared, requests=()):
+    def __init__(self, root, project, output, runtime, submit, on_prepared, requests=(), on_project=None):
         self.window = tk.Toplevel(root)
         self.window.title("Akasha Brain - Préparer un projet")
         self.window.geometry("1120x650")
@@ -28,6 +28,7 @@ class ProjectWindow:
         self.runtime = runtime
         self.submit = submit
         self.on_prepared = on_prepared
+        self.on_project = on_project
         self.requests = {}
         self.download_states = {}
         self.replies = SimpleQueue()
@@ -154,7 +155,10 @@ class ProjectWindow:
     def choose_project(self):
         folder = filedialog.askdirectory(parent=self.window, mustexist=True)
         if folder:
-            self.set_project(Path(folder))
+            project = Path(folder)
+            self.set_project(project)
+            if self.on_project is not None:
+                self.on_project(project)
 
     def choose_replacement(self):
         file = filedialog.askopenfilename(parent=self.window)

@@ -10,13 +10,19 @@ class VaultWindow:
         self.window = tk.Toplevel(parent)
         self.window.title("Secrets de la session")
         self.window.transient(parent.winfo_toplevel())
-        content = ttk.Frame(self.window, padding=18)
+        content = ttk.Frame(self.window, padding=18, style="Data.TFrame")
         content.pack(fill="both", expand=True)
-        self.listbox = tk.Listbox(content, width=48, height=7, exportselection=False)
+        theme = ttk.Style(self.window)
+        list_bg = theme.lookup("Data.Treeview", "background") or "#192232"
+        list_fg = theme.lookup("Data.TLabel", "foreground") or "#ECF1F8"
+        self.listbox = tk.Listbox(content, width=48, height=7, exportselection=False,
+                                  bg=list_bg, fg=list_fg, selectbackground="#334258",
+                                  selectforeground=list_fg, borderwidth=0, highlightthickness=1,
+                                  highlightbackground="#334258")
         self.listbox.pack(fill="both", expand=True)
-        self.status = ttk.Label(content)
+        self.status = ttk.Label(content, style="DataMuted.TLabel")
         self.status.pack(fill="x", pady=8)
-        buttons = ttk.Frame(content)
+        buttons = ttk.Frame(content, style="Data.TFrame")
         buttons.pack(fill="x")
         ttk.Button(buttons, text="Vérifier…", command=self.verify).pack(side="left")
         ttk.Button(buttons, text="Effacer…", command=self.erase).pack(side="left", padx=8)

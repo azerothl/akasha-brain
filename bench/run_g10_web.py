@@ -30,7 +30,7 @@ def button(parent, label):
 
 
 def send(pane, message):
-    pane.entry.insert(0, message)
+    pane.entry_set(message)
     button(pane.entry.master, "Envoyer").invoke()
     pane.parent.update()
 
