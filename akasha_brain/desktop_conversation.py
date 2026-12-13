@@ -774,6 +774,8 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
             return
         self.intent_job = None
         self.answer_audio("cancel")
+        if job.cancelled():
+            return
         if project != self.project:
             self.add("Akasha", "Le dossier a changé pendant l’analyse. Reformulez la demande pour ce dossier.")
             return
@@ -927,6 +929,8 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
             return
         project, job = self.check_job
         self.check_job = None
+        if job.cancelled():
+            return
         try:
             result = job.result()
         except (OSError, RuntimeError, ValueError) as error:
@@ -1228,6 +1232,8 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
         if self.project_job is None or not self.project_job.done():
             return
         job, self.project_job = self.project_job, None
+        if job.cancelled():
+            return
         try:
             self.proposal = job.result()
         except (OSError, RuntimeError, ValueError) as error:

@@ -89,8 +89,8 @@ class ConversationWorkspace:
             conversation = self.sessions[session_id]
             conversation.refresh_session(record)
         if self.current is not None and self.current is not conversation:
-            if self.current.voice is not None:
-                self.current.voice.release()
+            if self.current.voice is not None and self.current.voice.request is not None:
+                self.current.voice.cancel()
             self.current.parent.pack_forget()
         self.current = conversation
         self.current.parent.pack(fill="both", expand=True)

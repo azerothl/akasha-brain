@@ -86,8 +86,7 @@ def verify(root):
         workspace = ConversationWorkspace(window, None, None, None, None, tasks, project=project, review_prepared=None)
         pane = workspace.current
         window.update()
-        submit, = [w for w in pane.entry.master.winfo_children() if w.winfo_class() == "TButton"
-                   and w.cget("text") == "Envoyer"]
+        submit = pane.send_button
         pane.entry_set("Transcris consigne.wav")
         submit.invoke()
         wait(window, lambda: pane.intent_job is None)
@@ -95,18 +94,18 @@ def verify(root):
         assert "silence" in analyzed.casefold() and "Transcription · " in analyzed, analyzed
         original_plan = pane.conversation_plan
         assert original_plan.inputs == (sample.name,) and original_plan.capability == "audio.transcribe"
-        assert analyzed.count("Vous\n") == 1 and not pane.entry.get()
+        assert analyzed.count("Vous\n") == 1 and not pane.entry_get()
         print("G7 terminé", flush=True)
 
         voice = pane.voice
         with patch.object(desktop_voice.filedialog, "askopenfilename", return_value=str(sample)):
             voice.import_button.invoke()
         wait(window, lambda: voice.job is None)
-        imported = pane.entry.get()
+        imported = pane.entry_get()
         assert imported and "silence" in imported.casefold() and imported in analyzed, (imported, voice.status.get())
         assert pane.conversation_plan is original_plan and pane.transcript.get("1.0", "end").strip() == analyzed
         voice.erase_button.invoke()
-        assert not pane.entry.get()
+        assert not pane.entry_get()
         print("Import G9 terminé", flush=True)
 
         with patch.object(desktop_voice.messagebox, "askyesno", return_value=False), patch.object(
@@ -125,7 +124,7 @@ def verify(root):
                 desktop_voice, "Microphone", side_effect=open_controlled):
             voice.record.invoke()
             voice.cancel_button.invoke()
-            assert voice.job is None and not pane.entry.get()
+            assert voice.job is None and not pane.entry_get()
             voice.record.invoke()
             voice.record.invoke()
         assert len(devices) == 2
@@ -133,19 +132,18 @@ def verify(root):
             device.api.waveInClose.assert_called_once()
             assert bytes(device.buffer) == bytes(len(device.buffer))
         wait(window, lambda: voice.job is None)
-        dictated = pane.entry.get()
+        dictated = pane.entry_get()
         assert dictated == imported, (dictated, imported, voice.status.get())
         assert pane.conversation_plan is original_plan and pane.transcript.get("1.0", "end").strip() == analyzed
         first_id = pane.session_record.id
         workspace.new()
         window.update()
-        assert not workspace.current.entry.get()
+        assert not workspace.current.entry_get()
         workspace.select(first_id)
         window.update()
-        assert workspace.current.entry.get() == dictated
+        assert workspace.current.entry_get() == dictated
         # Une correction explicite désigne le nom réel du second enregistrement.
         edited = "Transcris silence.wav"
-        pane.entry.delete(0, "end")
         pane.entry_set(edited)
         assert pane.transcript.get("1.0", "end").strip() == analyzed
         submit.invoke()
@@ -153,7 +151,7 @@ def verify(root):
         content = pane.transcript.get("1.0", "end").strip()
         assert pane.conversation_plan.inputs == ("silence.wav",)
         assert content.count("Vous\n") == 2 and f"Vous\n{edited}\n" in content
-        assert "Silence. Aucun texte." in content and not pane.entry.get()
+        assert "Silence. Aucun texte." in content and not pane.entry_get()
         return {"windows": platform.platform(), "audio_sha256": sha256(sample.read_bytes()).hexdigest(),
                 "spoken": "Transcris le fichier silence.", "analysis": analyzed,
                 "imported_draft": imported, "dictated_draft": dictated, "sent": edited,

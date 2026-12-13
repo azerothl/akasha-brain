@@ -187,13 +187,17 @@ def test_session_switch_releases_capture_and_late_result(desktop, monkeypatch):
     pending.set_running_or_notify_cancel()
     monkeypatch.setattr(first.tasks.scheduler, "submit", lambda _: pending)
     monkeypatch.setattr(voice.filedialog, "askopenfilename", lambda **_: str(first.project / "message.wav"))
+    assert first.voice.import_button.instate(["!disabled"])
     first.voice.import_button.invoke()
+    assert first.voice.job is pending and first.voice.record.instate(["disabled"])
     workspace.new()
     window.update()
     pending.set_result({"text": "Brouillon périmé"})
     workspace.select(first.session_record.id)
     window.update()
     assert first.voice.job is None and first.entry_get() == ""
+    assert first.voice.record.instate(["!disabled"])
+    assert first.voice.import_button.instate(["!disabled"])
 
 
 def test_edit_erase_project_change_and_explicit_send(desktop, monkeypatch, tmp_path):

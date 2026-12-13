@@ -108,17 +108,22 @@ class ConversationComposer:
 
     def cancel_active_job(self):
         if self.intent_job is not None:
+            job = self.intent_job[3]
+        elif self.check_job is not None:
+            job = self.check_job[1]
+        elif self.project_job is not None:
+            job = self.project_job
+        else:
+            return
+        if job.done():
+            return
+        if job.cancel():
+            self.add("Akasha", "Opération annulée avant son démarrage.")
+        elif self.intent_job is not None:
             self.intent_cancel.set()
-            self.intent_job[3].cancel()
-            self.add("Akasha", "Annulation de la demande en cours.")
-            return
-        if self.check_job is not None:
-            self.check_job[1].cancel()
-            self.add("Akasha", "Annulation de la vérification en cours.")
-            return
-        if self.project_job is not None:
-            self.project_job.cancel()
-            self.add("Akasha", "Annulation de la préparation en cours.")
+            self.add("Akasha", "Arrêt demandé. En attente de la réponse du traitement.")
+        else:
+            self.add("Akasha", "Cette opération a déjà démarré et ne peut plus être annulée. Son résultat apparaîtra ici.")
 
     def show_open_diff(self):
         if self.proposal is not None and not self.open_diff.winfo_ismapped():
