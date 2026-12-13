@@ -658,6 +658,11 @@ def apply_approved(project: Path, proposal: Path, approved_digest: str | None,
             audit_decision(proposal, action=operation, risk=risk, actor="human", decision="approved")
             mark_application(proposal, key, "applying")
             try:
+                if before_effect is not None:
+                    # Audit and durable reservation may block on disk. Check
+                    # the authorization and source again at the actual write.
+                    before_effect()
+                    check_current(project, manifest)
                 require_fresh(expires_at)
             except ProjectError:
                 discard_unstarted_application(proposal, key)

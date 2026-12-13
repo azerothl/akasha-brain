@@ -75,3 +75,13 @@ Après une déconnexion, relisez `status` avec le même identifiant. Un état
 vérification et `awaiting_approval` permet une nouvelle revue. Un reçu déjà
 consommé est refusé. Le journal de Brain contient l’identité de l’hôte et les
 identifiants de proposition et de reçu pour rapprocher les événements.
+
+## Contrôles de la version implémentée
+
+La commande de statut relit la proposition et peut aussi répondre `stale_target`. Le pilote exige un remplacement validé par le bac Windows avec le code invité 0x4700 et le même verdict dans le manifeste et le rapport. Le projet et les propositions sont deux dossiers absolus distincts, sans imbrication. Le reçu ne peut jamais dépasser l’échéance de la revue.
+
+Une première transaction interdit la réutilisation du nonce. Une réservation unique par action dans la base de la proposition protège aussi les lancements simultanés depuis des processus ayant des dossiers temporaires différents. Brain relit l’association, l’échéance et la cible après la réservation et avant le remplacement. Une erreur après un effet possible requiert une relecture. Le champ `status` et les empreintes font foi pour la reprise.
+
+Avec Akasha Expert, la clé publique peut être associée à une seule instance de fenêtre. La session Windows a la forme `DOMAINE\\utilisateur:numéro_de_session` (un seul antislash dans la valeur décodée). Une nouvelle instance requiert une nouvelle association. Une fenêtre non associée conserve l’accès à la revue du bureau Brain. Le refus dans l’interface ne génère aucun reçu signé.
+
+Pour vérifier les contrôles de contrat, exécuter `python -B -m pytest -q tests/test_host_approval.py tests/test_mcp_server.py tests/test_project.py tests/test_project_text_tools.py` sur NTFS. Les tests de reçus simulent le verdict du bac pour les deux noms d’hôtes. Ils sont distincts du rejeu réel du [pilote commun](mcp-host-pilot.md).

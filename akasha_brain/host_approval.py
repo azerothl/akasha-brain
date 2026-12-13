@@ -16,7 +16,7 @@ from contracts.akasha_contracts.errors import ErrorCode
 
 from .desktop_settings import app_directory
 from .experience import transaction
-from .project import apply, expected_files, matches_application, preview_replacement, validated_manifest
+from .project import check_current, apply, expected_files, matches_application, preview_replacement, validated_manifest
 from .project_approval import action_key, application_state, require_fresh, utc_now
 from .project_audit import record
 from .project_common import ProjectError, digest, project_scope, reject
@@ -28,22 +28,26 @@ HOSTS = {"akasha", "akasha-os"}
 
 
 def trusted_host(registry: Path, host: str, user: str) -> dict:
-    if host not in HOSTS:
+    if not isinstance(host, str) or host not in HOSTS:
         reject(ErrorCode.PERMISSION_DENIED, "Application hôte inconnue.")
     try:
         entry = json.loads(registry.read_bytes())[host]
     except (OSError, ValueError, KeyError, TypeError):
         reject(ErrorCode.PERMISSION_DENIED, "Application hôte non associée ou association révoquée.")
-    if not isinstance(entry, dict) or not user or len(user) > 160 or entry.get("user") != user:
+    if not isinstance(entry, dict) or not isinstance(user, str) or not user or len(user) > 160 or entry.get("user") != user:
         reject(ErrorCode.PERMISSION_DENIED, "Session hôte non associée.")
     return entry
 
 
 def load_proposal(binding: dict, proposal_id: str):
-    root = Path(binding["project"]).resolve(strict=True)
+    root, runs = Path(binding["project"]), Path(binding["runs"])
+    if (not root.is_absolute() or not runs.is_absolute() or not root.is_dir() or not runs.is_dir()
+            or root.resolve(strict=True) != root or runs.resolve(strict=True) != runs
+            or root.is_relative_to(runs) or runs.is_relative_to(root)):
+        reject(ErrorCode.PERMISSION_DENIED, "Dossiers de projet et de propositions non isolés.")
     if project_scope(root) != binding["scope"]:
         reject(ErrorCode.PERMISSION_DENIED, "Le projet associé a changé.")
-    folder = Path(binding["runs"]).resolve(strict=True) / "projects" / str(UUID(proposal_id))
+    folder = runs / "projects" / str(UUID(proposal_id))
     proposal = folder / "proposal"
     paths = (folder / "report.json", proposal / "proposal.json", proposal / "proposal.diff")
     if folder.resolve() != folder or any(path.resolve() != path for path in paths):
@@ -56,7 +60,9 @@ def load_proposal(binding: dict, proposal_id: str):
     if digest(encoded) != review.approval_sha256:
         reject(ErrorCode.APPROVAL_REQUIRED, "La proposition a changé pendant sa lecture.")
     manifest = validated_manifest(encoded)
-    if review.test is None or manifest["validation"]["status"] != "passed":
+    if (not review.test or review.operation != "replace" or manifest["validation"]["status"] != "passed"
+            or manifest["validation"].get("guest_exit_code") != 0x4700
+            or manifest["validation"] != report.get("validation")):
         reject(ErrorCode.PERMISSION_DENIED, "Une validation dans le bac est requise.")
     return review, manifest
 
@@ -64,7 +70,13 @@ def load_proposal(binding: dict, proposal_id: str):
 def proposal_state(review, manifest: dict) -> str:
     state = application_state(review.proposal, action_key(manifest))
     if state is None:
-        return "expired" if review.approval_expires_at <= utc_now() else "awaiting_approval"
+        if review.approval_expires_at <= utc_now():
+            return "expired"
+        try:
+            check_current(review.project, manifest)
+        except ProjectError:
+            return "stale_target"
+        return "awaiting_approval"
     expected, absent = expected_files(manifest)
     return "applied" if matches_application(review.project, expected, absent) else "application_in_doubt"
 
@@ -86,7 +98,7 @@ def consume(registry: Path, envelope: dict) -> dict:
             raise ValueError("receipt scope or expiry")
         nonce = str(UUID(receipt["nonce"]))
         proposal_id = str(UUID(receipt["proposal_id"]))
-    except (InvalidSignature, ValueError, KeyError, TypeError):
+    except (InvalidSignature, ValueError, KeyError, TypeError, AttributeError):
         reject(ErrorCode.APPROVAL_REQUIRED, "Reçu d’approbation hôte invalide.")
     now = utc_now()
     if not now.timestamp() < receipt["expires_at"] <= (now + timedelta(minutes=2)).timestamp():
@@ -106,6 +118,8 @@ def consume(registry: Path, envelope: dict) -> dict:
         if receipt["expires_at"] <= utc_now().timestamp():
             reject(ErrorCode.APPROVAL_EXPIRED, "Le reçu d’approbation est expiré.")
 
+    if receipt["expires_at"] > review.approval_expires_at.timestamp():
+        reject(ErrorCode.APPROVAL_EXPIRED, "Le reçu dépasse la validité de la proposition.")
     with transaction(registry.with_name("host-approvals.sqlite")) as db:
         db.execute("BEGIN IMMEDIATE")
         require_consent()
