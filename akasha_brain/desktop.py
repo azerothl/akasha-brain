@@ -1,6 +1,7 @@
 """Interface Windows du banc Notes et des données d'évolution locales."""
 
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from queue import Empty
@@ -166,6 +167,25 @@ class GraphView(tk.Canvas):
                              font=(self.family, max(7, int(9 * ratio))))
 
 
+@dataclass
+class SessionWindows:
+    """The project tools and pending proposals belong to the pane that opened them."""
+
+    proposal: Path | None = None
+    requests: tuple = ()
+    data: DataWindow | None = None
+    review: ReviewWindow | None = None
+    project: ProjectWindow | None = None
+
+    def hide(self):
+        if self.data is not None:
+            self.data.window.withdraw()
+        if self.review is not None:
+            self.review.close()
+        if self.project is not None:
+            self.project.close()
+
+
 class Desktop:
     def __init__(self, root, tasks, *, data_registry=None, data_project=None, proposal=None, dependency_requests=(),
                  communication=None, idle_simulations=False):
@@ -173,11 +193,8 @@ class Desktop:
         self.tasks = tasks
         self.data_registry = (data_registry or tasks.directory.parent / "project-evolution.db").resolve()
         self.data_project = data_project
-        self.data_window = None
-        self.proposal = proposal
-        self.review_window = None
-        self.project_window = None
-        self.dependency_requests = dependency_requests
+        self.windows = SessionWindows(proposal, dependency_requests)
+        self.session_windows = {}
         self.communication = communication
         self.simulations = IdleSimulations(tasks.directory, tasks.scheduler) if idle_simulations else None
         self.records = dict(saved_tasks(tasks.directory))
@@ -192,6 +209,8 @@ class Desktop:
         root.configure(bg=BASE)
         self.styles()
         self.build()
+        self.session_windows[self.conversation.current] = self.windows
+        self.conversation.on_switch = self.switch_session_windows
         self.refresh_history()
         self.render(recenter=True)
         if tasks.evolution_db:
@@ -361,16 +380,19 @@ class Desktop:
         self.tabs.bind("<<NotebookTabChanged>>", self.tab_changed)
         self.sync_launch_visibility()
 
+    def switch_session_windows(self, conversation):
+        self.windows.hide()
+        self.windows = self.session_windows.setdefault(conversation, SessionWindows())
+
     def open_data(self):
         project = self.selected_project()
-        if self.data_window is None:
-            self.data_window = DataWindow(self.root, self.data_registry, project,
-                                          on_project=self.remember_conversation_project)
-        elif project is not None and (
-            self.data_window.data is None or self.data_window.data.project != project
-        ):
-            self.data_window.open_project(project)
-        self.data_window.show()
+        tools = self.windows
+        if tools.data is None:
+            tools.data = DataWindow(self.root, self.data_registry, project,
+                                    on_project=self.project_selector())
+        elif project is not None and (tools.data.data is None or tools.data.data.project != project):
+            tools.data.open_project(project)
+        tools.data.show()
 
     def tab_changed(self, _event):
         self.sync_launch_visibility()
@@ -392,46 +414,47 @@ class Desktop:
 
     def open_review(self):
         project = self.selected_project()
-        if self.review_window is None:
-            self.review_window = ReviewWindow(self.root, project, self.proposal,
-                                             on_project=self.remember_conversation_project)
-        else:
-            if project is not None and self.review_window.project != project:
-                self.review_window.project = project
-                self.review_window.load()
-        self.review_window.show()
+        tools = self.windows
+        if tools.review is None:
+            tools.review = ReviewWindow(self.root, project, tools.proposal, on_project=self.project_selector())
+        elif tools.review.project != project:
+            tools.review.project = project
+            tools.review.load()
+        tools.review.show()
 
     def selected_project(self):
-        current = getattr(self.conversation, "current", None)
-        if current is not None and getattr(current, "project", None) is not None:
-            return current.project
-        selected = self.data_window.data if self.data_window is not None else None
-        return selected.project if selected is not None else self.data_project
+        return self.conversation.current.project
 
-    def remember_conversation_project(self, project):
-        self.data_project = project
-        self.conversation.sync_project(project)
+    def project_selector(self):
+        # A file dialog can return after its owner has been hidden.
+        owner = self.conversation.current
+        return lambda project: self.conversation.sync_project(project, owner=owner)
 
     def open_project(self):
         project = self.selected_project()
-        if self.project_window is None:
-            self.project_window = ProjectWindow(
+        tools = self.windows
+        if tools.project is None:
+            tools.project = ProjectWindow(
                 self.root, project, self.tasks.directory / "proposals", lambda: self.tasks.runtime,
-                self.tasks.submit_project, self.review_prepared, self.dependency_requests,
-                on_project=self.remember_conversation_project,
+                self.tasks.submit_project, lambda folder, proposal: self.review_prepared(folder, proposal, tools),
+                tools.requests, on_project=self.project_selector(),
             )
-        elif project is not None and self.project_window.project != project:
-            self.project_window.set_project(project)
-        self.project_window.show()
+        elif tools.project.project != project:
+            tools.project.set_project(project)
+        tools.project.show()
 
-    def review_prepared(self, project, proposal):
-        self.data_project, self.proposal = project, proposal
-        if self.review_window is not None:
-            self.review_window.project, self.review_window.proposal = project, proposal
-            self.review_window.load()
-        else:
-            self.review_window = ReviewWindow(self.root, project, proposal)
-        self.review_window.show()
+    def review_prepared(self, project, proposal, tools=None):
+        tools = tools if tools is not None else self.windows
+        tools.proposal = proposal
+        if tools.review is not None:
+            tools.review.project, tools.review.proposal = project, proposal
+            tools.review.load()
+        if tools is not self.windows:
+            # The worker finished after a switch. Leave the proposal in its originating session.
+            return
+        if tools.review is None:
+            tools.review = ReviewWindow(self.root, project, proposal, on_project=self.project_selector())
+        tools.review.show()
 
     def build_evolution(self, header):
         bar = tk.Frame(header, bg=PANEL, padx=12, pady=8)

@@ -95,3 +95,48 @@ def test_web_replay_uses_the_nested_send_button():
     send(pane, "Question")
     pane.entry_set.assert_called_once_with("Question")
     pane.send_button.invoke.assert_called_once_with()
+
+
+def test_new_session_does_not_inherit_windows_or_late_proposals(tmp_path, monkeypatch):
+    from akasha_brain import desktop
+
+    host = desktop.Desktop.__new__(desktop.Desktop)
+    first, second = Mock(project=tmp_path), Mock(project=None)
+    host.conversation = Mock(current=first)
+    host.root, host.tasks = Mock(), Mock(directory=tmp_path)
+    host.data_registry = tmp_path / "data.sqlite"
+    host.windows = desktop.SessionWindows(tmp_path / "proposal", ("initial",))
+    host.session_windows = {first: host.windows}
+    original = host.windows
+
+    for name in ("DataWindow", "ReviewWindow", "ProjectWindow"):
+        monkeypatch.setattr(desktop, name, Mock(side_effect=lambda *args, **kwargs: Mock(project=args[1])))
+    host.open_data()
+    host.open_review()
+    host.open_project()
+    complete = desktop.ProjectWindow.call_args.args[5]
+    select = desktop.ProjectWindow.call_args.kwargs["on_project"]
+    host.switch_session_windows(second)
+    host.conversation.current = second
+    original.data.window.withdraw.assert_called_once()
+    original.review.close.assert_called_once()
+    original.project.close.assert_called_once()
+    assert host.selected_project() is None
+    host.open_data()
+    host.open_review()
+    host.open_project()
+    assert desktop.DataWindow.call_args.args[2] is None
+    assert desktop.ReviewWindow.call_args.args[1:] == (None, None)
+    assert desktop.ProjectWindow.call_args.args[1] is None
+    assert desktop.ProjectWindow.call_args.args[6] == ()
+
+    select(tmp_path)
+    host.conversation.sync_project.assert_called_once_with(tmp_path, owner=first)
+    complete(tmp_path, tmp_path / "late")
+    assert original.review.proposal == tmp_path / "late"
+    original.review.show.assert_called_once()
+    assert host.windows.proposal is None
+    host.windows.review.load.assert_not_called()
+    host.switch_session_windows(first)
+    host.conversation.current = first
+    assert host.windows is original and host.selected_project() == tmp_path

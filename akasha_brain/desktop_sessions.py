@@ -14,6 +14,8 @@ SESSION_ERRORS = (MemoryRefusal, OSError, ProjectError, sqlite3.Error, ValueErro
 
 
 class ConversationWorkspace:
+    on_switch = None
+
     def __init__(self, parent, launch_notes, prepare_project, review_project, latest_report, tasks, *,
                  project, review_prepared, communication=None):
         self.parent = parent
@@ -92,6 +94,8 @@ class ConversationWorkspace:
             if self.current.voice is not None and self.current.voice.request is not None:
                 self.current.voice.cancel()
             self.current.parent.pack_forget()
+            if self.on_switch is not None:
+                self.on_switch(conversation)
         self.current = conversation
         self.current.parent.pack(fill="both", expand=True)
         self.selector.configure(text=record.title)
@@ -117,9 +121,10 @@ class ConversationWorkspace:
         if self.current is not None:
             self.current.focus()
 
-    def sync_project(self, project):
-        if self.current is not None and project is not None:
-            self.current.select_project(Path(project).resolve(), remember=self.store is not None)
+    def sync_project(self, project, *, owner=None):
+        pane = self.current if owner is None else owner
+        if pane is not None and project is not None:
+            pane.select_project(Path(project).resolve(), remember=self.store is not None)
 
     def task_update(self, folder, report):
         for conversation in self.sessions.values():
