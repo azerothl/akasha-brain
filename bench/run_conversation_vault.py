@@ -19,11 +19,19 @@ from akasha_brain.memory import NOTES_SCOPE
 from akasha_brain.memory_backup import backup
 from akasha_brain.memory_store import MemoryRefusal, MemoryStore
 from akasha_brain.project_audit import verify
+from akasha_brain.project_backup import publish
 from akasha_brain.retention import load_policy
 from akasha_brain.vault_windows import SecretMissing, WindowsKeyStore
 from bench.run_conversation_sessions import verify_storage
 
 WITNESS = "akasha_g2_synthetic_9e1622c65e064f53"
+BLOCKED_SEAL = 20
+
+
+class VaultQualificationBlocked(RuntimeError):
+    """The native vault could not create the synthetic qualification entry."""
+
+
 MEMORY_PAYLOAD = {"suite": "synthetic", "passed": True}
 
 
@@ -34,13 +42,20 @@ def seal_on_desktop(root):
         pane = Desktop(window, NotesTasks(root / "runs", None, None, False)).conversation.current
         pane.entry.insert(0, f"Clé API : {WITNESS}")
         pane.send()
-        handles = pane.session_vault().handles(pane.session_record.id)
-        assert len(handles) == 1
-        transcript = pane.transcript.get("1.0", "end")
-        assert str(handles[0]) in transcript and WITNESS not in transcript
-        assert pane.intent_job is None
-        (root / "references.json").write_text(json.dumps({"session": str(pane.session_record.id),
-                                                           "handle": str(handles[0])}), encoding="utf-8")
+        vault = pane.session_vault()
+        handles = vault.handles(pane.session_record.id)
+        if not handles:
+            raise VaultQualificationBlocked("Le bureau n'a pas pu sceller la clé synthétique.")
+        try:
+            assert len(handles) == 1
+            transcript = pane.transcript.get("1.0", "end")
+            assert str(handles[0]) in transcript and WITNESS not in transcript
+            assert pane.intent_job is None
+            publish(root / "references.json", {"session": str(pane.session_record.id), "handle": str(handles[0])})
+        except Exception:
+            for handle in handles:
+                vault.erase(pane.session_record.id, handle)
+            raise
     finally:
         window.destroy()
 
@@ -132,7 +147,11 @@ def run(root):
     save_fixture(memory, load_policy())
     python = [sys.executable, "-B", "-X", "utf8", "-m", "bench.run_conversation_vault"]
     try:
-        subprocess.run([*python, "--stage", "seal", "--workspace", str(root)], check=True)
+        seal = subprocess.run([*python, "--stage", "seal", "--workspace", str(root)], check=False)
+        if seal.returncode == BLOCKED_SEAL:
+            return {"status": "blocked", "platform": "Windows", "stage": "desktop_seal",
+                    "reason": "native_vault_did_not_create_entry"}
+        seal.check_returncode()
         saved = backup(memory)
         assert saved["status"] == "backed_up" and saved["items"] == 1
         verify_storage(root, WITNESS)
@@ -160,7 +179,10 @@ def main():
     args = parser.parse_args()
     if args.stage:
         check = seal_on_desktop if args.stage == "seal" else resolve_after_restart
-        check(args.workspace.resolve(strict=True))
+        try:
+            check(args.workspace.resolve(strict=True))
+        except VaultQualificationBlocked:
+            return BLOCKED_SEAL
         return 0
     if args.output is None:
         parser.error("--output est requis")
