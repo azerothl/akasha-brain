@@ -52,3 +52,9 @@ Avec `--host-pilot`, Brain n'enregistre que `project_inspect`, `project_prepare`
 | Windows Sandbox ou Python portable indisponible | La préparation signale l’erreur et aucune proposition applicable n’est produite. |
 
 Utilisez une copie neuve avant chaque scénario modifiant la cible. Rejouez le scénario depuis un client MCP local et le bureau Brain, puis depuis chaque hôte. Consignez les temps de préparation, le verdict et les décisions de revue. [Le relevé du 17 novembre 2026](../bench/results/mcp-real-project-v1.json) couvre le client MCP local et le bureau Brain.
+
+## Suivi depuis un hôte Windows
+
+Dans le profil restreint, `project_path` identifie le projet. Un verdict de préparation réussi reste consultable après la décision. Relisez `application_status` à chaque reconnexion. Seul `awaiting_approval` invite à examiner la proposition. Les valeurs `expired`, `stale_target`, `applied` et `application_in_doubt` imposent de suspendre toute nouvelle tentative. En cas de doute, contrôlez le fichier et le journal dans Brain. Aucun de ces champs ne vaut accord.
+
+Le 13 décembre 2026, le pilote local et la fenêtre Akasha Expert Windows CPU (49e9f96) ont retrouvé le même diff après reconnexion. Windows Sandbox a accepté la valeur 2 et rejeté la valeur 3. Les commandes de revue du bureau Brain, actionnées par le test sur le projet jetable, ont refusé une tentative sans accord et une cible obsolète. Après accord sur une proposition intacte, le test local a réussi et le statut relu était `applied`.

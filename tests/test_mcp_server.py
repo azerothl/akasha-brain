@@ -1,3 +1,4 @@
+import sys
 import asyncio
 from base64 import b64decode
 from hashlib import sha256
@@ -228,7 +229,8 @@ def test_mcp_project_preparation_returns_a_terminal_status(tmp_path, monkeypatch
                     return receipt
                 await asyncio.sleep(0.01)
 
-        receipt = await asyncio.wait_for(wait(), timeout=5)
+        # Allow a cold Windows workspace to stage the files before the simulated verdict.
+        receipt = await asyncio.wait_for(wait(), timeout=20)
         assert target.read_bytes() == b"VALUE = 7\n"
         if failure is not None:
             assert receipt["status"] == "failed"
@@ -249,6 +251,26 @@ def test_mcp_project_preparation_returns_a_terminal_status(tmp_path, monkeypatch
         folder = tmp_path / "runs/projects" / prepared["proposal_id"] / "proposal"
         assert receipt["proposal_path"] == str(folder)
         assert receipt["verified_diff"].encode() == (folder / "proposal.diff").read_bytes()
+
+        pilot = create_server(tasks, project=source, host_pilot=True)
+
+        async def read_pilot():
+            return (await pilot.call_tool("project_status", args)).structured_content
+
+        ready = await read_pilot()
+        assert ready["project_path"] == str(source.resolve())
+        assert ready["application_status"] == "awaiting_approval"
+        original = target.read_bytes()
+        target.write_bytes(b"VALUE = 3\n")
+        assert (await read_pilot())["application_status"] == "stale_target"
+        assert target.read_bytes() == b"VALUE = 3\n"
+        target.write_bytes(original)
+        if sys.platform == "win32":
+            review = project.preview_proposal(source, folder)
+            review.apply(True)
+            assert (await read_pilot())["application_status"] == "applied"
+            target.write_bytes(original)
+            assert (await read_pilot())["application_status"] == "application_in_doubt"
 
         other_server = create_server(tasks, project=other)
         with pytest.raises(ToolError, match="inconnu"):
