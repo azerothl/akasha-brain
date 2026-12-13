@@ -65,6 +65,12 @@ def mark_application(proposal: Path, key: str, state: str) -> None:
         db.execute("""CREATE TABLE IF NOT EXISTS effects (
             action_key TEXT PRIMARY KEY, state TEXT NOT NULL CHECK (state IN ('applying', 'applied'))
         )""")
+        if state == "applying":
+            # TEMP and therefore the process lock may differ between the native
+            # host and Brain desktop. The proposal database is shared by both.
+            if not db.execute("INSERT OR IGNORE INTO effects VALUES (?, ?)", (key, state)).rowcount:
+                reject(ErrorCode.CONTRACT_PRECONDITION_FAILED, "Une application existe déjà pour ce diff.")
+            return
         db.execute("""INSERT INTO effects VALUES (?, ?)
             ON CONFLICT (action_key) DO UPDATE SET state = excluded.state""", (key, state))
 

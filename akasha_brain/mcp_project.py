@@ -7,6 +7,7 @@ from pathlib import Path
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 from threading import Event, Lock
+from time import sleep
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -16,7 +17,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, StrictBool
 
-from bench.run_guided_repair import write_report
+from bench.run_guided_repair import write_report as publish_report
 from contracts.akasha_contracts.errors import ErrorCode
 
 from .desktop_tasks import NotesTasks
@@ -28,6 +29,20 @@ from .project_common import ProjectError, digest, project_scope
 from .project_cli import inspect_git, search_project, status as cli_status
 from . import meeting_minutes, whisper_pilot, whisper_recovery
 from .planning import PlanningError
+
+
+def write_report(folder: Path, report: dict) -> None:
+    # On Windows another process reading the old status may briefly block
+    # atomic replacement. Never rerun the sandbox or publish a partial file.
+    for delay in (0.01, 0.03, 0.1, 0.25, 0.5):
+        try:
+            publish_report(folder, report)
+            return
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33):
+                raise
+            sleep(delay)
+    publish_report(folder, report)
 
 
 def pilot_state(project: Path, review, report: dict) -> str:

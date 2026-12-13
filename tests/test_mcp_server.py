@@ -280,3 +280,23 @@ def test_mcp_project_preparation_returns_a_terminal_status(tmp_path, monkeypatch
             await server.call_tool("project_status", args)
 
     asyncio.run(check())
+
+
+def test_pilot_report_survives_windows_sharing_violation(tmp_path, monkeypatch):
+    from akasha_brain import mcp_project
+
+    publish = mcp_project.publish_report
+    attempts = []
+
+    def interrupted(folder, report):
+        attempts.append(report)
+        if len(attempts) == 1:
+            error = PermissionError("sharing violation")
+            error.winerror = 32
+            raise error
+        publish(folder, report)
+
+    monkeypatch.setattr(mcp_project, "publish_report", interrupted)
+    mcp_project.write_report(tmp_path, {"status": "running"})
+    assert len(attempts) == 2
+    assert "running" in (tmp_path / "report.json").read_text()
