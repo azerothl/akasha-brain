@@ -52,12 +52,17 @@ def test_desktop_confirms_before_collecting_and_reuses_url_only_in_current_pane(
         pane = ConversationPane.__new__(ConversationPane)
         pane.entry = Mock()
         pane.confirm = Mock()
+        pane.refuse = Mock()
+        pane.suggestions = Mock()
+        pane.hide_suggestions = Mock()
+        pane.voice = None
         pane.tasks = SimpleNamespace(scheduler=SimpleNamespace(submit=ready))
         pane.add = Mock()
         pane.seal_request = lambda request: False
         pane.show_capabilities = Mock()
         pane.project = pane.intent_job = pane.audio_decision = pane.last_summary_project = None
         pane.communication = pane.project_job = pane.check_job = pane.pending_intent = pane.change = None
+        pane.action = pane.pending_web = pane.pending_image = pane.pending_gap = pane.pending_move = None
         pane.web_urls = ()
         return pane
 
@@ -68,6 +73,10 @@ def test_desktop_confirms_before_collecting_and_reuses_url_only_in_current_pane(
     assert pane.pending_intent is None
     assert pane.pending_web.target.url == CHANNEL
     assert pane.action == "read_web"
+    review = pane.pending_web
+    pane.entry.get.return_value = "oui ?"
+    pane.send()
+    assert pane.action == "read_web" and pane.pending_web is review
     collected.assert_not_called()
     pane.confirm_action()
     pane.poll_intent()

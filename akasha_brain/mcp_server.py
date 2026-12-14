@@ -23,7 +23,14 @@ from .planning import PlanningError
 
 
 def create_server(tasks: NotesTasks, *, project: Path | None = None, image_runs: Path | None = None,
-                  qualification_file: str | None = None) -> MCPServer:
+                  qualification_file: str | None = None, host_pilot: bool = False) -> MCPServer:
+    if host_pilot:
+        if project is None or qualification_file is not None:
+            raise ValueError("Le pilote hôte exige un projet unique et son profil d’outils dédié.")
+        server = MCPServer("Akasha Brain", instructions="Préparez et suivez un diff testé pour le projet autorisé.")
+        register_project_tools(server, tasks, project, host_pilot=True)
+        return server
+
     server = MCPServer(
         "Akasha Brain",
         instructions=("Inspectez le plan Notes et suivez le verdict par identifiant. "
@@ -119,6 +126,7 @@ def main() -> None:
     parser.add_argument("--runs", type=Path, default=app_directory() / "agent-runs", help="Historique des essais MCP")
     parser.add_argument("--image-runs", type=Path, help="Registre et cache des moteurs d’images")
     parser.add_argument("--project", type=Path, help="Projet unique autorisé pour la préparation MCP")
+    parser.add_argument("--host-pilot", action="store_true", help="Expose uniquement les outils du pilote projet")
     parser.add_argument("--qualify-document-file", help="Fichier relatif unique autorisé pour le rejeu documentaire MCP")
     parser.add_argument("--rbitnet", type=Path, nargs=3, metavar=("BINAIRE", "GGUF", "TOKENIZER"),
                         help="Artefacts qualifiés de la réparation CPU")
@@ -131,7 +139,7 @@ def main() -> None:
     tasks = NotesTasks(args.runs.resolve(), runtime, repair, args.rapidocr)
     try:
         server = create_server(tasks, project=args.project, image_runs=args.image_runs,
-                               qualification_file=args.qualify_document_file)
+                               qualification_file=args.qualify_document_file, host_pilot=args.host_pilot)
     except (OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))
     server.run(transport="stdio")

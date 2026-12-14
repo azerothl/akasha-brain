@@ -127,7 +127,7 @@ def desktop_trial(project, cache, transcript):
             try:
                 pane = ConversationPane(window, None, None, None, None, NotesTasks(cache.parent/"runs", None, None, False),
                                         project=project, review_prepared=None)
-                pane.entry.insert(0, "Transcris "+file)
+                pane.entry_set("Transcris "+file)
                 pane.send()
                 job = pane.intent_job[3]
                 deadline = time.monotonic()+900
@@ -146,10 +146,10 @@ def desktop_trial(project, cache, transcript):
                         elif choice == "switch":
                             pane.select_project(project.parent/"other")
                         else:
-                            pane.entry.insert(0, "Annuler")
+                            pane.entry_set("Annuler")
                             pane.send()
                     if case == "cancel_during_model_transfer" and model_in_flight(active, prompts):
-                        pane.entry.insert(0, "Annuler")
+                        pane.entry_set("Annuler")
                         pane.send()
                     time.sleep(.04)
                 text = pane.transcript.get("1.0", "end")

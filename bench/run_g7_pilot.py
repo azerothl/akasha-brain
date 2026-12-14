@@ -202,7 +202,7 @@ def verify_surfaces():
             pane = ConversationPane(window, None, None, None, None, NotesTasks(runs, None, None, False),
                                     project=project, review_prepared=None)
             for name in clips:
-                pane.entry.insert(0, "Transcris "+name)
+                pane.entry_set("Transcris "+name)
                 pane.send()
                 deadline = time.monotonic()+180
                 while pane.intent_job and time.monotonic() < deadline:
