@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from akasha_brain.conversation_memory import ConversationMemory
+from akasha_brain.conversation_memory import LIMIT, ConversationMemory
 from akasha_brain.conversation_sessions import SessionStore
 from akasha_brain.conversation_vault import SessionVault
 from akasha_brain.memory_backup import archive_path, backup, restore
@@ -51,6 +51,34 @@ def test_explicit_admission_scope_bitemporality_restart_and_erasure(tmp_path):
     with memory.access() as (control, db):
         assert control.execute("SELECT COUNT(*) FROM memory_erasures WHERE verified = 1").fetchone()[0] == 2
         assert "pytest" not in json.dumps([row[0] for row in db.execute("SELECT payload FROM memory_items")])
+
+
+def test_exact_name_precedes_recent_mentions_without_bypassing_history_or_erasure(tmp_path):
+    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    store = SessionStore(tmp_path / "sessions.sqlite", clock=lambda: now)
+    first, second = store.create(), store.create()
+    memory = ConversationMemory.from_sessions(store)
+    initial = memory.record(store, first, "Éditeur", "premier")
+    before = now
+    now += timedelta(minutes=1)
+    current = memory.record(store, first, "Éditeur", "second", correction=True)
+    # Same timestamp: rowid still breaks ties among partial matches.
+    mentions = [memory.record(store, second, f"note {i}", "éditeur suggéré") for i in range(LIMIT)]
+    recent = list(reversed(mentions))
+
+    def ids(query="", **dates):
+        return [fact["id"] for fact in memory.recall(store, second, query, **dates)]
+
+    assert ids() == ids("suggéré") == recent
+    assert ids("  ÉDITEUR  ") == [current, *recent[:-1]]
+    assert ids("éditeur", valid_at=before) == [initial]
+    assert ids("éditeur", recorded_as_of=before) == [initial]
+    assert memory.recall(store, second, "éditeur")[0]["source"] == str(first)
+    memory.request_erasure(initial)
+    assert ids("éditeur") == recent
+    assert ids("éditeur", valid_at=before) == []
+    assert memory.finish_erasures()["removed"] == 2
+    assert ids("éditeur") == recent
 
 
 def test_archive_restores_only_admissible_facts_after_forget(tmp_path):

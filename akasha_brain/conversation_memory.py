@@ -111,9 +111,17 @@ class ConversationMemory(MemoryStore):
             raise MemoryRefusal("out_of_scope", "La session est liée à un autre espace de mémoire.")
         return scope
 
-    def records(self, control, db, scope: str, now: datetime, policy: dict, *, as_of: datetime):
-        for row in db.execute("""SELECT id FROM memory_items WHERE scope = ? AND kind = ? AND created_at <= ?
-                                 ORDER BY created_at DESC, rowid DESC""", (scope, KIND, stamp(as_of))):
+    def records(self, control, db, scope: str, now: datetime, policy: dict, *, as_of: datetime,
+                preferred_key: str = ""):
+        # Keep revisions of each key newest first. A named fact must precede incidental
+        # mentions before recall applies its limit, without promoting an older revision.
+        order = "created_at DESC, rowid DESC"
+        if preferred_key:
+            order = "(json_extract(payload, '$.key') = :preferred) DESC, " + order
+        rows = db.execute("""
+            SELECT id FROM memory_items WHERE scope = :scope AND kind = :kind AND created_at <= :as_of
+            ORDER BY """ + order, {"scope": scope, "kind": KIND, "as_of": stamp(as_of), "preferred": preferred_key})
+        for row in rows:
             try:
                 current = self.require(control, db, row["id"], scope=scope, now=now, policy=policy)
             except MemoryRefusal as error:
@@ -157,7 +165,8 @@ class ConversationMemory(MemoryStore):
             valid = stamp(valid_at or now)
             next_revision = {}
             result = []
-            for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now):
+            for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now,
+                                     preferred_key=query):
                 key = fact["key"]
                 valid_to = next_revision.get(key)
                 next_revision[key] = fact["valid_from"]

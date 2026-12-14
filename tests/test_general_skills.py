@@ -8,7 +8,7 @@ import pytest
 
 from akasha_brain import action_draft, desktop_conversation, folder_organization, general_csv, general_documents
 from akasha_brain import meeting_minutes, web_collection
-from akasha_brain.conversation_memory import ConversationMemory
+from akasha_brain.conversation_memory import LIMIT, ConversationMemory
 from akasha_brain.conversation_planning import explicit_media_step, references
 from akasha_brain.conversation_sessions import SessionStore
 from akasha_brain.desktop_conversation import ConversationPane
@@ -273,6 +273,41 @@ def test_durable_preferences_handle_scope_correction_and_erasure(tmp_path):
     memory.forget(store, second, action_draft.FORMAT)
     pane.show_draft(draft)
     assert "| Action |" not in pane.draft_window.call_args.args[1]
+
+
+def test_recent_mentions_do_not_hide_a_project_preference_conflict_or_routine(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    put(project, "check.py", "raise RuntimeError('Ne pas exécuter ce test')\n")
+    store = SessionStore(tmp_path / "sessions.sqlite")
+    first = store.create()
+    store.bind_project(first, project)
+    memory = ConversationMemory.from_sessions(store)
+    memory.record(store, first, action_draft.FORMAT, "tableau")
+    memory.record(store, first, action_draft.FORMAT, "liste", project=project)
+    memory.record(store, first, HABIT, "tests en bac")
+    memory.record(store, first, HABIT, "inspection statique", project=project)
+    for i in range(LIMIT):
+        memory.record(store, first, f"{HABIT} {i}", action_draft.FORMAT, project=project)
+
+    pane = conversation(project)
+    pane.session_store = SessionStore(store.path)
+    second = pane.session_store.create()
+    pane.session_store.bind_project(second, project)
+    pane.session_record = pane.session_store.open(second)
+    pane.draft_window = Mock()
+    pane.show_draft(action_draft.from_pasted("Action : vérifier le devis."))
+    draft = pane.draft_window.call_args.args[1]
+    assert "diffère" in draft and "| Action |" not in draft
+
+    send(pane, f"Rappelle projet {HABIT}")
+    assert pane.add.call_args.args[1].startswith(f"{HABIT} · inspection statique")
+    send(pane, "Relance les vérifications habituelles de ce projet")
+    assert "Tests non exécutés" in pane.add.call_args.args[1]
+    send(pane, f"Oublie projet {HABIT}")
+    assert "Effacement vérifié" in pane.add.call_args.args[1]
+    send(pane, "Relance les vérifications habituelles de ce projet")
+    assert "Aucune routine" in pane.add.call_args.args[1]
 
 
 def test_project_routine_replays_after_restart_and_keeps_test_consent(tmp_path):
