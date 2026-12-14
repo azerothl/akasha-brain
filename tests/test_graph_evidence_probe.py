@@ -1,3 +1,5 @@
+import pytest
+
 from bench import run_graph_evidence_probe as probe
 
 
@@ -21,3 +23,21 @@ def test_graph_continues_from_cited_session_within_budget(monkeypatch):
         },
         "missing": [], "reads": 2, "abstained": False,
     }
+
+
+def test_full_probe_detects_lexical_decoys_and_requires_the_linked_fact(tmp_path):
+    cases = probe.measure(tmp_path)["cases"]
+    assert all(case["adaptive"]["correct"] for case in cases.values())
+    for name in ("expedition", "travel", "inventory"):
+        fixed, adaptive = cases[name]["fixed_topk"], cases[name]["adaptive"]
+        assert fixed["abstained"] and fixed["recalled_sources"] == 1
+        assert not adaptive["abstained"] and adaptive["recalled_sources"] == 2
+        assert fixed["reads"] < adaptive["reads"] <= probe.READ_LIMIT
+
+
+def test_rejects_mixed_scopes_duplicate_ids_and_unresolved_revisions():
+    fact = {"id": "1", "scope": "A", "source": "s1", "name": "Permit", "value": "blue"}
+    for other in ({"id": "2", "scope": "B", "name": "Office"},
+                  {"name": "Office"}, {"id": "2", "value": "green"}):
+        with pytest.raises(ValueError):
+            probe.retrieve([fact, {**fact, **other}], "Permit", {"request": "permit"}, adaptive=True)

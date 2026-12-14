@@ -16,12 +16,18 @@ READ_LIMIT = 12
 
 def retrieve(corpus, query, requirements, *, adaptive, read_limit=READ_LIMIT):
     """The corpus must have been admitted by recall for the current scope and valid time."""
-    if not 1 <= read_limit <= READ_LIMIT or not requirements:
+    if type(read_limit) is not int or not 1 <= read_limit <= READ_LIMIT or not requirements:
         raise ValueError("A bounded read budget and explicit proofs are required.")
-    pending = {label: set(tokens(phrase)) for label, phrase in requirements.items()}
+    pending = {label: tokens(phrase) for label, phrase in requirements.items()}
     if not all(pending.values()):
         raise ValueError("Evidence requirements cannot be empty.")
     rows = {fact["id"]: fact for fact in corpus}
+    if len(rows) != len(corpus) or len({fact.get("scope") for fact in corpus}) > 1:
+        raise ValueError("Expected distinct fact identifiers within a single scope.")
+    # G18 supplies a scope. In isolated unscoped fixtures each source is independent.
+    keys = {(fact.get("scope", fact["source"]), fact["name"].casefold()) for fact in corpus}
+    if len(keys) != len(rows):
+        raise ValueError("Resolve contradictory revisions through G18 before traversal.")
     neighbors = defaultdict(list)
     for fact in corpus:
         neighbors[fact["source"]].append(fact["id"])
@@ -29,6 +35,7 @@ def retrieve(corpus, query, requirements, *, adaptive, read_limit=READ_LIMIT):
     seeds = [item["id"] for item in rank(corpus, initial_query)]
     queue = deque(seeds)
     visited = set()
+    expanded = set()
     resolved = {}
     while queue and pending and len(visited) < read_limit:
         item_id = queue.popleft()
@@ -38,15 +45,19 @@ def retrieve(corpus, query, requirements, *, adaptive, read_limit=READ_LIMIT):
         fact = rows[item_id]
         # An admissible fact can be cited only after examining the evidence text.
         excerpt = f'{fact["name"]}: {fact["value"]}'
-        available = set(tokens(excerpt))
+        # Structured requirements identify a fact by its name or by its exact
+        # name and value. Unrelated words scattered across a notice are not proof.
+        name = tokens(fact["name"])
+        available = name + tokens(fact["value"])
         for label in list(pending):
-            if pending[label] <= available:
+            if pending[label] == name or pending[label] == available:
                 evidence = {"id": item_id, "source": fact["source"], "excerpt": excerpt}
                 context = {**resolved, label: evidence}
                 if len(json.dumps(context, ensure_ascii=False).encode()) <= CONTEXT_BYTES:
                     resolved[label] = evidence
                     del pending[label]
-        if adaptive and pending:
+        if adaptive and pending and fact["source"] not in expanded:
+            expanded.add(fact["source"])
             queue.extend(neighbors[fact["source"]])
     return {"proofs": resolved, "missing": sorted(pending), "reads": len(visited), "abstained": bool(pending)}
 
@@ -84,20 +95,44 @@ def measure(directory: Path):
     for family, point, required, expected in cases:
         admissible = memory.recall(sessions, second, project=project, valid_at=point)
         assert not {gone, outside_id} & {item["id"] for item in admissible}
-        arms = {}
-        for arm, adaptive in (("fixed_topk", False), ("adaptive", True)):
-            started = perf_counter_ns()
-            response = retrieve(admissible, "Acme release first party", required, adaptive=adaptive)
-            elapsed = (perf_counter_ns() - started) / 1e6
-            found = {name: proof["id"] for name, proof in response["proofs"].items()}
-            arms[arm] = {"correct": found == expected and response["abstained"] == (not expected),
-                         "expected_sources": len(expected), "recalled_sources": len(set(found.items()) & set(expected.items())),
-                         "reads": response["reads"], "latency_ms": round(elapsed, 3),
-                         "context_bytes": len(json.dumps(response["proofs"], ensure_ascii=False).encode()),
-                         "abstained": response["abstained"]}
-        result[family] = arms
-    return {"protocol": "local-evidence-walk.v1", "read_limit": READ_LIMIT, "context_byte_limit": CONTEXT_BYTES,
+        result[family] = compare(admissible, "Acme release first party", required, expected)
+    # Independent synthetic projects exercise FTS ranking, not a mocked seed order.
+    for family, subject, target_name, tag, answer in (
+        ("expedition", "Mars field expedition", "launch clearance", "Aurora", "blue"),
+        ("travel", "Expo summer itinerary", "ticket category", "Montana", "silver"),
+        ("inventory", "Falcon product catalogue", "stock district", "Timber", "Cedar"),
+    ):
+        folder = directory / family
+        folder.mkdir()
+        source, noise = sessions.create(), sessions.create()
+        for session in (source, noise):
+            sessions.bind_project(session, folder)
+        context = memory.record(sessions, source, subject, tag, project=folder)
+        requested = memory.record(sessions, source, target_name, answer, project=folder)
+        first_word, last_word = target_name.split()
+        for index in range(3):
+            memory.record(sessions, noise, f"{subject} {first_word} notice {index}",
+                          f"{subject} {last_word}", project=folder)
+        admissible = memory.recall(sessions, noise, project=folder)
+        result[family] = compare(admissible, subject, {"context": f"{subject} {tag}", "request": target_name},
+                                 {"context": context, "request": requested})
+    return {"protocol": "local-evidence-walk.v2", "read_limit": READ_LIMIT, "context_byte_limit": CONTEXT_BYTES,
             "embedding_calls": 0, "generation_calls": 0, "cases": result}
+
+
+def compare(admissible, query, required, expected):
+    arms = {}
+    for arm, adaptive in (("fixed_topk", False), ("adaptive", True)):
+        started = perf_counter_ns()
+        response = retrieve(admissible, query, required, adaptive=adaptive)
+        elapsed = (perf_counter_ns() - started) / 1e6
+        found = {name: proof["id"] for name, proof in response["proofs"].items()}
+        arms[arm] = {"correct": found == expected and response["abstained"] == (not expected),
+                     "expected_sources": len(expected), "recalled_sources": len(set(found.items()) & set(expected.items())),
+                     "reads": response["reads"], "latency_ms": round(elapsed, 3),
+                     "context_bytes": len(json.dumps(response["proofs"], ensure_ascii=False).encode()),
+                     "abstained": response["abstained"]}
+    return arms
 
 
 def main():
