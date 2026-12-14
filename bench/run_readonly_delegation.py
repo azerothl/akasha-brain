@@ -1,6 +1,7 @@
 """Compare a verified local light specialist to the same orchestrator without delegation."""
 
 from argparse import ArgumentParser
+from http.client import HTTPException
 import json
 from statistics import quantiles
 from time import perf_counter
@@ -29,7 +30,7 @@ def measure(infer):
     for model in (PRIMARY, ORCHESTRATOR):
         try:
             infer(model, {"question": "Can you find evidence?", "evidence": []}, max_tokens=48, timeout=100)
-        except ValueError:
+        except (OSError, HTTPException, ValueError, RuntimeError):
             pass  # Warm-up output is outside the evaluation corpus.
     results = {"orchestrator": [], "delegation": []}
     for index, (case, question, required, expected, sources) in enumerate(CASES):
@@ -52,6 +53,8 @@ def measure(infer):
                               "output_tokens": sum(attempt.get("output_tokens", 0)
                                                    for row in rows for attempt in row["attempts"]),
                               "model_calls": sum(len(row["attempts"]) for row in rows),
+                              "usage_complete": all("input_tokens" in attempt and "output_tokens" in attempt
+                                                    for row in rows for attempt in row["attempts"]),
                               "rows": rows}
                         for arm, rows in results.items()}}
 
@@ -60,7 +63,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--ollama-port", type=int, default=11434)
     args = parser.parse_args()
-    print(json.dumps(measure(ollama(args.ollama_port)), indent=2))
+    report = measure(ollama(args.ollama_port))
+    print(json.dumps(report, indent=2))
+    if not all(arm["correct"] == len(CASES) and arm["usage_complete"] for arm in report["results"].values()):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

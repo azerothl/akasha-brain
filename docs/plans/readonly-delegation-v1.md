@@ -7,7 +7,9 @@ python -m pytest -q tests/test_readonly_delegation.py tests/test_specialist_regi
 python -m bench.run_readonly_delegation --ollama-port 11434
 ```
 
-Local Windows CPU, modèles préchauffés, backend sans cloud et corpus fixe de six cas à partir de textes synthétiques.
+Le banc refuse les redirections hors de son point d'entrée local et les réponses incomplètes, ambiguës ou hors budget. Un résultat tardif est écarté ; le délai n'interrompt pas de force un adaptateur bloqué. Le rapport signale les compteurs manquants par `usage_complete: false`, et la commande sort en échec si un verdict est incorrect ou une consommation inconnue, même en cas de repli réussi.
+
+Mesure initiale sur Windows CPU, modèles préchauffés, backend sans cloud et corpus fixe de six cas à partir de textes synthétiques.
 
 | Mode | Verdicts exacts | Latence p95 | Appels | Jetons d'entrée | Jetons de sortie |
 | --- | ---: | ---: | ---: | ---: | ---: |
