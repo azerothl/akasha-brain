@@ -62,7 +62,7 @@ def create_sessions(root):
         bind_project(first, project)
         first.summary_choice.invoke()
         first.show_inspection(inspect_project(project))
-        first.entry.insert(0, CANARY)
+        first.entry_set(CANARY)
         first.send()
         assert CANARY in first.transcript.get("1.0", "end")
         workspace.new()

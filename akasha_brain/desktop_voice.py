@@ -193,7 +193,7 @@ class VoiceComposer:
     def erase(self):
         self.cancel()
         if self.draft:
-            self.pane.entry.delete(0, "end")
+            self.pane.entry_clear()
             self.sent()
         self.status.set("")
 
@@ -281,12 +281,12 @@ class VoiceComposer:
             if not result["text"].strip():
                 self.idle("Aucune parole transcrite.")
                 return
-            previous = self.pane.entry.get()
+            previous = self.pane.entry_get()
             separator = " " if previous and not previous[-1].isspace() else ""
-            self.pane.entry.insert("end", separator + result["text"].strip())
+            self.pane.entry_append(separator + result["text"].strip())
             self.draft = True
             self.erase_button.pack(side="left")
-            self.pane.entry.icursor("end")
+            self.pane.entry.mark_set("insert", "end")
             self.pane.focus()
             self.idle("Relisez le brouillon puis choisissez Envoyer.")
         except Exception as error:

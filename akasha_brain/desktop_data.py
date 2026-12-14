@@ -37,13 +37,14 @@ def local_date(value: str | None) -> str:
 
 
 class DataWindow:
-    def __init__(self, root, registry: Path, project: Path | None):
+    def __init__(self, root, registry: Path, project: Path | None, on_project=None):
         self.window = tk.Toplevel(root)
         self.window.title("Akasha Brain - Données d’évolution")
         self.window.geometry("1120x660")
         self.window.minsize(900, 540)
         self.window.protocol("WM_DELETE_WINDOW", self.window.withdraw)
         self.registry = registry
+        self.on_project = on_project
         self.data = None
         self.snapshot = {}
         self.busy = False
@@ -140,7 +141,10 @@ class DataWindow:
     def choose_project(self):
         folder = filedialog.askdirectory(parent=self.window, title="Choisir le dossier du projet", mustexist=True)
         if folder:
-            self.open_project(Path(folder))
+            project = Path(folder)
+            self.open_project(project)
+            if self.on_project is not None:
+                self.on_project(project)
 
     def open_project(self, folder):
         try:
