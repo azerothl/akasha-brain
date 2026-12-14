@@ -25,3 +25,46 @@ def test_conflicting_memory_can_be_traced_without_overriding_project_or_vice_ver
     assert any("session-old" in line for line in lines)
     assert any("session-new" in line for line in lines)
     assert not any("Choix proposé" in line for line in lines)
+
+
+def test_late_conflicting_import_and_documentation_are_not_hidden_by_repetitions(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("Use `jest`.\n" * 40, encoding="utf-8")
+    (tmp_path / "README.md").write_text("Run `vitest`.\n", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "check.py").write_text("import pytest\n" * 40 + "import unittest\n", encoding="utf-8")
+
+    result = summarize_project(tmp_path, detailed=True)
+    assert "Consignes · jest [AGENTS.md:1]" in result
+    assert "Documentation · vitest [README.md:1]" in result
+    assert "tests/check.py:41" in result and "tests/check.py:1" in result
+    assert "ne suffisent pas" in result and "Choix proposé" not in result
+    assert result.count("Consignes · jest") == 1
+
+
+def test_partial_test_scan_abstains_without_an_explicit_migration(tmp_path):
+    (tmp_path / "README.md").write_text("Cible de migration acceptée : `jest`.", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    for index in range(33):
+        (tests / f"case{index:02}.py").write_text(
+            "import pytest" if index < 32 else "import unittest", encoding="utf-8"
+        )
+    result = summarize_project(tmp_path, detailed=True)
+    assert "Échantillon incomplet" in result and "Choix proposé" not in result
+    assert "Migration acceptée ·" not in result
+    assert "Convention de test" not in summarize_project(tmp_path)
+
+    accepted = summarize_project(tmp_path, detailed=True, accepted_migration=Evidence("jest", "operator:1"))
+    assert "Choix proposé · jest" in accepted and "Échantillon incomplet" in accepted
+    assert "Migration acceptée · jest [operator:1]" in accepted
+
+
+def test_unreadable_test_does_not_count_as_agreement(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("Use `jest`.\n", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "a.py").write_text("import pytest", encoding="utf-8")
+    (tests / "b.py").write_bytes(b"\xff")
+    result = summarize_project(tmp_path, detailed=True)
+    assert "Échantillon incomplet" in result and "Choix proposé" not in result

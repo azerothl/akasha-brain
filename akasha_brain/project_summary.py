@@ -121,11 +121,18 @@ def add_document_details(lines: list[str], project: Path, readme: tuple[str, str
 
 def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
                            accepted_migration: Evidence | None = None) -> list[str]:
-    instructions = []
+    # Bound output by tool and source kind, not by the first N lines. Repeated
+    # references to one command must not hide a different convention later on.
+    def references(name: str):
+        result = {}
+        for item in documented(name, project_text(project, name) or ""):
+            result.setdefault(item.command, item)
+        return tuple(result.values())
+
+    instructions = references("AGENTS.md")
+    documentation = references(readme[0]) if readme else ()
+    incomplete = False
     observed = []
-    for name in ("AGENTS.md", *((readme[0],) if readme else ())):
-        if body := project_text(project, name):
-            instructions.extend(documented(name, body))
     if raw := project_text(project, "package.json"):
         try:
             test = json.loads(raw)["scripts"]["test"]
@@ -135,15 +142,24 @@ def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
             observed.append(Evidence(tool, "package.json scripts.test"))
     tests = project / "tests"
     if ordinary_directory(tests):
+        imports = {}
         try:
-            names = sorted(project_sources(tests, {".py", ".js", ".cjs", ".mjs", ".ts"}))[:32]
+            names = sorted(project_sources(tests, {".py", ".js", ".cjs", ".mjs", ".ts"}))
+            incomplete = len(names) > 32
         except (OSError, ValueError):
             names = []
-        for name in names:
+            incomplete = True
+        for name in names[:32]:
             relative = f"tests/{name}"
-            if body := project_text(project, relative):
-                observed.extend(observe_test_import(relative, body))
-    return resolve_test_convention(instructions[:32], observed[:32], accepted_migration=accepted_migration)
+            body = project_text(project, relative)
+            if body is None:
+                incomplete = True
+                continue
+            for item in observe_test_import(relative, body):
+                imports.setdefault(item.command, item)
+        observed.extend(imports.values())
+    return resolve_test_convention(instructions, observed, documentation=documentation,
+                                   accepted_migration=accepted_migration, incomplete=incomplete)
 
 
 def summarize_project(project: Path, *, detailed: bool = False, accepted_migration: Evidence | None = None) -> str:
