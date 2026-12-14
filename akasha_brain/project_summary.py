@@ -7,8 +7,9 @@ import tomllib
 
 from .project import CODE_FILE_LIMIT, project_file, project_input
 from .project_check import ordinary_directory, project_sources
-from .project_code_summary import explain_project_code
+from .project_code_summary import LEXERS, explain_project_code
 from .project_common import ProjectError
+from .project_instruction_policy import Evidence, command, documented, observe_test_import, resolve_test_convention
 
 MANIFESTS = (
     ("package.json", "JavaScript ou TypeScript", json.loads, None),
@@ -118,7 +119,53 @@ def add_document_details(lines: list[str], project: Path, readme: tuple[str, str
         lines.append("\nDossiers présents · " + ", ".join(directories))
 
 
-def summarize_project(project: Path, *, detailed: bool = False) -> str:
+def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
+                           accepted_migration: Evidence | None = None) -> list[str]:
+    # Bound output by tool and source kind, not by the first N lines. Repeated
+    # references to one command must not hide a different convention later on.
+    def references(name: str):
+        result = {}
+        for item in documented(name, project_text(project, name) or ""):
+            result.setdefault(item.command, item)
+        return tuple(result.values())
+
+    instructions = references("AGENTS.md")
+    documentation = references(readme[0]) if readme else ()
+    incomplete = False
+    observed = []
+    if raw := project_text(project, "package.json"):
+        try:
+            test = json.loads(raw)["scripts"]["test"]
+        except (ValueError, KeyError, TypeError):
+            test = None
+        if isinstance(test, str) and (tool := command(test)):
+            observed.append(Evidence(tool, "package.json scripts.test"))
+    tests = project / "tests"
+    if ordinary_directory(tests):
+        imports = {}
+        try:
+            names = sorted(project_sources(tests, {".py", *LEXERS}))
+            incomplete = len(names) > 32
+        except (OSError, ValueError):
+            names = []
+            incomplete = True
+        for name in names[:32]:
+            relative = f"tests/{name}"
+            body = project_text(project, relative)
+            if body is None:
+                incomplete = True
+                continue
+            try:
+                for item in observe_test_import(relative, body):
+                    imports.setdefault(item.command, item)
+            except (SyntaxError, ValueError, RecursionError):
+                incomplete = True
+        observed.extend(imports.values())
+    return resolve_test_convention(instructions, observed, documentation=documentation,
+                                   accepted_migration=accepted_migration, incomplete=incomplete)
+
+
+def summarize_project(project: Path, *, detailed: bool = False, accepted_migration: Evidence | None = None) -> str:
     lines = [f"Résumé {'détaillé ' if detailed else ''}du projet {project.name}"]
     description = ""
     readme_source = None
@@ -168,5 +215,6 @@ def summarize_project(project: Path, *, detailed: bool = False) -> str:
         code = explain_project_code(project)
         if code:
             lines.extend(("\nParcours observés dans le code", *code))
+        lines.extend(project_test_convention(project, readme_source, accepted_migration=accepted_migration))
         add_document_details(lines, project, readme_source, description)
     return "\n".join(lines)
