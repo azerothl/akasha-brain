@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from hashlib import sha256
+from itertools import islice
 import json
 from pathlib import Path
 import re
@@ -112,15 +113,19 @@ class ConversationMemory(MemoryStore):
         return scope
 
     def records(self, control, db, scope: str, now: datetime, policy: dict, *, as_of: datetime,
-                preferred_key: str = ""):
-        # Keep revisions of each key newest first. A named fact must precede incidental
-        # mentions before recall applies its limit, without promoting an older revision.
-        order = "created_at DESC, rowid DESC"
-        if preferred_key:
-            order = "(json_extract(payload, '$.key') = :preferred) DESC, " + order
-        rows = db.execute("""
-            SELECT id FROM memory_items WHERE scope = :scope AND kind = :kind AND created_at <= :as_of
-            ORDER BY """ + order, {"scope": scope, "kind": KIND, "as_of": stamp(as_of), "preferred": preferred_key})
+                exact_key: str = ""):
+        sql = "SELECT id FROM memory_items WHERE scope = :scope AND kind = :kind AND created_at <= :as_of"
+        params = {"scope": scope, "kind": KIND, "as_of": stamp(as_of)}
+        if exact_key:
+            # encode() puts the key first. Skip JSON decoding only for a definite
+            # prefix mismatch; other layouts and escaped keys use the parser.
+            params.update(prefix='{"key": ' + json.dumps(exact_key, ensure_ascii=False), key=exact_key)
+            sql += r"""
+                AND (substr(payload, 1, length(:prefix)) = :prefix
+                     OR payload NOT GLOB '{"key": "*'
+                     OR instr(substr(payload, 1, length(:prefix)), '\'))
+                AND json_extract(payload, '$.key') = :key"""
+        rows = db.execute(sql + " ORDER BY created_at DESC, rowid DESC", params)
         for row in rows:
             try:
                 current = self.require(control, db, row["id"], scope=scope, now=now, policy=policy)
@@ -163,19 +168,28 @@ class ConversationMemory(MemoryStore):
         with self.access() as (control, db):
             now = self.clock()
             valid = stamp(valid_at or now)
-            next_revision = {}
-            result = []
-            for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now,
-                                     preferred_key=query):
-                key = fact["key"]
-                valid_to = next_revision.get(key)
-                next_revision[key] = fact["valid_from"]
-                if fact["valid_from"] <= valid and (valid_to is None or valid < valid_to) and (
-                    query in key or query in fact["value"].casefold()
-                ):
-                    result.append({**fact, "valid_to": valid_to, "scope": scope})
-                    if len(result) == LIMIT:
-                        break
+
+            def matches(exact_key=""):
+                next_revision = {}
+                for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now,
+                                         exact_key=exact_key):
+                    key = fact["key"]
+                    valid_to = next_revision.get(key)
+                    next_revision[key] = fact["valid_from"]
+                    if fact["valid_from"] <= valid and (valid_to is None or valid < valid_to) and (
+                        query in key or query in fact["value"].casefold()
+                    ):
+                        yield {**fact, "valid_to": valid_to, "scope": scope}
+
+            # Use the chronological index first. Only a full page of partial matches
+            # can hide an exact name. In that case replay just its revision history.
+            result = list(islice(matches(), LIMIT))
+            if query:
+                result.sort(key=lambda fact: fact["key"] != query)
+                if len(result) == LIMIT and result[0]["key"] != query:
+                    exact = next(matches(query), None)
+                    if exact is not None:
+                        return [exact, *result[:-1]]
             return result
 
     def forget(self, sessions: SessionStore, session: SessionId, name: str, *, project: Path | None = None) -> dict:
