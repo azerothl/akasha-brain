@@ -1,10 +1,8 @@
-import gc
 import os
 from concurrent.futures import Future
 from pathlib import WindowsPath
 import stat
 import subprocess
-import tkinter as tk
 from types import SimpleNamespace
 
 import pytest
@@ -151,16 +149,7 @@ def test_git_adapters_are_literal_and_read_only(tmp_path):
         inspect_git(tmp_path, "status")
 
 
-@pytest.fixture
-def finalize_tk_on_main_thread():
-    yield
-    # The pane and its callbacks form cycles. Wait for the test frame to
-    # release them, then dispose Tk variables here, not in a later worker.
-    gc.collect()
-
-
-@pytest.mark.usefixtures("finalize_tk_on_main_thread")
-def test_windows_conversation_offers_diff_before_effect(tmp_path):
+def test_windows_conversation_offers_diff_before_effect(tmp_path, tk_window):
     project = tmp_path / "selected"
     project.mkdir()
     file = project / "config.txt"
@@ -172,21 +161,17 @@ def test_windows_conversation_offers_diff_before_effect(tmp_path):
         future.set_result(work())
         return future
 
-    root = tk.Tk()
-    root.withdraw()
-    try:
-        pane = ConversationPane(root, None, None, None, None,
-                                SimpleNamespace(directory=tmp_path / "runs", submit_project=submit,
-                                                scheduler=SimpleNamespace(submit=submit)),
-                                project=project, review_prepared=lambda *args: reviews.append(args))
-        pane.entry_set('Cherche "ancienne_url" dans config.txt et remplace-la par "nouvelle_url"')
-        pane.send()
-        pane.poll_project()
-        assert "nouvelle_url" in pane.proposal.diff and pane.action == "review_prepared"
-        assert file.read_text(encoding="utf-8") == "url=ancienne_url"
-        pane.confirm_action()
-        assert len(reviews) == 1
-        preview_proposal(*reviews[0]).apply(True)
-        assert file.read_text(encoding="utf-8") == "url=nouvelle_url"
-    finally:
-        root.destroy()
+    tk_window.withdraw()
+    pane = ConversationPane(tk_window, None, None, None, None,
+                            SimpleNamespace(directory=tmp_path / "runs", submit_project=submit,
+                                            scheduler=SimpleNamespace(submit=submit)),
+                            project=project, review_prepared=lambda *args: reviews.append(args))
+    pane.entry_set('Cherche "ancienne_url" dans config.txt et remplace-la par "nouvelle_url"')
+    pane.send()
+    pane.poll_project()
+    assert "nouvelle_url" in pane.proposal.diff and pane.action == "review_prepared"
+    assert file.read_text(encoding="utf-8") == "url=ancienne_url"
+    pane.confirm_action()
+    assert len(reviews) == 1
+    preview_proposal(*reviews[0]).apply(True)
+    assert file.read_text(encoding="utf-8") == "url=nouvelle_url"
