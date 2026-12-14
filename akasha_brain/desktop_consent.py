@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import re
-from unicodedata import normalize
-
 ACCEPT = frozenset({
-    "autoriser", "autorise", "oui", "ok", "accepter", "accepte", "daccord", "d accord",
+    "autoriser", "autorise", "oui", "ok", "accepter", "accepte", "daccord", "d accord", "d'accord",
 })
 REFUSE = frozenset({"refuser", "refuse", "non"})
 CANCEL = frozenset({"annule", "annuler"})
@@ -14,8 +11,10 @@ CANCEL = frozenset({"annule", "annuler"})
 
 def parse_consent_reply(request: str) -> str | None:
     """Return ``accept``, ``refuse``, ``cancel``, or ``None`` for free text."""
-    folded = normalize("NFKD", request.strip().casefold()).encode("ascii", "ignore").decode()
-    phrase = " ".join(re.findall(r"[a-z0-9]+", folded))
+    # Never discard a question, a negation in another script or a qualifying emoji.
+    phrase = request.strip().casefold().replace("’", "'")
+    if phrase.endswith((".", "!")):
+        phrase = phrase[:-1].rstrip()
     if phrase in CANCEL:
         return "cancel"
     if phrase in REFUSE:

@@ -15,6 +15,17 @@ def test_consent_reply_accepts_french_synonyms_and_ignores_free_text():
     assert parse_consent_reply("Vérifie ce projet") is None
 
 
+@pytest.mark.parametrize("reply", ["oui ?", "OK...", "ok 不", "oui ❌", "oui / non", "« ok »", "oui\nnon"])
+def test_consent_does_not_discard_qualifiers_or_questions(reply):
+    assert parse_consent_reply(reply) is None
+
+
+def test_consent_preserves_simple_spoken_and_typographic_variants():
+    assert parse_consent_reply(" D’accord ! ") == "accept"
+    assert parse_consent_reply("OUI.") == "accept"
+    assert parse_consent_reply("Non !") == "refuse"
+
+
 def test_conversation_routes_to_known_flows_and_clarifies_other_requests():
     assert route_request("Pouvez-vous réparer les Notes ?") == "notes"
     assert route_request("Prépare une proposition pour mon projet.") == "project"

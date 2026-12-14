@@ -624,7 +624,8 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
         if chosen:
             self.select_project(Path(chosen).resolve(), remember=True)
             self.change = self.test_file = None
-            self.dismiss_offer()
+            if self.audio_decision is None:
+                self.dismiss_offer()
         return bool(chosen)
 
     def select_project(self, project, *, remember=False):
@@ -640,11 +641,12 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
                 self.intent_cancel.set()
             self.answer_audio("cancel")
             self.project = project
-            self.pending_gap = None
-            self.pending_move = None
+            self.pending_gap = self.pending_move = self.pending_image = None
+            self.change = self.test_file = None
             self.inspection = self.check_result = self.test_plan = None
             self.last_summary_project = None
-            if self.action in {"run_project_check", "apply_folder_move"}:
+            if self.action in {"run_project_check", "apply_folder_move", "prepare_replacement",
+                               "prepare_gap_proposal", "download_image_artifact"}:
                 self.dismiss_offer()
             self.update_project_label()
         if self.session_store is not None:
@@ -676,7 +678,7 @@ class ConversationPane(ConversationComposer, ConversationConsent, GeneralSkills)
         if include_notes:
             message += "\nLe banc de démonstration est aussi disponible avec « Lance le banc Notes »."
         self.add("Akasha", message)
-        if self.project is None:
+        if self.project is None and not self.consent_pending():
             self.offer("Choisir un projet…", "choose_project")
 
     def request_intent(self, request, *, turn=0, refine_summary=False, image_consent=None, web_review=None):

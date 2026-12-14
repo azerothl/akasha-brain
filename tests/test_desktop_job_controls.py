@@ -89,6 +89,30 @@ def test_switch_session_restores_controls_even_if_the_voice_panel_is_hidden():
     current.entry_append.assert_not_called()
 
 
+def test_help_cannot_replace_a_pending_approval():
+    pane = ConversationPane.__new__(ConversationPane)
+    pane.project = pane.session_store = pane.communication = pane.audio_decision = None
+    pane.action = "read_web"
+    pane.add, pane.offer = Mock(), Mock()
+    pane.show_capabilities(True)
+    pane.add.assert_called_once()
+    pane.offer.assert_not_called()
+
+
+def test_project_change_from_tools_invalidates_the_pending_replacement(tmp_path):
+    pane = ConversationPane.__new__(ConversationPane)
+    pane.project = tmp_path / "first"
+    pane.reader, pane.voice = Mock(), Mock()
+    pane.confirm, pane.refuse = Mock(), Mock()
+    pane.update_project_label = Mock()
+    pane.session_store = pane.intent_job = pane.audio_decision = None
+    pane.action = "prepare_replacement"
+    pane.change, pane.test_file = object(), "check.py"
+    pane.select_project(tmp_path / "second")
+    assert pane.change is pane.test_file is pane.action is None
+    pane.confirm.pack_forget.assert_called_once()
+
+
 def test_web_replay_uses_the_nested_send_button():
     pane = Mock()
     pane.entry.master.winfo_children.return_value = []

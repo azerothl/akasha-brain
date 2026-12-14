@@ -73,6 +73,10 @@ def test_desktop_confirms_before_collecting_and_reuses_url_only_in_current_pane(
     assert pane.pending_intent is None
     assert pane.pending_web.target.url == CHANNEL
     assert pane.action == "read_web"
+    review = pane.pending_web
+    pane.entry.get.return_value = "oui ?"
+    pane.send()
+    assert pane.action == "read_web" and pane.pending_web is review
     collected.assert_not_called()
     pane.confirm_action()
     pane.poll_intent()
