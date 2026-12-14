@@ -33,7 +33,7 @@ def verify(project, runs):
                                 project=project, review_prepared=None)
         for label in ("Transcription · GPU\n", "Transcription · GPU à chaud\n"):
             start = time.perf_counter()
-            pane.entry.insert(0, "Transcris "+sample)
+            pane.entry_set("Transcris "+sample)
             pane.send()
             while pane.intent_job and time.perf_counter()-start < 300:
                 window.update()
