@@ -8,7 +8,7 @@ from time import perf_counter_ns
 
 from akasha_brain.memory import NotesMemory
 from akasha_brain.memory_workflows import WorkflowLibrary
-from akasha_brain.workflow_topology import Node, SimulationResult, replay
+from akasha_brain.workflow_topology import Node, SimulationResult, bind_topology, replay
 
 BINDINGS = {
     "observe": Node("notes.form_ocr", "1.0.0", "model", "rapidocr-onnxruntime", 250),
@@ -39,10 +39,11 @@ def measure(library):
         replay_times = []
         for _ in range(10):
             start = perf_counter_ns()
-            topology = library.bind_topology(pattern, nodes, allowed=allowed)
+            topology = bind_topology(library, pattern, nodes, allowed=allowed)
             compile_times.append((perf_counter_ns() - start) / 1e6)
             run = replay(topology, synthetic)
-            assert run["status"] == "verified" and run["estimated_execution_ms"] == expected
+            if run["status"] != "verified" or run["estimated_execution_ms"] != expected:
+                raise RuntimeError(f"Unexpected replay result for {family}")
             replay_times.append(run["observed_replay_ms"])
         results[family] = {"pattern": pattern, "configured_nodes": len(nodes), "runs": 10,
                            "compile_ms_median": round(median(compile_times), 3),
