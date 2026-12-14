@@ -68,3 +68,52 @@ def test_unreadable_test_does_not_count_as_agreement(tmp_path):
     (tests / "b.py").write_bytes(b"\xff")
     result = summarize_project(tmp_path, detailed=True)
     assert "Échantillon incomplet" in result and "Choix proposé" not in result
+
+
+def test_examples_inside_comments_and_strings_are_not_imported(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("Use `pytest`.\n", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "check.py").write_text('"""Example:\nimport unittest\n"""\nassert True\n', encoding="utf-8")
+    (tests / "check.js").write_text(
+        "/*\nimport { test } from 'vitest';\n*/\n"
+        "const example = `\nimport test from 'node:test';\n`;\n", encoding="utf-8"
+    )
+    result = summarize_project(tmp_path, detailed=True)
+    assert "Convention de test" not in result and "Choix proposé" not in result
+
+
+def test_multiline_typescript_import_preserves_its_start_line_and_prevents_false_choice(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("Use `vitest`.", encoding="utf-8")
+    (tmp_path / "package.json").write_text('{"scripts":{"test":"jest"}}', encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "check.ts").write_text(
+        "// Header\nimport {\n describe, test\n} from 'vitest';\n", encoding="utf-8"
+    )
+    result = summarize_project(tmp_path, detailed=True)
+    assert "vitest [tests/check.ts:2]" in result
+    assert "ne suffisent pas" in result and "Choix proposé" not in result
+
+
+def test_python_aliases_and_unparseable_modules_do_not_hide_uncertainty(tmp_path):
+    (tmp_path / "README.md").write_text("Use `jest`.", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "check.py").write_text("import os, pytest as p\n", encoding="utf-8")
+    (tests / "invalid.py").write_text("from unittest import (\n", encoding="utf-8")
+    result = summarize_project(tmp_path, detailed=True)
+    assert "pytest [tests/check.py:1]" in result
+    assert "Échantillon incomplet" in result and "Choix proposé" not in result
+
+
+def test_commonjs_ignores_member_calls_and_identifies_the_actual_module(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("Use `jest`.", encoding="utf-8")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "check.cjs").write_text(
+        "service.require('vitest');\nconst test = require('node:test');", encoding="utf-8"
+    )
+    result = summarize_project(tmp_path, detailed=True)
+    assert "node --test [tests/check.cjs:2]" in result
+    assert "Choix proposé · node --test" in result

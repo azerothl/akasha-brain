@@ -1,3 +1,4 @@
+import gc
 import os
 from concurrent.futures import Future
 from pathlib import WindowsPath
@@ -150,6 +151,15 @@ def test_git_adapters_are_literal_and_read_only(tmp_path):
         inspect_git(tmp_path, "status")
 
 
+@pytest.fixture
+def finalize_tk_on_main_thread():
+    yield
+    # The pane and its callbacks form cycles. Wait for the test frame to
+    # release them, then dispose Tk variables here, not in a later worker.
+    gc.collect()
+
+
+@pytest.mark.usefixtures("finalize_tk_on_main_thread")
 def test_windows_conversation_offers_diff_before_effect(tmp_path):
     project = tmp_path / "selected"
     project.mkdir()

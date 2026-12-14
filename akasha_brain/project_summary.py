@@ -7,7 +7,7 @@ import tomllib
 
 from .project import CODE_FILE_LIMIT, project_file, project_input
 from .project_check import ordinary_directory, project_sources
-from .project_code_summary import explain_project_code
+from .project_code_summary import LEXERS, explain_project_code
 from .project_common import ProjectError
 from .project_instruction_policy import Evidence, command, documented, observe_test_import, resolve_test_convention
 
@@ -144,7 +144,7 @@ def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
     if ordinary_directory(tests):
         imports = {}
         try:
-            names = sorted(project_sources(tests, {".py", ".js", ".cjs", ".mjs", ".ts"}))
+            names = sorted(project_sources(tests, {".py", *LEXERS}))
             incomplete = len(names) > 32
         except (OSError, ValueError):
             names = []
@@ -155,8 +155,11 @@ def project_test_convention(project: Path, readme: tuple[str, str] | None, *,
             if body is None:
                 incomplete = True
                 continue
-            for item in observe_test_import(relative, body):
-                imports.setdefault(item.command, item)
+            try:
+                for item in observe_test_import(relative, body):
+                    imports.setdefault(item.command, item)
+            except (SyntaxError, ValueError, RecursionError):
+                incomplete = True
         observed.extend(imports.values())
     return resolve_test_convention(instructions, observed, documentation=documentation,
                                    accepted_migration=accepted_migration, incomplete=incomplete)
