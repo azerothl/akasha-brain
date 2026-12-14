@@ -4,8 +4,10 @@ from collections.abc import Callable
 import anyio
 import json
 from pathlib import Path
+from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 from threading import Event, Lock
+from time import sleep
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -15,16 +17,52 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, StrictBool
 
-from bench.run_guided_repair import write_report
+from bench.run_guided_repair import write_report as publish_report
 from contracts.akasha_contracts.errors import ErrorCode
 
 from .desktop_tasks import NotesTasks
 from .document_candidate import build as build_document, execute as execute_document
 from .project import CODE_FILE_LIMIT, inspect_code, prepare, prepare_text, preview_proposal, project_file
+from .project import check_current, expected_files, matches_application, validated_manifest
+from .project_approval import action_key, application_state, expired
 from .project_common import ProjectError, digest, project_scope
 from .project_cli import inspect_git, search_project, status as cli_status
 from . import meeting_minutes, whisper_pilot, whisper_recovery
 from .planning import PlanningError
+
+
+def write_report(folder: Path, report: dict) -> None:
+    # On Windows another process reading the old status may briefly block
+    # atomic replacement. Never rerun the sandbox or publish a partial file.
+    for delay in (0.01, 0.03, 0.1, 0.25, 0.5):
+        try:
+            publish_report(folder, report)
+            return
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33):
+                raise
+            sleep(delay)
+    publish_report(folder, report)
+
+
+def pilot_state(project: Path, review, report: dict) -> str:
+    """Read the actual effect without ever renewing or replaying an approval."""
+    encoded = (review.proposal / "proposal.json").read_bytes()
+    manifest = validated_manifest(encoded)
+    if (digest(encoded) != review.approval_sha256 or review.operation != "replace" or not review.test
+            or manifest["validation"] != report.get("validation")
+            or manifest["validation"].get("guest_exit_code") != 0x4700):
+        raise ToolError("Le pilote exige un remplacement validé dans Windows Sandbox.")
+    if application_state(review.proposal, action_key(manifest)) is not None:
+        expected, absent = expected_files(manifest)
+        return "applied" if matches_application(project, expected, absent) else "application_in_doubt"
+    if expired(review.approval_expires_at):
+        return "expired"
+    try:
+        check_current(project, manifest)
+    except ProjectError:
+        return "stale_target"
+    return "awaiting_approval"
 
 
 class DownloadConsent(BaseModel):
@@ -32,7 +70,7 @@ class DownloadConsent(BaseModel):
 
 
 def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, *,
-                           qualification_file: str | None = None) -> None:
+                           qualification_file: str | None = None, host_pilot: bool = False) -> None:
     project = project.resolve(strict=True)
     scope = project_scope(project)
     directory = (tasks.directory / "projects").resolve()
@@ -69,7 +107,7 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             require_project()
             return result
 
-    if whisper_pilot.configured():
+    if not host_pilot and whisper_pilot.configured():
         audio_access = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
 
         async def transcript(file: str, ctx: Context) -> dict[str, Any]:
@@ -131,9 +169,21 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             if "guest_exit_code" in error.error.details:
                 detail["guest_exit_code"] = error.error.details["guest_exit_code"]
             result = {"status": "failed", "error": detail}
-        except (OSError, RuntimeError, ValueError, ToolError):
+        except TimeoutExpired as error:
+            detail = {
+                "code": ErrorCode.ENVIRONMENT_OBSERVATION_FAILED.value,
+                "message": "Windows Sandbox indisponible. Une commande de validation a dépassé son délai.",
+                "timeout_s": error.timeout,
+            }
+            if isinstance(error.cmd, (list, tuple)) and len(error.cmd) >= 2:
+                executable, operation = error.cmd[:2]
+                if executable == "wsb.exe" and operation in ("list", "start", "connect", "share", "exec", "stop"):
+                    detail["sandbox_operation"] = operation
+            result = {"status": "failed", "error": detail}
+        except Exception as error:
             result = {"status": "failed", "error": {"code": ErrorCode.ENVIRONMENT_OBSERVATION_FAILED.value,
-                                                   "message": "La préparation dans Windows Sandbox a échoué."}}
+                                                   "message": "La préparation dans Windows Sandbox a échoué.",
+                                                   "error_type": type(error).__name__}}
         else:
             result = {key: proposal[key] for key in ("status", "validation", "wall_s")}
         with lock:
@@ -192,7 +242,7 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
             raise ToolError("Le fichier cible, le test et les entrées doivent avoir des chemins distincts.")
         runtime = tasks.runtime
         if runtime is None or not (runtime / "python.exe").is_file():
-            raise ToolError("Configurez le dossier Python portable pour préparer un projet.")
+            raise ToolError("Windows Sandbox indisponible. Configurez le dossier Python portable pour préparer un projet.")
         with lock:
             if active is not None and not active.done():
                 raise ToolError("Une préparation de projet est déjà en cours.")
@@ -223,11 +273,20 @@ def register_project_tools(server: MCPServer, tasks: NotesTasks, project: Path, 
                 raise ToolError("Identifiant de proposition inconnu.") from error
             if record.pop("scope", None) != scope:
                 raise ToolError("Identifiant de proposition inconnu.")
+            if host_pilot:
+                record["project_path"] = str(project)
             if record["status"] == "awaiting_approval":
                 review = preview_proposal(project, proposal)
+                if host_pilot:
+                    record["application_status"] = pilot_state(project, review, record)
                 record.update(proposal_path=str(review.proposal), file=review.target, test=review.test,
                               verified_diff=review.diff, diff_sha256=digest(review.diff.encode("utf-8")),
                               approval_expires_at=review.approval_expires_at.isoformat())
             return {"proposal_id": str(proposal_id), **record}
 
         return read_project(read)
+
+    if host_pilot:
+        for name in ("project_find_text", "project_search", "project_git", "project_cli_status",
+                     "project_prepare_text"):
+            server.remove_tool(name)
