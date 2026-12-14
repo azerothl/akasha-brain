@@ -17,7 +17,7 @@ OPERATION_TITLES = {"replace": "Aperçu du diff", "create": "Création d’un fi
 
 
 class ReviewWindow:
-    def __init__(self, root, project: Path | None, proposal: Path | None):
+    def __init__(self, root, project: Path | None, proposal: Path | None, on_project=None):
         self.window = tk.Toplevel(root)
         self.window.title("Akasha Brain - Proposition du projet")
         self.window.geometry("1120x690")
@@ -25,6 +25,7 @@ class ReviewWindow:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.project = project
         self.proposal = proposal
+        self.on_project = on_project
         self.review: ProposalReview | None = None
         self.approved = tk.BooleanVar(self.window)
         self.approved_operation = tk.BooleanVar(self.window)
@@ -108,6 +109,8 @@ class ReviewWindow:
         chosen = filedialog.askdirectory(parent=self.window, title="Choisir le dossier du projet", mustexist=True)
         if chosen:
             self.project = Path(chosen)
+            if self.on_project is not None:
+                self.on_project(self.project)
             self.load()
 
     def choose_proposal(self):
