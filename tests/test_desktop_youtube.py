@@ -1,8 +1,6 @@
 from datetime import date, timedelta
-import gc
 import json
 import sys
-import tkinter as tk
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -15,7 +13,7 @@ from bench.run_g13_youtube import replay
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Rejeu Tk avec le coffre Windows")
-def test_desktop_youtube_consent_reports_isolation_and_revocation(tmp_path, monkeypatch):
+def test_desktop_youtube_consent_reports_isolation_and_revocation(tmp_path, monkeypatch, tk_window):
     channel = "UC" + "X" * 22
     client = tmp_path / "oauth.json"
     client.write_text(json.dumps({"installed": {"client_id": "fixture.apps.googleusercontent.com"}}), encoding="utf8")
@@ -49,14 +47,7 @@ def test_desktop_youtube_consent_reports_isolation_and_revocation(tmp_path, monk
         return 200, json.dumps(response).encode()
 
     monkeypatch.setattr(oauth, "https", https)
-    # Finaliser les objets Tk des tests précédents sur le fil principal avant le rejeu.
-    gc.collect()
-    root = tk.Tk()
-    try:
-        result = replay(root, tmp_path / "runs", client, channel, end)
-    finally:
-        root.destroy()
-        gc.collect()
+    result = replay(tk_window, tmp_path / "runs", client, channel, end)
     assert result["status"] == "passed"
     assert result["complete"]["views"] == 560 and result["complete"]["watch_minutes"] == 140
     assert result["partial"]["days_returned"] == 26

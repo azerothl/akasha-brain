@@ -97,32 +97,18 @@ def test_expired_artifact_consent_is_rejected():
         voice.VoiceRequest(None).approve(SimpleNamespace(expires_at="2000-01-01T00:00:00+00:00"))
 
 
-@pytest.fixture(scope="module")
-def tk_root():
-    import tkinter as tk
-
-    root = tk.Tk()
-    root.withdraw()
-    yield root
-    root.destroy()
-
-
 @pytest.fixture
-def desktop(tmp_path, tk_root):
-    import tkinter as tk
+def desktop(tmp_path, tk_window):
     from akasha_brain.desktop_sessions import ConversationWorkspace
     from akasha_brain.desktop_tasks import NotesTasks
 
-    window = tk.Toplevel(tk_root)
+    window = tk_window
     tasks = NotesTasks(tmp_path / "runs", None, None, False)
     project = tmp_path / "project"
     project.mkdir()
     workspace = ConversationWorkspace(window, None, None, None, None, tasks, project=project, review_prepared=None)
     window.update()
-    try:
-        yield window, workspace
-    finally:
-        window.destroy()
+    return window, workspace
 
 
 def test_microphone_requires_consent_handles_device_refusal_and_cancels(desktop, monkeypatch):
