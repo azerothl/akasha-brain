@@ -1,6 +1,8 @@
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import sqlite3
 import subprocess
 import sys
 
@@ -311,3 +313,118 @@ memory.record(sessions, SessionId(UUID(sys.argv[2])), "color", "blue")
     memory.record(sessions, session, "material", "wood")
     assert memory.capture_status() == {"events": 1, "last_sequence": 3, "integrity": True}
     assert [entry["name"] for entry in memory.recall(sessions, session, "legacy")] == ["legacy"]
+
+
+def test_exact_mutations_bound_unrelated_history_checks(tmp_path, monkeypatch):
+    store = SessionStore(tmp_path / "sessions.sqlite")
+    first, second = store.create(), store.create()
+    memory = ConversationMemory.from_sessions(store)
+    initial = memory.record(store, first, "Éditeur", "ancien")
+    # Keep an older escaped spelling, plus a page of more recent partial matches.
+    with memory.access() as (_, db):
+        text, = db.execute("SELECT payload FROM memory_items WHERE id = ?", (initial,)).fetchone()
+        db.execute("UPDATE memory_items SET payload = ? WHERE id = ?", (json.dumps(json.loads(text)), initial))
+    others = [memory.record(store, second, f"Éditeur {i}", "Éditeur") for i in range(LIMIT)]
+    checked = set()
+    original = memory.require
+
+    def track(control, db, item_id, **kwargs):
+        checked.add(item_id)
+        return original(control, db, item_id, **kwargs)
+
+    monkeypatch.setattr(memory, "require", track)
+    assert memory.record(store, second, "ÉDITEUR", "ancien") == initial
+    with pytest.raises(MemoryRefusal) as conflict:
+        memory.record(store, second, "éditeur", "nouveau")
+    assert conflict.value.code == "contradiction"
+    current = memory.record(store, second, "éditeur", "nouveau", correction=True)
+    assert checked == {others[-1], initial}
+    checked.clear()
+    assert memory.forget(store, second, "ÉDITEUR") == {"status": "verified", "removed": 2}
+    assert checked == {initial, current}
+    checked.clear()
+    assert memory.forget(store, first, "éditeur")["status"] == "missing"
+    assert not checked
+    assert [item["id"] for item in memory.recall(store, first)] == others[::-1]
+
+
+def test_exact_update_skips_revision_pending_erasure(tmp_path):
+    store = SessionStore(tmp_path / "sessions.sqlite")
+    session = store.create()
+    memory = ConversationMemory.from_sessions(store)
+    initial = memory.record(store, session, "Moteur", "SQLite")
+    revised = memory.record(store, session, "Moteur", "FTS5", correction=True)
+    memory.request_erasure(revised)
+    memory.record(store, session, "Langage", "Python")
+    assert memory.record(store, session, "moteur", "SQLite") == initial
+    with pytest.raises(MemoryRefusal) as conflict:
+        memory.record(store, session, "moteur", "nouveau")
+    assert conflict.value.code == "contradiction"
+    assert memory.finish_erasures()["removed"] == 1
+    assert [entry["id"] for entry in memory.recall(store, session, "moteur")] == [initial]
+
+
+@pytest.mark.parametrize("operation", ["record", "forget"])
+@pytest.mark.parametrize(("damage", "code"), [
+    ("orphan", "missing_object"),
+    ("json", "storage_unverified"),
+    ("created", "storage_unverified"),
+    ("expired", "storage_unverified"),
+    ("retention", "storage_unverified"),
+    ("missing_key", "storage_unverified"),
+    ("marker", "redacted_by_deletion"),
+    ("ledger", "ledger_unverified"),
+])
+def test_exact_mutations_fail_closed_before_changing_a_damaged_scope(tmp_path, operation, damage, code):
+    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    store = SessionStore(tmp_path / "sessions.sqlite", clock=lambda: now)
+    session = store.create()
+    memory = ConversationMemory.from_sessions(store)
+    memory.record(store, session, "Éditeur", "ancien")
+    now += timedelta(days=1)
+    damaged = memory.record(store, session, "Langage", "Python")
+    now += timedelta(days=1)
+    memory.record(store, session, "Récent", "texte")
+
+    if damage == "orphan":
+        # Separate connection simulates a damaged original file, not a permitted app write.
+        with closing(sqlite3.connect(memory.path)) as db, db:
+            db.execute("PRAGMA foreign_keys = OFF")
+            db.execute("INSERT INTO memory_lineage VALUES (?, ?)", (damaged, "missing"))
+    else:
+        with memory.access() as (control, db):
+            if damage == "ledger":
+                control.execute("UPDATE memory_identity SET id = 'unrelated'")
+            elif damage == "created":
+                db.execute("UPDATE memory_items SET created_at = '2026-12-02T28:00:00+00:00' WHERE id = ?", (damaged,))
+            elif damage == "expired":
+                db.execute("UPDATE memory_items SET expires_at = 'illisible' WHERE id = ?", (damaged,))
+            elif damage == "retention":
+                db.execute("UPDATE memory_items SET retention = 'inconnue' WHERE id = ?", (damaged,))
+            elif damage == "marker":
+                control.execute("INSERT INTO memory_erasures VALUES (?, '', '', 0, 1)", (damaged,))
+            else:
+                payload = '{"key": "langage", "name": ' if damage == "json" else '{}'
+                db.execute("UPDATE memory_items SET payload = ? WHERE id = ?", (payload, damaged))
+
+    before = memory.path.read_bytes(), memory.control.read_bytes()
+    with pytest.raises(MemoryRefusal) as failure:
+        if operation == "record":
+            memory.record(store, session, "Éditeur", "nouveau", correction=True)
+        else:
+            memory.forget(store, session, "Éditeur")
+    assert failure.value.code == code
+    assert (memory.path.read_bytes(), memory.control.read_bytes()) == before
+
+
+def test_pending_erasure_takes_priority_over_invalid_deadline(tmp_path):
+    store = SessionStore(tmp_path / "sessions.sqlite")
+    session = store.create()
+    memory = ConversationMemory.from_sessions(store)
+    memory.record(store, session, "Éditeur", "ancien")
+    damaged = memory.record(store, session, "Langage", "Python")
+    memory.request_erasure(damaged)
+    with memory.access() as (_, db):
+        db.execute("UPDATE memory_items SET expires_at = 'illisible' WHERE id = ?", (damaged,))
+    assert memory.forget(store, session, "Éditeur") == {"status": "verified", "removed": 2}
+    assert memory.recall(store, session) == []
