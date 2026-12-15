@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from hashlib import sha256
-from itertools import islice
 import json
 from pathlib import Path
 import re
@@ -42,6 +41,16 @@ def admitted(text: str, limit: int) -> str:
     if rejected:
         raise MemoryRefusal("secret_input", "Les secrets doivent être enregistrés dans le coffre.")
     return text.strip()
+
+
+def _spans_fields(terms: set[str], key: str, value: str) -> bool:
+    # Each field must supply a missing word. Keep punctuation in identifiers
+    # (C and C++ are different), and never combine separate facts.
+    missing = terms.difference(key.split())
+    if not missing or len(missing) == len(terms):
+        return False
+    values = set(value.split())
+    return missing <= values and not terms <= values
 
 
 class ConversationMemory(MemoryStore):
@@ -169,25 +178,37 @@ class ConversationMemory(MemoryStore):
             now = self.clock()
             valid = stamp(valid_at or now)
 
-            def matches(exact_key=""):
+            def visible(exact_key=""):
                 next_revision = {}
                 for fact in self.records(control, db, scope, now, policy, as_of=recorded_as_of or now,
                                          exact_key=exact_key):
                     key = fact["key"]
                     valid_to = next_revision.get(key)
                     next_revision[key] = fact["valid_from"]
-                    if fact["valid_from"] <= valid and (valid_to is None or valid < valid_to) and (
-                        query in key or query in fact["value"].casefold()
-                    ):
+                    if fact["valid_from"] <= valid and (valid_to is None or valid < valid_to):
                         yield {**fact, "valid_to": valid_to, "scope": scope}
 
-            # Use the chronological index first. Only a full page of partial matches
-            # can hide an exact name. In that case replay just its revision history.
-            result = list(islice(matches(), LIMIT))
+            # A literal match anywhere wins over every split match. Keep a
+            # bounded fallback during the same scan, only until the first hit.
+            terms = set(query.split())
+            result, fallback = [], []
+            for fact in visible():
+                key, value = fact["key"], fact["value"].casefold()
+                if query in key or query in value:
+                    result.append(fact)
+                    if len(result) == LIMIT:
+                        break
+                elif not result and len(terms) > 1 and len(fallback) < LIMIT and _spans_fields(terms, key, value):
+                    fallback.append(fact)
+            if not result:
+                return fallback
+
+            # Only a full page of partial matches can hide an exact name.
+            # In that case replay just its revision history.
             if query:
                 result.sort(key=lambda fact: fact["key"] != query)
                 if len(result) == LIMIT and result[0]["key"] != query:
-                    exact = next(matches(query), None)
+                    exact = next(visible(query), None)
                     if exact is not None:
                         return [exact, *result[:-1]]
             return result

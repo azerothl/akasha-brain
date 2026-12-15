@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from akasha_brain.conversation_memory import LIMIT, ConversationMemory
+from akasha_brain.conversation_memory import COMMAND, LIMIT, ConversationMemory, dispatch
 from akasha_brain.conversation_sessions import SessionStore
 from akasha_brain.conversation_vault import SessionVault
 from akasha_brain.memory_backup import archive_path, backup, restore
@@ -51,6 +51,62 @@ def test_explicit_admission_scope_bitemporality_restart_and_erasure(tmp_path):
     with memory.access() as (control, db):
         assert control.execute("SELECT COUNT(*) FROM memory_erasures WHERE verified = 1").fetchone()[0] == 2
         assert "pytest" not in json.dumps([row[0] for row in db.execute("SELECT payload FROM memory_items")])
+
+
+def test_recall_across_name_and_value_uses_one_visible_revision(tmp_path):
+    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    store = SessionStore(tmp_path / "sessions.sqlite", clock=lambda: now)
+    first, second = store.create(), store.create()
+    project = tmp_path / "app"
+    project.mkdir()
+    store.bind_project(first, project)
+    store.bind_project(second, project)
+    memory = ConversationMemory.from_sessions(store)
+    memory.record(store, first, "Moteur personnel", "FTS5")
+    memory.record(store, first, "Documentation", "FTS5", project=project)
+    old = memory.record(store, first, "Moteur de recherche", "SQLite", project=project)
+    before = now
+    now += timedelta(minutes=1)
+    current = memory.record(store, first, "Moteur de recherche", "FTS5 hybride", project=project, correction=True)
+
+    store = SessionStore(store.path, clock=lambda: now)
+    memory = ConversationMemory.from_sessions(store)
+
+    def ids(query, **dates):
+        return [fact["id"] for fact in memory.recall(store, second, query, project=project, **dates)]
+
+    assert ids("moteur  FTS5") == ids("hybride FTS5 MOTEUR") == [current]
+    assert ids("Moteur SQLite") == ids("Moteur SQLite FTS5") == []
+    assert ids("Moteur FTS5", valid_at=before) == ids("Moteur FTS5", recorded_as_of=before) == []
+    assert ids("Moteur SQLite", valid_at=before) == ids("Moteur SQLite", recorded_as_of=before) == [old]
+    reply = dispatch(memory, store, second, COMMAND.fullmatch("Rappelle projet Moteur FTS5"), project)
+    assert reply.startswith(f"Moteur de recherche · FTS5 hybride\nDéclaration utilisateur · session {first} · ")
+    memory.request_erasure(old)
+    assert ids("Moteur FTS5") == []
+    assert memory.finish_erasures()["removed"] == 2
+    assert ids("Moteur SQLite", valid_at=before) == []
+
+
+def test_split_recall_is_bounded_and_never_displaces_a_literal_match(tmp_path):
+    store = SessionStore(tmp_path / "sessions.sqlite")
+    session = store.create()
+    memory = ConversationMemory.from_sessions(store)
+    exact = memory.record(store, session, "Moteur FTS5", "exact")
+    mention = memory.record(store, session, "Avis", "Choisir Moteur FTS5")
+    split = [memory.record(store, session, f"Moteur {i}", "FTS5 hybride") for i in range(LIMIT + 1)]
+    memory.record(store, session, "Moteur ancien", "FTS50")
+    memory.record(store, session, "Langage du moteur", "C++")
+
+    def ids(query):
+        return [fact["id"] for fact in memory.recall(store, session, query)]
+
+    assert ids("Moteur FTS5") == [exact, mention]
+    memory.forget(store, session, "Moteur FTS5")
+    assert ids("Moteur FTS5") == [mention]
+    memory.forget(store, session, "Avis")
+    assert ids("Moteur FTS5") == list(reversed(split))[:LIMIT]
+    assert ids("moteur FTS") == ids("moteur FTS5 manquant") == ids("langage C") == []
+    assert ids("hybride FTS5") == []  # Both words in the value alone are not a phrase match.
 
 
 def test_exact_name_precedes_recent_mentions_without_bypassing_history_or_erasure(tmp_path):
