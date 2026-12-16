@@ -134,6 +134,9 @@ class ConversationMemory(MemoryStore):
             params["key"] = exact_key
             columns += """, created_at, expires_at, retention,
                 CASE WHEN id IN (SELECT child FROM memory_lineage) THEN 1
+                     -- SQLite JSON may accept a complete prefix before a raw NUL.
+                     -- Defer ambiguous storage to the full retention/JSON checks.
+                     WHEN typeof(payload) != 'text' OR instr(payload, char(0)) THEN 1
                      WHEN json_valid(payload) THEN (
                          SELECT count(*) != 1 OR max(type != 'text' OR value = :key)
                          FROM json_each(memory_items.payload) WHERE key = 'key'

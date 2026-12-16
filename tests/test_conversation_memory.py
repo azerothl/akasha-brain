@@ -368,6 +368,7 @@ def test_exact_update_skips_revision_pending_erasure(tmp_path):
 @pytest.mark.parametrize(("damage", "code"), [
     ("orphan", "missing_object"),
     ("json", "storage_unverified"),
+    ("trailing_nul", "storage_unverified"),
     ("created", "storage_unverified"),
     ("expired", "storage_unverified"),
     ("retention", "storage_unverified"),
@@ -401,6 +402,9 @@ def test_exact_mutations_fail_closed_before_changing_a_damaged_scope(tmp_path, o
                 db.execute("UPDATE memory_items SET expires_at = 'illisible' WHERE id = ?", (damaged,))
             elif damage == "retention":
                 db.execute("UPDATE memory_items SET retention = 'inconnue' WHERE id = ?", (damaged,))
+            elif damage == "trailing_nul":
+                db.execute("UPDATE memory_items SET payload = payload || char(0) || 'incomplete' WHERE id = ?",
+                           (damaged,))
             elif damage == "marker":
                 control.execute("INSERT INTO memory_erasures VALUES (?, '', '', 0, 1)", (damaged,))
             else:
