@@ -10,7 +10,7 @@ from uuid import UUID
 from .conversation_sessions import GlobalMemoryRef, SessionId, SessionStore
 from .conversation_vault import admit_secret, clear
 from .file_tools import QUOTED, unquote
-from .memory_store import MemoryRefusal, MemoryStore, encode, stamp, utc_now
+from .memory_store import MemoryRefusal, MemoryStore, encode, expiration, stamp, utc_now
 from .project_common import project_scope
 from .retention import load_policy
 
@@ -122,10 +122,27 @@ class ConversationMemory(MemoryStore):
         return scope
 
     def records(self, control, db, scope: str, now: datetime, policy: dict, *, as_of: datetime,
-                exact_key: str = ""):
-        sql = "SELECT id FROM memory_items WHERE scope = :scope AND kind = :kind AND created_at <= :as_of"
+                exact_key: str = "", mutation: bool = False):
         params = {"scope": scope, "kind": KIND, "as_of": stamp(as_of)}
-        if exact_key:
+        columns = "id"
+        # Pending erasure takes priority over expiry. Keep trace handling intact.
+        narrow = mutation and bool(exact_key) and not control.execute(
+            "SELECT 1 FROM memory_erasures WHERE is_trace OR verified = 0 LIMIT 1").fetchone()
+        if narrow:
+            # Only unrelated independent facts with one unambiguous text key
+            # can avoid a recursive lookup. Still verify their retention below.
+            params["key"] = exact_key
+            columns += """, created_at, expires_at, retention,
+                CASE WHEN id IN (SELECT child FROM memory_lineage) THEN 1
+                     -- SQLite JSON may accept a complete prefix before a raw NUL.
+                     -- Defer ambiguous storage to the full retention/JSON checks.
+                     WHEN typeof(payload) != 'text' OR instr(payload, char(0)) THEN 1
+                     WHEN json_valid(payload) THEN (
+                         SELECT count(*) != 1 OR max(type != 'text' OR value = :key)
+                         FROM json_each(memory_items.payload) WHERE key = 'key'
+                     ) ELSE 1 END AS needs_check"""
+        sql = f"SELECT {columns} FROM memory_items WHERE scope = :scope AND kind = :kind AND created_at <= :as_of"
+        if exact_key and not mutation:
             # encode() puts the key first. Skip JSON decoding only for a definite
             # prefix mismatch; other layouts and escaped keys use the parser.
             params.update(prefix='{"key": ' + json.dumps(exact_key, ensure_ascii=False), key=exact_key)
@@ -137,12 +154,23 @@ class ConversationMemory(MemoryStore):
         rows = db.execute(sql + " ORDER BY created_at DESC, rowid DESC", params)
         for row in rows:
             try:
+                if narrow and not row["needs_check"] and expiration(row, policy) > now:
+                    continue
                 current = self.require(control, db, row["id"], scope=scope, now=now, policy=policy)
+            except (KeyError, TypeError, ValueError, OverflowError):
+                raise MemoryRefusal("storage_unverified", "Rétention du fait invérifiable.") from None
             except MemoryRefusal as error:
                 if error.code not in {"erasure_requested", "retention_expired"}:
                     raise
                 continue
-            yield {"id": current["id"], "recorded_at": current["created_at"], **json.loads(current["payload"])}
+            try:
+                payload = json.loads(current["payload"])
+                if not isinstance(payload, dict) or not isinstance(payload.get("key"), str):
+                    raise ValueError
+            except (TypeError, ValueError, RecursionError):
+                raise MemoryRefusal("storage_unverified", "Fait enregistré illisible.") from None
+            if not exact_key or payload["key"] == exact_key:
+                yield {"id": current["id"], "recorded_at": current["created_at"], **payload}
 
     def record(self, sessions: SessionStore, session: SessionId, name: str, value: str, *,
                project: Path | None = None, correction: bool = False) -> str:
@@ -152,8 +180,12 @@ class ConversationMemory(MemoryStore):
         with self.access() as (control, db):
             now = self.clock()
             key = name.casefold()
-            previous = next((item for item in self.records(control, db, scope, now, policy, as_of=now)
-                             if item["key"] == key), None)
+            # Immediate retries can read the latest fact directly. For any other
+            # name, avoid recursive lookups for unrelated independent facts.
+            previous = next(self.records(control, db, scope, now, policy, as_of=now), None)
+            if previous is not None and previous["key"] != key:
+                previous = next(self.records(control, db, scope, now, policy,
+                                             as_of=now, exact_key=key, mutation=True), None)
             if previous and previous["value"] == value:
                 return previous["id"]
             if previous and not correction:
@@ -219,8 +251,8 @@ class ConversationMemory(MemoryStore):
         policy = load_policy()
         with self.access() as (control, db):
             now = self.clock()
-            ids = [fact["id"] for fact in self.records(control, db, scope, now, policy, as_of=now)
-                   if fact["key"] == key]
+            ids = [fact["id"] for fact in self.records(control, db, scope, now, policy,
+                                                       as_of=now, exact_key=key, mutation=True)]
             for item in ids:
                 self.mark(control, db, item, "user_request", now)
         if not ids:
