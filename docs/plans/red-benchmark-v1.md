@@ -114,3 +114,54 @@ CPU Tiny pilot, Path A tests, and held-out benchmark. Read its measured artifact
 only after successful execution; the workflow is not a claim of passing results.
 Keep generated training data, checkpoints and per-case traces out of git.
 Do not promote this experiment to production on the basis of the synthetic suite.
+
+
+## Completed four-arm CPU qualification (GitHub Actions)
+
+[Run 53173226464](https://github.com/azerothl/akasha-brain/actions/runs/53173226464)
+completed successfully; [measured artifact](https://github.com/azerothl/akasha-brain/actions/runs/53173226464/artifacts/18414872145).
+The following numbers were extracted from the completed job's JSON output, not inferred.
+The raw aggregate report is in `bench/results/red-synthetic-model-v1.json`.
+Tested Brain commit `7da097066bf4f287a8338d5ae59ebc2d104ac8fb`; Model commit `79838c27b9308cdee97e5886ba2e953a614b660e`.
+The follow-up commit only records results/documentation.
+
+Tiny MASK RLCD trained on 400 independent training worlds (800 menus), 100
+validation worlds (200 menus), width 32, one encoder layer, two heads, one
+decision head layer, 3 epochs, seed 7. Checkpoint SHA-256:
+`bd38c32e12f2cf8ec0ebdaad1c264c23a35f77832d011d613a1ad747c21b6e35`. Best validation loss 0.9372263386845588.
+Training manifest SHA-256: `0baddf60f6cb23061b7e17a50bc9160f83d2b205fd27b1a136dac75e33eaea26`;
+validation: `37393303b6612f8894a635607c2a77a125c1f22ae543b33aed1339611496009b`.
+Calibration and test manifests match the original local run exactly.
+
+| Test (997 cases) | Hybrid FTS + graph | Rerank | RED-Direct | RED-Compose |
+|---|---:|---:|---:|---:|
+| Exact accuracy | 37.41% | 37.41% | 24.87% | 24.87% |
+| Answerable delivery completeness | 16.69% | 16.69% | 0.00% | 0.00% |
+| Answerable candidate completeness | 44.59% | 44.59% | 44.59% | 55.67% |
+| Candidate source recall | 59.68% | 59.68% | 59.68% | 64.43% |
+| Delivered source recall | 31.04% | 36.71% | 0.00% | 0.00% |
+| Abstention rate | 87.46% | 87.46% | 100.00% | 100.00% |
+| False abstentions | 624 | 624 | 749 | 749 |
+| Selector Brier | N/A | N/A | 0.3564 | 0.3465 |
+| Selector ECE-10 | N/A | N/A | 0.4189 | 0.4103 |
+| Actual MASK input tokens | 0 | 0 | 289198 | 293460 |
+| Latency p50 / p95, ms | 6.93 / 8.05 | 6.86 / 8.07 | 10.90 / 13.43 | 10.76 / 13.52 |
+| CPU seconds, test | 10.18 | 6.90 | 16.56 | 19.11 |
+| Permission / observation violations | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Total benchmark wall time 124.24 s including
+fixture build (not training); peak process RSS 414.60 MiB,
+Python heap 37.05 MiB across four arms.
+No GPU, no external inference API cost, no measured total hardware/energy cost.
+Both baselines use no embeddings in this run.
+
+Both Model arms selected no bundle on all 997 cases and already abstained on
+all 200 calibration cases. Threshold sentinel 2 means no positive coverage at
+the chosen calibration target; selective error is undefined (not zero).
+RED's 24.87% accuracy is exactly the 248 intentional missing cases; it found no
+complete answer on the 749 answerable cases. **The current selector failed
+qualification.** Expand improved complete candidate pool by 11.08 percentage
+points, but no downstream improvement was observed. Do not deploy or tune on
+the held-out test. Next phase should use independent development worlds to
+assess class imbalance, candidate availability vs decision quality, and
+set-level learning; validate on a fresh locked holdout before promotion.
