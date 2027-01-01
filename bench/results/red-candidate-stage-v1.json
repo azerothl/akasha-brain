@@ -1,0 +1,90 @@
+{
+  "protocol": "akasha-red-candidate-stage.v1",
+  "test_cases": 997,
+  "model_invocations": 0,
+  "embedding_enabled": false,
+  "pool_metrics": {
+    "direct": {
+      "candidate_completeness": 0.4459279038718291,
+      "candidate_source_recall": 0.5967926689576174,
+      "retrieve_expand_ms_mean": 0.7688085897789169
+    },
+    "compose": {
+      "candidate_completeness": 0.5567423230974633,
+      "candidate_source_recall": 0.6443298969072165,
+      "retrieve_expand_ms_mean": 0.7811189187646712
+    }
+  },
+  "family_counts": {
+    "personal": {
+      "cases": 250,
+      "answerable": 250,
+      "relevant": 500,
+      "pools": {
+        "direct": {
+          "complete": 84,
+          "recalled": 251,
+          "ms": 157.1981200022492
+        },
+        "compose": {
+          "complete": 84,
+          "recalled": 251,
+          "ms": 159.11080000114453
+        }
+      }
+    },
+    "document_multihop": {
+      "cases": 250,
+      "answerable": 250,
+      "relevant": 500,
+      "pools": {
+        "direct": {
+          "complete": 84,
+          "recalled": 251,
+          "ms": 228.3743499992852
+        },
+        "compose": {
+          "complete": 167,
+          "recalled": 334,
+          "ms": 232.27781700279593
+        }
+      }
+    },
+    "temporal": {
+      "cases": 249,
+      "answerable": 249,
+      "relevant": 498,
+      "pools": {
+        "direct": {
+          "complete": 166,
+          "recalled": 374,
+          "ms": 191.53608400119992
+        },
+        "compose": {
+          "complete": 166,
+          "recalled": 374,
+          "ms": 193.59717899988027
+        }
+      }
+    },
+    "missing": {
+      "cases": 248,
+      "answerable": 0,
+      "relevant": 248,
+      "pools": {
+        "direct": {
+          "complete": 0,
+          "recalled": 166,
+          "ms": 189.39361000684585
+        },
+        "compose": {
+          "complete": 0,
+          "recalled": 166,
+          "ms": 193.78976600455644
+        }
+      }
+    }
+  },
+  "permission_violations": 0,
+  "observation_violations": 0
+}
