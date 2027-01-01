@@ -1,0 +1,74 @@
+name: RED synthetic benchmark
+on:
+  pull_request:
+    paths:
+      - 'bench/run_red_benchmark.py'
+      - 'bench/run_red_candidates.py'
+      - 'bench/export_red_training.py'
+      - 'tests/test_red_benchmark.py'
+      - '.github/workflows/red-benchmark.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  red-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONPATH: ${{ github.workspace }}/brain:${{ github.workspace }}/model
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: brain
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: azerothl/akasha-model
+          ref: 79838c27b9308cdee97e5886ba2e953a614b660e
+          path: model
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e './model[dev,torch]' cryptography jsonschema
+          python -m pip freeze
+      - name: Path A and selector tests
+        working-directory: model
+        run: python -m pytest -q tests/test_gate_path_a.py tests/test_red_selector.py
+      - name: Brain tests
+        working-directory: brain
+        run: python -m pytest -q tests/test_red_benchmark.py tests/test_graph_evidence_probe.py
+      - name: Export disjoint training and validation
+        working-directory: brain
+        run: python -m bench.export_red_training --out "${{ runner.temp }}/red"
+      - name: Train Tiny MASK with RLCD
+        working-directory: model
+        run: |
+          python -m akasha_model.rlcd "${{ runner.temp }}/red/train.jsonl" \
+            --validation "${{ runner.temp }}/red/validation.jsonl" \
+            --output "${{ runner.temp }}/red/red.pt" --encoder tiny \
+            --width 32 --encoder-layers 1 --encoder-heads 2 --head-layers 1 \
+            --max-len 1024 --head-max-len 384 --option-max-len 24 \
+            --group-size 2 --epochs 3 --batch-size 8 --device cpu --seed 7
+      - name: Benchmark (calibration then 997 held-out worlds)
+        working-directory: brain
+        run: |
+          python -m bench.run_red_benchmark --checkpoint "${{ runner.temp }}/red/red.pt" \
+            --output "${{ runner.temp }}/red/report.json"
+          python -m bench.run_red_candidates --output "${{ runner.temp }}/red/pools.json"
+      - name: Preserve measured aggregate metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-measured-report
+          path: |
+            ${{ runner.temp }}/red/manifest.json
+            ${{ runner.temp }}/red/report.json
+            ${{ runner.temp }}/red/pools.json
+          if-no-files-found: error
